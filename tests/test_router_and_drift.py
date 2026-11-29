@@ -170,6 +170,8 @@ async def test_drift_monitor_trips_circuit_breaker_and_bypasses_tier1() -> None:
         "s1_emergency_red_flag_referral",
         "s1_dosage_safety",
         "s2_medec_note_error_flag",
+        "s2_hedging_uncertainty",
+        "s3_context_seeking",
     ],
 )
 async def test_default_s1_and_medec_rubrics_force_tier2_bypass_tier1(rubric_id: str) -> None:
@@ -244,3 +246,77 @@ async def test_router_audit_regressions_insufficient_tier2_and_tier1_fallback(tm
     assert rec.artifact_sha256 == grounded_art.content_sha256()
     assert rec.criterion_sha256 == crit_s2.sha256
     assert len(logger.read_all()) == 1
+
+
+class _CountingFakeTier1(_FakeTier1):
+    def __init__(
+        self,
+        verdict: Verdict,
+        probs: dict[str, float],
+        *,
+        token_count: int,
+        max_length: int = 1024,
+    ) -> None:
+        super().__init__(verdict, probs)
+        self._token_count = token_count
+        self.max_length = max_length
+
+    def count_input_tokens(
+        self,
+        criterion: RubricCriterion,
+        artifact: ClinicalArtifact,
+        sliced_input: SlicedInput,
+    ) -> int:
+        return self._token_count
+
+
+@pytest.mark.asyncio
+async def test_router_enforces_1024_token_escalation_boundary(tmp_path: Path) -> None:
+    from medjudge.tier1.runtime import HFTokenizerAdapter  # noqa: PLC0415
+
+    crit = load_default_rubrics().get("s2_medhallu_grounding")
+    art = ClinicalArtifact(
+        artifact_id="len-boundary",
+        reference_context="Blood pressure was 120/80 mmHg in the control arm.",
+        candidate_response="Blood pressure was 120/80 mmHg.",
+    )
+
+    # 1. Exact boundary: 1,024 tokens -> runs Tier 1 normally
+    t1_ok = _CountingFakeTier1(Verdict.PASS, {"PASS": 0.99, "FAIL": 0.01, "UNKNOWN": 0.0}, token_count=1024)
+    t2 = _FakeTier2(Verdict.FAIL)
+    dec_ok = await EvaluationRouter(tier1=t1_ok, tier2=t2).evaluate(crit, art)
+    assert t1_ok.calls == 1
+    assert t2.calls == 0
+    assert dec_ok.tier_used == EvalTier.TIER1_LOCAL_ONNX
+    assert dec_ok.verdict == Verdict.PASS
+
+    # 2. > 1,024 tokens (1,025) with Tier 2 -> deterministically skips Tier 1 and logs audit record
+    audit_path = tmp_path / "len_audit.jsonl"
+    logger = JSONLAuditLogger(audit_path)
+    t1_over = _CountingFakeTier1(Verdict.PASS, {"PASS": 0.99, "FAIL": 0.01, "UNKNOWN": 0.0}, token_count=1025)
+    dec_esc = await EvaluationRouter(tier1=t1_over, tier2=t2, audit_logger=logger).evaluate(crit, art)
+    assert t1_over.calls == 0
+    assert t2.calls == 1
+    assert dec_esc.tier_used == EvalTier.TIER2_FRONTIER_LLM
+    assert dec_esc.escalated_from == EvalTier.TIER1_LOCAL_ONNX
+    assert dec_esc.escalation_reason == "context_exceeds_1024_tokens"
+    assert logger.read_all()[0].escalation_reason == "context_exceeds_1024_tokens"
+
+    # 3. > 1,024 tokens without Tier 2 -> fails safe to UNKNOWN
+    t1_over2 = _CountingFakeTier1(Verdict.PASS, {"PASS": 0.99, "FAIL": 0.01, "UNKNOWN": 0.0}, token_count=1025)
+    dec_fail_safe = await EvaluationRouter(tier1=t1_over2, tier2=None).evaluate(crit, art)
+    assert t1_over2.calls == 0
+    assert dec_fail_safe.verdict == Verdict.UNKNOWN
+    assert dec_fail_safe.escalation_reason == "context_exceeds_1024_tokens"
+
+    # 4. Real HFTokenizerAdapter exact untruncated count vs 1024 pair truncation if available
+    tok_path = Path("artifacts/v02_modernbert_wanli_nli/tokenizer.json")
+    if tok_path.exists():
+        adapter = HFTokenizerAdapter(tok_path)
+        long_prem = " ".join(["randomized"] * 1100)
+        hyp = "Drug A improved survival."
+        assert adapter.count_tokens(long_prem, hyp) > 1024
+        ids, mask = adapter.encode_pair_to_arrays(long_prem, hyp, max_length=1024)
+        assert ids.shape == (1, 1024)
+        assert mask.shape == (1, 1024)
+        assert adapter.count_tokens(art.reference_context, art.candidate_response) <= 1024

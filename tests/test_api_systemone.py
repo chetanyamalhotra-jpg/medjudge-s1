@@ -202,3 +202,29 @@ def test_api_score_mode_returns_null_on_unknown_or_insufficient_context() -> Non
     )
     assert resp_yn_unk.status_code == 200
     assert resp_yn_unk.json()["result"] == "unknown"
+
+    # 6. >1,024-token input without Tier 2 -> escalation_reason=context_exceeds_1024_tokens & result=None in score mode
+    class _OverLimitStubTier1(_StubTier1):
+        max_length = 1024
+
+        def count_input_tokens(self, criterion, artifact, sliced_input) -> int:
+            return 1025
+
+    app_over = create_app(
+        router=EvaluationRouter(
+            tier1=_OverLimitStubTier1(Verdict.PASS, {"PASS": 0.99, "FAIL": 0.01, "UNKNOWN": 0.0})
+        )
+    )
+    resp_over = TestClient(app_over).post(
+        "/v1/systemone",
+        json={
+            "mode": "score",
+            "criterion_id": "s2_medhallu_grounding",
+            "artifact": {"reference_context": "ctx", "candidate_response": "resp"},
+        },
+    )
+    assert resp_over.status_code == 200
+    over_body = resp_over.json()
+    assert over_body["verdict"] == "UNKNOWN"
+    assert over_body["result"] is None
+    assert over_body["escalation_reason"] == "context_exceeds_1024_tokens"

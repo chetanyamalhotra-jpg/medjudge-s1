@@ -222,6 +222,41 @@ class EvaluationRouter:
                 f"Neither Tier 1 ONNX model nor Tier 2 judge is configured for '{criterion.id}'."
             )
 
+        # Hard runtime length guard: prevent silent truncation >1,024 tokens from causing false PASS
+        count_fn = getattr(self.tier1, "count_input_tokens", None)
+        max_tokens = int(getattr(self.tier1, "max_length", 1024))
+        if callable(count_fn):
+            token_count = count_fn(criterion, artifact, sliced_input)
+            if token_count is not None and token_count > max_tokens:
+                if self.tier2 is not None:
+                    t2_decision = await self._eval_tier2(
+                        criterion,
+                        artifact,
+                        sliced_input.sufficiency,
+                        escalated_from=EvalTier.TIER1_LOCAL_ONNX,
+                        escalation_reason="context_exceeds_1024_tokens",
+                    )
+                    return self._finish(artifact, t2_decision)
+                return self._finish(
+                    artifact,
+                    GradeDecision(
+                        criterion_id=criterion.id,
+                        criterion_version=criterion.version,
+                        criterion_sha256=criterion.sha256,
+                        verdict=Verdict.UNKNOWN,
+                        probabilities={"PASS": 0.0, "FAIL": 0.0, "UNKNOWN": 1.0},
+                        calibrated_confidence=0.0,
+                        tier_used=EvalTier.TIER2_FRONTIER_LLM,
+                        escalated_from=EvalTier.TIER1_LOCAL_ONNX,
+                        escalation_reason="context_exceeds_1024_tokens",
+                        sufficiency=sliced_input.sufficiency,
+                        rationale=(
+                            f"context_exceeds_1024_tokens ({token_count} > {max_tokens}); "
+                            "Tier 2 judge not configured"
+                        ),
+                    ),
+                )
+
         t1_decision = self.tier1.predict(criterion, artifact, sliced_input)
         accepted, reason = self._meets_asymmetric_gate(criterion, t1_decision)
 

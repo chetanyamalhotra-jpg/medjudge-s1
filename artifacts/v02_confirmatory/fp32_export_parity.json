@@ -1,0 +1,37 @@
+{
+  "osf_doi": "https://doi.org/10.17605/OSF.IO/JZDVN",
+  "prereg_commit": "d01c5518e79fbac11dd701eaa580d2460bbf9120",
+  "best_seed": 1337,
+  "best_adapter_dir": "artifacts/v02_confirmatory_seed1337",
+  "onnx_model_path": "artifacts/v02_confirmatory/onnx/model_fp32.onnx",
+  "onnx_provider": "CPUExecutionProvider",
+  "torch_imported_during_verify": false,
+  "pytorch_ref_device": "cuda",
+  "model_size_mb": 571.33,
+  "cpu_model": "AMD Ryzen 7 170 with Radeon Graphics",
+  "eval_split": "data/processed_g2_tier_a/d_val_g2.jsonl",
+  "n_parity_items": 1770,
+  "max_abs_logit_diff": 4.646182060241699e-05,
+  "mean_abs_logit_diff": 3.2769784457602745e-06,
+  "argmax_agreement_count": 1770,
+  "argmax_agreement_pct": 100.0,
+  "gate_thresholds": {
+    "max_abs_logit_diff_lt": 0.0001,
+    "argmax_agreement_pct": 100.0
+  },
+  "gate_passed": true,
+  "cpu_latency_ms": {
+    "256": {
+      "p50_ms": 218.7,
+      "p95_ms": 238.64
+    },
+    "512": {
+      "p50_ms": 612.94,
+      "p95_ms": 740.4
+    },
+    "1024": {
+      "p50_ms": 2072.01,
+      "p95_ms": 2337.31
+    }
+  }
+}

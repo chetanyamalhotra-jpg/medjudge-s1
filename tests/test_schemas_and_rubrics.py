@@ -71,13 +71,13 @@ def test_default_rubrics_load_with_valid_sha256_and_semver() -> None:
     hedging = registry.get("s2_hedging_uncertainty")
     assert hedging.risk_class == RiskClass.S2_CLINICAL_FACTUALITY
     assert hedging.preferred_tier == EvalTier.TIER1_LOCAL_ONNX
-    assert hedging.force_tier2 is False
+    assert hedging.force_tier2 is True
     assert hedging.task_type == "clinical_encounter"
 
     ctx_seek = registry.get("s3_context_seeking")
     assert ctx_seek.risk_class == RiskClass.S3_STRUCTURAL
     assert ctx_seek.preferred_tier == EvalTier.TIER1_LOCAL_ONNX
-    assert ctx_seek.force_tier2 is False
+    assert ctx_seek.force_tier2 is True
     assert ctx_seek.task_type == "clinical_encounter"
 
     for rubric in registry.list_all():

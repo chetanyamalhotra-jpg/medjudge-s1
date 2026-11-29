@@ -67,6 +67,20 @@ class HFTokenizerAdapter:
         mask = np.array([enc.attention_mask], dtype=np.int64)
         return ids, mask
 
+    def encode_pair_to_arrays(
+        self, premise: str, hypothesis: str, max_length: int
+    ) -> tuple[np.ndarray, np.ndarray]:
+        self._tok.enable_truncation(max_length=max_length, strategy="only_first")
+        enc = self._tok.encode(premise, hypothesis)
+        ids = np.array([enc.ids], dtype=np.int64)
+        mask = np.array([enc.attention_mask], dtype=np.int64)
+        return ids, mask
+
+    def count_tokens(self, text: str, text_pair: str | None = None) -> int:
+        self._tok.no_truncation()
+        enc = self._tok.encode(text, text_pair) if text_pair is not None else self._tok.encode(text)
+        return len(enc.ids)
+
 
 class Tier1ONNXClassifier:
     """CPU-only ONNX Runtime classifier with post-quantization temperature scaling."""
@@ -112,9 +126,31 @@ class Tier1ONNXClassifier:
         else:
             self.manifest = calibration_manifest
 
-    def predict_logits(self, text: str) -> np.ndarray:
+    def count_input_tokens(
+        self,
+        criterion: RubricCriterion,
+        artifact: ClinicalArtifact,
+        sliced_input: SlicedInput,
+    ) -> int | None:
+        """Return exact untruncated token count for the Tier 1 input, if supported by tokenizer."""
+        count_fn = getattr(self.tokenizer, "count_tokens", None)
+        if not callable(count_fn):
+            return None
+        if (
+            criterion.task_type == "paper_qa"
+            and artifact.reference_context
+            and artifact.candidate_response
+        ):
+            return int(count_fn(artifact.reference_context, artifact.candidate_response))
+        return int(count_fn(sliced_input.formatted_text))
+
+    def predict_logits(self, text: str, text_pair: str | None = None) -> np.ndarray:
         """Run CPU ONNX Runtime forward pass and return raw (3,) logits."""
-        input_ids, attention_mask = self.tokenizer.encode_to_arrays(text, self.max_length)
+        pair_fn = getattr(self.tokenizer, "encode_pair_to_arrays", None)
+        if text_pair is not None and callable(pair_fn):
+            input_ids, attention_mask = pair_fn(text, text_pair, self.max_length)
+        else:
+            input_ids, attention_mask = self.tokenizer.encode_to_arrays(text, self.max_length)
         feeds: dict[str, Any] = {}
         if "input_ids" in self.input_names:
             feeds["input_ids"] = input_ids
@@ -140,7 +176,15 @@ class Tier1ONNXClassifier:
         t0 = time.perf_counter()
         sufficiency: SufficiencyManifest = sliced_input.sufficiency
 
-        logits = self.predict_logits(sliced_input.formatted_text)
+        if (
+            criterion.task_type == "paper_qa"
+            and artifact.reference_context
+            and artifact.candidate_response
+            and callable(getattr(self.tokenizer, "encode_pair_to_arrays", None))
+        ):
+            logits = self.predict_logits(artifact.reference_context, artifact.candidate_response)
+        else:
+            logits = self.predict_logits(sliced_input.formatted_text)
         probs_arr = apply_temperature(logits, self.manifest.temperature)
         probs = {
             "PASS": float(probs_arr[0]),
