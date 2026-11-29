@@ -1,0 +1,139 @@
+{
+  "model_id": "thomas-sounack/BioClinical-ModernBERT-base",
+  "seed": 42,
+  "max_length": 1024,
+  "epochs": 3,
+  "batch_size": 4,
+  "grad_accum": 8,
+  "domain_multipliers": {
+    "grounding": 1,
+    "s3_context_seeking": 3,
+    "s2_hedging_uncertainty": 4
+  },
+  "train_n_oversampled": 8662,
+  "train_domain_counts": {
+    "grounding": 5412,
+    "s3_context_seeking": 1710,
+    "s2_hedging_uncertainty": 1540
+  },
+  "wall_clock_seconds": 4551.42,
+  "peak_alloc_gb": 0.8421,
+  "peak_reserved_gb": 0.8828,
+  "checkpoint_dir": "artifacts\\v02_diagnostic_seed42",
+  "d_val_v2": {
+    "overall": {
+      "n": 1065,
+      "accuracy": 0.5437,
+      "pass_fail_macro_f1": 0.5083,
+      "unknown_f1": 0.8182,
+      "macro_f1_3class": 0.6116,
+      "fail_recall": 0.5285,
+      "pass_fail_auroc": 0.5394,
+      "pass_f1": 0.4984,
+      "fail_f1": 0.5181
+    },
+    "by_domain": {
+      "grounding": {
+        "n": 765,
+        "accuracy": 0.5477,
+        "pass_fail_macro_f1": 0.5041,
+        "unknown_f1": 0.8686,
+        "macro_f1_3class": 0.6256,
+        "fail_recall": 0.5706,
+        "pass_fail_auroc": 0.5116,
+        "pass_f1": 0.4715,
+        "fail_f1": 0.5367
+      },
+      "s2_hedging_uncertainty": {
+        "n": 124,
+        "accuracy": 0.5645,
+        "pass_fail_macro_f1": 0.5458,
+        "unknown_f1": 0.6667,
+        "macro_f1_3class": 0.5861,
+        "fail_recall": 0.4364,
+        "pass_fail_auroc": 0.6493,
+        "pass_f1": 0.5968,
+        "fail_f1": 0.4948
+      },
+      "s3_context_seeking": {
+        "n": 176,
+        "accuracy": 0.5114,
+        "pass_fail_macro_f1": 0.4842,
+        "unknown_f1": 0.7,
+        "macro_f1_3class": 0.5561,
+        "fail_recall": 0.4103,
+        "pass_fail_auroc": 0.5484,
+        "pass_f1": 0.5269,
+        "fail_f1": 0.4414
+      }
+    }
+  },
+  "d_val_hb_natural": {
+    "overall": {
+      "n": 1358,
+      "accuracy": 0.6355,
+      "pass_fail_macro_f1": 0.5128,
+      "unknown_f1": 0.0,
+      "macro_f1_3class": 0.3419,
+      "fail_recall": 0.4286,
+      "pass_fail_auroc": 0.6026,
+      "pass_f1": 0.7618,
+      "fail_f1": 0.2638
+    },
+    "by_domain": {
+      "s2_hedging_uncertainty": {
+        "n": 803,
+        "accuracy": 0.6862,
+        "pass_fail_macro_f1": 0.5133,
+        "unknown_f1": 0.0,
+        "macro_f1_3class": 0.3422,
+        "fail_recall": 0.4571,
+        "pass_fail_auroc": 0.6554,
+        "pass_f1": 0.8059,
+        "fail_f1": 0.2207
+      },
+      "s3_context_seeking": {
+        "n": 555,
+        "accuracy": 0.5622,
+        "pass_fail_macro_f1": 0.495,
+        "unknown_f1": 0.0,
+        "macro_f1_3class": 0.33,
+        "fail_recall": 0.4118,
+        "pass_fail_auroc": 0.5359,
+        "pass_f1": 0.6876,
+        "fail_f1": 0.3025
+      }
+    }
+  },
+  "grounding_evidence_shuffle_ablation": {
+    "unshuffled": {
+      "n": 765,
+      "accuracy": 0.5477,
+      "pass_fail_macro_f1": 0.5041,
+      "unknown_f1": 0.8686,
+      "macro_f1_3class": 0.6256,
+      "fail_recall": 0.5706,
+      "pass_fail_auroc": 0.5116,
+      "pass_f1": 0.4715,
+      "fail_f1": 0.5367
+    },
+    "evidence_shuffled": {
+      "n": 765,
+      "accuracy": 0.3098,
+      "pass_fail_macro_f1": 0.3355,
+      "unknown_f1": 0.1543,
+      "macro_f1_3class": 0.2751,
+      "fail_recall": 0.4618,
+      "pass_fail_auroc": 0.4865,
+      "pass_f1": 0.2237,
+      "fail_f1": 0.4473
+    },
+    "accuracy_drop_pp": 23.79,
+    "pass_fail_macro_f1_drop_pp": 16.86,
+    "unknown_f1_drop_pp": 71.43
+  },
+  "provisional_gold_v02": {
+    "present": false,
+    "n": 0
+  }
+}

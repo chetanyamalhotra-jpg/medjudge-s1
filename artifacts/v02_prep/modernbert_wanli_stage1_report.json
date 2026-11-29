@@ -1,0 +1,106 @@
+{
+  "base_model_id": "thomas-sounack/BioClinical-ModernBERT-base",
+  "pretrain_dataset": "alisawuffles/WANLI",
+  "license": "MIT (model) + CC-BY-4.0 (WANLI)",
+  "release_eligible": true,
+  "seed": 42,
+  "epochs": 2,
+  "wanli_max_length": 256,
+  "train_n": 102885,
+  "class_weights_normalized": {
+    "PASS_entail": 0.6997,
+    "FAIL_contra": 1.7501,
+    "UNKNOWN_neutral": 0.5502
+  },
+  "wall_clock_seconds": 4677.14,
+  "peak_alloc_gb": 2.8024,
+  "peak_reserved_gb": 3.3359,
+  "checkpoint_dir": "artifacts\\v02_modernbert_wanli_nli",
+  "halt_gate_min_macro_f1": 0.65,
+  "halt_gate_passed": true,
+  "wanli_test": {
+    "n": 5000,
+    "accuracy": 0.7286,
+    "macro_f1_3class": 0.7155,
+    "pass_fail_macro_f1": 0.824,
+    "pass_entail_f1": 0.7548,
+    "fail_contra_f1": 0.6613,
+    "unknown_neutral_f1": 0.7304,
+    "fail_recall": 0.7114,
+    "pass_fail_auroc": 0.9611,
+    "confusion_matrix": [
+      [
+        1439,
+        69,
+        350
+      ],
+      [
+        52,
+        530,
+        163
+      ],
+      [
+        464,
+        259,
+        1674
+      ]
+    ]
+  },
+  "zero_shot_d_val_g2_evidence_inference": {
+    "n": 1377,
+    "accuracy": 0.4858,
+    "macro_f1_3class": 0.2936,
+    "pass_fail_macro_f1": 0.4619,
+    "pass_entail_f1": 0.6221,
+    "fail_contra_f1": 0.2463,
+    "unknown_neutral_f1": 0.0125,
+    "fail_recall": 0.1487,
+    "pass_fail_auroc": 0.6225,
+    "confusion_matrix": [
+      [
+        577,
+        33,
+        2
+      ],
+      [
+        517,
+        91,
+        4
+      ],
+      [
+        149,
+        3,
+        1
+      ]
+    ]
+  },
+  "zero_shot_v1_medhallu_pqa_labeled": {
+    "present": true,
+    "n": 212,
+    "accuracy": 0.6132,
+    "macro_f1_3class": 0.6017,
+    "pass_fail_macro_f1": 0.6007,
+    "pass_entail_f1": 0.6852,
+    "fail_contra_f1": 0.5161,
+    "unknown_neutral_f1": 0.6038,
+    "fail_recall": 0.4082,
+    "pass_fail_auroc": 0.6731,
+    "confusion_matrix": [
+      [
+        74,
+        17,
+        7
+      ],
+      [
+        44,
+        40,
+        14
+      ],
+      [
+        0,
+        0,
+        16
+      ]
+    ]
+  }
+}

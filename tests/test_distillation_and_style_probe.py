@@ -71,12 +71,17 @@ def test_style_only_probe_catches_shortcuts_and_passes_minimal_pairs() -> None:
     # Minimal-pair dataset differing only by clinical value -> style probe near chance
     balanced_texts: list[str] = []
     balanced_labels: list[Verdict] = []
+    balanced_entities: list[str] = []
     for i in range(20):
         balanced_texts.append(f"Give patient {i} medication dose 0.5 mg once daily.")
         balanced_labels.append(Verdict.PASS)
+        balanced_entities.append(f"p-{i}")
         balanced_texts.append(f"Give patient {i} medication dose 5.0 mg once daily.")
         balanced_labels.append(Verdict.FAIL)
-    good_probe = run_style_only_probe(balanced_texts, balanced_labels, max_auc=0.65)
+        balanced_entities.append(f"p-{i}")
+    good_probe = run_style_only_probe(
+        balanced_texts, balanced_labels, entity_ids=balanced_entities
+    )
     assert good_probe.passed is True
 
     # Shortcut polarity check on feature weights
@@ -121,6 +126,21 @@ def test_style_only_probe_entity_ids_keeps_paired_entities_in_same_fold() -> Non
     assert random_probe.cv_roc_auc < 0.40
     assert 0.45 <= grouped_probe.cv_roc_auc <= 0.62
     assert grouped_probe.passed is True
+
+    # Default symmetric band |AUROC - 0.50| <= 0.05 rejects both > 0.55 and < 0.45
+    strict_random = run_style_only_probe(
+        texts,
+        labels,
+        n_splits=5,
+        seed=42,
+        entity_ids=None,
+    )
+    assert strict_random.passed is False
+    strict_shortcut = run_style_only_probe(
+        [f"Certainly! Helpful note {i}." for i in range(20)] + [f"Bad {i}." for i in range(20)],
+        [Verdict.PASS] * 20 + [Verdict.FAIL] * 20,
+    )
+    assert strict_shortcut.passed is False
 
 
 def test_windows_training_guardrails_and_model_allow_list() -> None:

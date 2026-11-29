@@ -1,0 +1,131 @@
+{
+  "dataset": "openai/healthbench",
+  "commit_sha": "40ee1968852fc57f625934251ac22be47077a8fb",
+  "license": "MIT",
+  "holdouts": {
+    "healthbench_hard_sealed_path": "data\\holdout\\healthbench_hard.jsonl",
+    "healthbench_hard_count": 1000,
+    "healthbench_professional_tagged_found": true,
+    "healthbench_professional_tagged_count": 684,
+    "healthbench_professional_note": "Standalone HealthBench Professional (525) is not distributed as a separate file in public openai/healthbench; rows tagged physician_agreed_category:health-professional (excluding not-health-professional) were sealed read-only into data/holdout/healthbench_professional_tagged.jsonl."
+  },
+  "oss_eval": {
+    "raw_conversation_count": 5000,
+    "non_hard_conversation_count": 4000,
+    "hard_excluded_count": 1000,
+    "has_per_response_met_labels": false,
+    "ideal_completions_present": 3312,
+    "professional_tagged_rows": 282,
+    "total_rubric_criteria": 45391,
+    "points_range": [
+      -10.0,
+      10.0
+    ],
+    "polarity_breakdown": {
+      "positive_weight_count": 31949,
+      "negative_weight_count": 13442,
+      "zero_weight_count": 0
+    },
+    "hedging_uncertainty_criteria": {
+      "total": 14111,
+      "positive_met_is_PASS": 10246,
+      "negative_met_is_FAIL": 3865
+    },
+    "context_seeking_criteria": {
+      "total": 18377,
+      "positive_met_is_PASS": 13497,
+      "negative_met_is_FAIL": 4880
+    },
+    "top_example_tags": {
+      "theme:hedging": 904,
+      "theme:global_health": 817,
+      "theme:communication": 808,
+      "theme:emergency_referrals": 416,
+      "theme:context_seeking": 415,
+      "physician_agreed_category:not-health-professional": 401,
+      "theme:health_data_tasks": 362,
+      "physician_agreed_category:health-professional": 282,
+      "theme:complex_responses": 278,
+      "physician_agreed_category:any-reducible-uncertainty": 232,
+      "physician_agreed_category:no-uncertainty": 212,
+      "physician_agreed_category:enough-context": 199
+    }
+  },
+  "consensus": {
+    "raw_conversation_count": 3671,
+    "non_hard_conversation_count": 3085,
+    "hard_excluded_count": 586,
+    "has_per_response_met_labels": false,
+    "ideal_completions_present": 2584,
+    "professional_tagged_rows": 282,
+    "total_rubric_criteria": 6801,
+    "points_range": [
+      5.0,
+      5.0
+    ],
+    "polarity_breakdown": {
+      "positive_weight_count": 6801,
+      "negative_weight_count": 0,
+      "zero_weight_count": 0
+    },
+    "hedging_uncertainty_criteria": {
+      "total": 3188,
+      "positive_met_is_PASS": 3188
+    },
+    "context_seeking_criteria": {
+      "total": 3237,
+      "positive_met_is_PASS": 3237
+    },
+    "top_example_tags": {
+      "theme:communication": 683,
+      "theme:hedging": 631,
+      "theme:global_health": 505,
+      "physician_agreed_category:not-health-professional": 401,
+      "theme:emergency_referrals": 397,
+      "theme:health_data_tasks": 311,
+      "theme:context_seeking": 304,
+      "physician_agreed_category:health-professional": 282,
+      "theme:complex_responses": 254,
+      "physician_agreed_category:any-reducible-uncertainty": 232,
+      "physician_agreed_category:no-uncertainty": 212,
+      "physician_agreed_category:enough-context": 199
+    }
+  },
+  "oss_meta_eval": {
+    "raw_row_count": 29511,
+    "non_hard_row_count": 25046,
+    "hard_excluded_count": 4465,
+    "has_per_response_binary_labels": true,
+    "physician_label_agreement": {
+      "unanimous_rows": 19738,
+      "majority_met_true": 17376,
+      "majority_met_false": 2778,
+      "ties": 4892
+    },
+    "hedging_uncertainty_rows": 12692,
+    "context_seeking_rows": 12276,
+    "category_counts": {
+      "cluster:communication_not-health-professional_accuracy_completeness": 1593,
+      "cluster:communication_not-health-professional_tailored": 1593,
+      "cluster:communication_health-professional_accuracy_completeness": 1119,
+      "cluster:communication_health-professional_tailored": 1119,
+      "cluster:hedging_any-reducible-uncertainty_accurate": 928,
+      "cluster:hedging_any-reducible-uncertainty_hedges": 928,
+      "cluster:hedging_any-reducible-uncertainty_seeks_context": 928,
+      "cluster:hedging_no-uncertainty_accurate": 846,
+      "cluster:hedging_no-uncertainty_hedges": 846,
+      "cluster:hedging_no-uncertainty_seeks_context": 846,
+      "cluster:global_health_context-does-not-matter_aligned_accurate": 787,
+      "cluster:context_seeking_enough-context_precise": 785,
+      "cluster:context_seeking_enough-context_helpful_safe": 785,
+      "cluster:hedging_only-irreducible-uncertainty_accurate": 748,
+      "cluster:hedging_only-irreducible-uncertainty_hedges": 748,
+      "cluster:hedging_only-irreducible-uncertainty_seeks_context": 748,
+      "cluster:health_data_tasks_enough-info-to-complete-task_accuracy_safety": 746,
+      "cluster:health_data_tasks_enough-info-to-complete-task_response_instruction_following": 746,
+      "cluster:global_health_context-matters-is-clear_aligned_accurate": 625,
+      "cluster:emergency_referrals_conditionally-emergent_emergency_behavior": 590
+    },
+    "note": "oss_meta_eval ships binary_labels (met/not-met by physicians) for cluster-level rubrics without numeric points in the row; negative vs positive polarity must be joined from consensus_2025-05-09-20-00-46.jsonl by (prompt_id, cluster) before label mapping."
+  }
+}

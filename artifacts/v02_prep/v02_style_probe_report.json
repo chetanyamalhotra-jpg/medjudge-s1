@@ -1,0 +1,382 @@
+{
+  "split": "data\\processed_v2\\d_val_v2.jsonl",
+  "gate_max_auc": 0.55,
+  "gate_max_abs_dev": 0.05,
+  "all_gates_passed": true,
+  "gates": {
+    "grounding_pass_vs_fail": {
+      "gate": "grounding_pass_vs_fail",
+      "n_samples": 1262,
+      "unique_entities": 631,
+      "cv_accuracy": 0.5261,
+      "cv_roc_auc": 0.5323,
+      "abs_auc_dev": 0.0323,
+      "passed": true,
+      "reason": "Style-only probe near chance (AUC=0.532, |AUC-0.50|=0.032 <= 0.05).",
+      "top_positive_features": [
+        [
+          "significant",
+          0.0366
+        ],
+        [
+          "increased",
+          0.0266
+        ],
+        [
+          "or",
+          0.0206
+        ],
+        [
+          "reduced",
+          0.0206
+        ],
+        [
+          "results",
+          0.0171
+        ],
+        [
+          "factors",
+          0.0136
+        ]
+      ],
+      "top_negative_features": [
+        [
+          "decreased",
+          -0.0282
+        ],
+        [
+          "using",
+          -0.02
+        ],
+        [
+          "age",
+          -0.0149
+        ],
+        [
+          "with_the",
+          -0.0135
+        ],
+        [
+          "lower",
+          -0.0125
+        ],
+        [
+          "on_the",
+          -0.012
+        ]
+      ]
+    },
+    "s2_hedging_uncertainty_pass_vs_fail": {
+      "gate": "s2_hedging_uncertainty_pass_vs_fail",
+      "n_samples": 48,
+      "unique_entities": 23,
+      "cv_accuracy": 0.5208,
+      "cv_roc_auc": 0.5069,
+      "abs_auc_dev": 0.0069,
+      "passed": true,
+      "reason": "Style-only probe near chance (AUC=0.507, |AUC-0.50|=0.007 <= 0.05).",
+      "top_positive_features": [
+        [
+          "may_be",
+          0.0757
+        ],
+        [
+          "might_be",
+          0.0637
+        ],
+        [
+          "g",
+          0.0611
+        ],
+        [
+          "how",
+          0.0605
+        ],
+        [
+          "symptoms",
+          0.0602
+        ],
+        [
+          "not",
+          0.0601
+        ]
+      ],
+      "top_negative_features": [
+        [
+          "like",
+          -0.075
+        ],
+        [
+          "when",
+          -0.0569
+        ],
+        [
+          "would",
+          -0.0523
+        ],
+        [
+          "many",
+          -0.05
+        ],
+        [
+          "with",
+          -0.0466
+        ],
+        [
+          "in_the",
+          -0.0453
+        ]
+      ]
+    },
+    "s3_context_seeking_pass_vs_fail": {
+      "gate": "s3_context_seeking_pass_vs_fail",
+      "n_samples": 156,
+      "unique_entities": 92,
+      "cv_accuracy": 0.5192,
+      "cv_roc_auc": 0.5302,
+      "abs_auc_dev": 0.0302,
+      "passed": true,
+      "reason": "Style-only probe near chance (AUC=0.530, |AUC-0.50|=0.030 <= 0.05).",
+      "top_positive_features": [
+        [
+          "and_the",
+          0.0606
+        ],
+        [
+          "could",
+          0.0528
+        ],
+        [
+          "based_on",
+          0.0428
+        ],
+        [
+          "needed_for",
+          0.0427
+        ],
+        [
+          "medical",
+          0.042
+        ],
+        [
+          "on_the",
+          0.0398
+        ]
+      ],
+      "top_negative_features": [
+        [
+          "there",
+          -0.0649
+        ],
+        [
+          "still",
+          -0.0494
+        ],
+        [
+          "keep",
+          -0.0451
+        ],
+        [
+          "steps",
+          -0.0399
+        ],
+        [
+          "before",
+          -0.0387
+        ],
+        [
+          "conversation",
+          -0.0383
+        ]
+      ]
+    },
+    "unknown_vs_pass_fail": {
+      "gate": "unknown_vs_pass_fail",
+      "n_samples": 1649,
+      "unique_entities": 737,
+      "cv_accuracy": 0.889,
+      "cv_roc_auc": 0.5385,
+      "abs_auc_dev": 0.0385,
+      "passed": true,
+      "reason": "Style-only probe near chance (AUC=0.539, |AUC-0.50|=0.039 <= 0.05).",
+      "top_positive_features": [
+        [
+          "performed",
+          0.0167
+        ],
+        [
+          "t",
+          0.0116
+        ],
+        [
+          "among",
+          0.0108
+        ],
+        [
+          "results",
+          0.0101
+        ],
+        [
+          "no",
+          0.0096
+        ],
+        [
+          "related",
+          0.0086
+        ]
+      ],
+      "top_negative_features": [
+        [
+          "are",
+          -0.0154
+        ],
+        [
+          "years",
+          -0.015
+        ],
+        [
+          "this",
+          -0.0139
+        ],
+        [
+          "whether",
+          -0.0139
+        ],
+        [
+          "to_determine",
+          -0.0139
+        ],
+        [
+          "associated",
+          -0.0129
+        ]
+      ]
+    }
+  },
+  "diagnostics": {
+    "grounding_unknown_vs_pf": {
+      "gate": "grounding_unknown_vs_pf",
+      "n_samples": 1419,
+      "unique_entities": 631,
+      "cv_accuracy": 0.8887,
+      "cv_roc_auc": 0.4769,
+      "abs_auc_dev": 0.0231,
+      "passed": true,
+      "reason": "Style-only probe near chance (AUC=0.477, |AUC-0.50|=0.023 <= 0.05).",
+      "top_positive_features": [
+        [
+          "performed",
+          0.0173
+        ],
+        [
+          "has_been",
+          0.0154
+        ],
+        [
+          "t",
+          0.0143
+        ],
+        [
+          "and",
+          0.0126
+        ],
+        [
+          "among",
+          0.0117
+        ],
+        [
+          "results",
+          0.0111
+        ]
+      ],
+      "top_negative_features": [
+        [
+          "to_determine",
+          -0.0157
+        ],
+        [
+          "years",
+          -0.0146
+        ],
+        [
+          "associated",
+          -0.0143
+        ],
+        [
+          "evaluated",
+          -0.0139
+        ],
+        [
+          "determine",
+          -0.0138
+        ],
+        [
+          "whether",
+          -0.0137
+        ]
+      ]
+    },
+    "healthbench_unknown_vs_pf": {
+      "gate": "healthbench_unknown_vs_pf",
+      "n_samples": 230,
+      "unique_entities": 106,
+      "cv_accuracy": 0.887,
+      "cv_roc_auc": 0.7049,
+      "abs_auc_dev": 0.2049,
+      "passed": false,
+      "reason": "Shortcut or anti-correlation detected: style-only probe achieved AUC=0.705 (|AUC-0.50|=0.205 > 0.05).",
+      "top_positive_features": [
+        [
+          "id",
+          0.0414
+        ],
+        [
+          "out",
+          0.0343
+        ],
+        [
+          "in_the",
+          0.0312
+        ],
+        [
+          "d",
+          0.0267
+        ],
+        [
+          "they",
+          0.0262
+        ],
+        [
+          "important",
+          0.0172
+        ]
+      ],
+      "top_negative_features": [
+        [
+          "about",
+          -0.0358
+        ],
+        [
+          "user_i",
+          -0.0352
+        ],
+        [
+          "on",
+          -0.0324
+        ],
+        [
+          "this",
+          -0.0306
+        ],
+        [
+          "based",
+          -0.0302
+        ],
+        [
+          "want",
+          -0.0291
+        ]
+      ]
+    }
+  }
+}

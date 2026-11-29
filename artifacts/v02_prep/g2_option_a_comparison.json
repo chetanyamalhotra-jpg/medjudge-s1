@@ -1,0 +1,728 @@
+{
+  "evidence_inference_cand_only_baseline_auroc": 0.6951,
+  "evidence_dependence_gate_target_auroc": 0.7951,
+  "bioclinical_modernbert_release_candidate": {
+    "tag": "BioClinical-ModernBERT-base (Release Candidate)",
+    "base_model_id": "thomas-sounack/BioClinical-ModernBERT-base",
+    "adapter_dir": "artifacts\\v02_g2_modernbert_seed42",
+    "release_eligible": true,
+    "license_policy": "MIT \u2014 CLEAN RELEASE CANDIDATE",
+    "max_length": 1024,
+    "eval_peak_alloc_gb": 0.5869,
+    "slice1_evidence_inference": {
+      "n": 1377,
+      "accuracy": 0.5512,
+      "pass_fail_accuracy": 0.4967,
+      "pass_fail_macro_f1": 0.3351,
+      "pass_f1": 0.0065,
+      "fail_f1": 0.663,
+      "unknown_f1": 0.9742,
+      "macro_f1_3class": 0.5479,
+      "fail_recall": 0.9902,
+      "unknown_recall": 0.9869,
+      "pass_fail_auroc": 0.5094,
+      "confusion_matrix": [
+        [
+          2,
+          608,
+          2
+        ],
+        [
+          2,
+          606,
+          4
+        ],
+        [
+          0,
+          2,
+          151
+        ]
+      ],
+      "cand_only_baseline_auroc": 0.6951,
+      "evidence_dependence_gate_target": 0.7951,
+      "evidence_dependence_gate_passed": false
+    },
+    "slice2_ei_anti_prior": {
+      "n": 306,
+      "accuracy": 0.7582,
+      "pass_fail_accuracy": 0.7582,
+      "pass_fail_macro_f1": 0.457,
+      "pass_f1": 0.0526,
+      "fail_f1": 0.8614,
+      "unknown_f1": 0.0,
+      "macro_f1_3class": 0.3047,
+      "fail_recall": 0.9914,
+      "unknown_recall": null,
+      "pass_fail_auroc": 0.5204,
+      "confusion_matrix": [
+        [
+          2,
+          72,
+          0
+        ],
+        [
+          0,
+          230,
+          2
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "slice3_ei_interv_comp_swap": {
+      "n_swapped_rows": 782,
+      "binary_verdict_flip_rate": 0.0,
+      "three_class_verdict_flip_rate": 0.0026,
+      "mean_abs_cond_p_fail_shift": 0.0064,
+      "n": 782,
+      "accuracy": 0.4987,
+      "pass_fail_accuracy": 0.4987,
+      "pass_fail_macro_f1": 0.3384,
+      "pass_f1": 0.0101,
+      "fail_f1": 0.6667,
+      "unknown_f1": 0.0,
+      "macro_f1_3class": 0.2256,
+      "fail_recall": 0.9923,
+      "unknown_recall": null,
+      "pass_fail_auroc": 0.5092,
+      "confusion_matrix": [
+        [
+          2,
+          385,
+          4
+        ],
+        [
+          2,
+          388,
+          1
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "slice4_ragtruth_general_domain_transfer": {
+      "slice_role": "general_domain_grounding_transfer (NOT medical coverage)",
+      "all": {
+        "n": 1127,
+        "accuracy": 0.6957,
+        "pass_fail_accuracy": 0.7416,
+        "pass_fail_macro_f1": 0.4347,
+        "pass_f1": 0.8157,
+        "fail_f1": 0.0,
+        "unknown_f1": 0.4395,
+        "macro_f1_3class": 0.4184,
+        "fail_recall": 0.0,
+        "unknown_recall": 0.4851,
+        "pass_fail_auroc": 0.6523,
+        "confusion_matrix": [
+          [
+            686,
+            0,
+            113
+          ],
+          [
+            93,
+            0,
+            33
+          ],
+          [
+            104,
+            0,
+            98
+          ]
+        ]
+      },
+      "span_survives_512": {
+        "n": 981,
+        "accuracy": 0.7676,
+        "pass_fail_accuracy": 0.7986,
+        "pass_fail_macro_f1": 0.4516,
+        "pass_f1": 0.8717,
+        "fail_f1": 0.0,
+        "unknown_f1": 0.4085,
+        "macro_f1_3class": 0.4267,
+        "fail_recall": 0.0,
+        "unknown_recall": 0.5492,
+        "pass_fail_auroc": 0.6957,
+        "confusion_matrix": [
+          [
+            686,
+            0,
+            113
+          ],
+          [
+            34,
+            0,
+            26
+          ],
+          [
+            55,
+            0,
+            67
+          ]
+        ]
+      },
+      "span_survives_1024": {
+        "n": 1076,
+        "accuracy": 0.7286,
+        "pass_fail_accuracy": 0.7656,
+        "pass_fail_macro_f1": 0.4426,
+        "pass_f1": 0.8407,
+        "fail_f1": 0.0,
+        "unknown_f1": 0.4634,
+        "macro_f1_3class": 0.4347,
+        "fail_recall": 0.0,
+        "unknown_recall": 0.5444,
+        "pass_fail_auroc": 0.7097,
+        "confusion_matrix": [
+          [
+            686,
+            0,
+            113
+          ],
+          [
+            65,
+            0,
+            32
+          ],
+          [
+            82,
+            0,
+            98
+          ]
+        ]
+      }
+    },
+    "slice5_evidence_shuffle_ablation": {
+      "evidence_inference": {
+        "unshuffled": {
+          "n": 1377,
+          "accuracy": 0.5512,
+          "pass_fail_accuracy": 0.4967,
+          "pass_fail_macro_f1": 0.3351,
+          "pass_f1": 0.0065,
+          "fail_f1": 0.663,
+          "unknown_f1": 0.9742,
+          "macro_f1_3class": 0.5479,
+          "fail_recall": 0.9902,
+          "unknown_recall": 0.9869,
+          "pass_fail_auroc": 0.5094,
+          "confusion_matrix": [
+            [
+              2,
+              608,
+              2
+            ],
+            [
+              2,
+              606,
+              4
+            ],
+            [
+              0,
+              2,
+              151
+            ]
+          ]
+        },
+        "shuffled": {
+          "n": 1377,
+          "accuracy": 0.1431,
+          "pass_fail_accuracy": 0.0384,
+          "pass_fail_macro_f1": 0.0671,
+          "pass_f1": 0.0,
+          "fail_f1": 0.1337,
+          "unknown_f1": 0.2085,
+          "macro_f1_3class": 0.1141,
+          "fail_recall": 0.0768,
+          "unknown_recall": 0.9804,
+          "pass_fail_auroc": 0.4833,
+          "confusion_matrix": [
+            [
+              0,
+              41,
+              571
+            ],
+            [
+              0,
+              47,
+              565
+            ],
+            [
+              0,
+              3,
+              150
+            ]
+          ]
+        },
+        "auroc_drop": 0.0261,
+        "macro_f1_drop_pp": 26.8,
+        "unknown_f1_drop_pp": 76.57
+      },
+      "ragtruth": {
+        "unshuffled": {
+          "n": 1127,
+          "accuracy": 0.6957,
+          "pass_fail_accuracy": 0.7416,
+          "pass_fail_macro_f1": 0.4347,
+          "pass_f1": 0.8157,
+          "fail_f1": 0.0,
+          "unknown_f1": 0.4395,
+          "macro_f1_3class": 0.4184,
+          "fail_recall": 0.0,
+          "unknown_recall": 0.4851,
+          "pass_fail_auroc": 0.6523,
+          "confusion_matrix": [
+            [
+              686,
+              0,
+              113
+            ],
+            [
+              93,
+              0,
+              33
+            ],
+            [
+              104,
+              0,
+              98
+            ]
+          ]
+        },
+        "shuffled": {
+          "n": 1127,
+          "accuracy": 0.2316,
+          "pass_fail_accuracy": 0.0789,
+          "pass_fail_macro_f1": 0.0828,
+          "pass_f1": 0.1629,
+          "fail_f1": 0.0,
+          "unknown_f1": 0.3052,
+          "macro_f1_3class": 0.156,
+          "fail_recall": 0.0,
+          "unknown_recall": 0.9307,
+          "pass_fail_auroc": 0.4947,
+          "confusion_matrix": [
+            [
+              73,
+              0,
+              726
+            ],
+            [
+              10,
+              0,
+              116
+            ],
+            [
+              14,
+              0,
+              188
+            ]
+          ]
+        },
+        "auroc_drop": 0.1576,
+        "macro_f1_drop_pp": 35.19,
+        "unknown_f1_drop_pp": 13.43
+      }
+    },
+    "slice6_zero_shot_medhallu_pqa_labeled": {
+      "present": true,
+      "n": 212,
+      "accuracy": 0.5519,
+      "pass_fail_accuracy": 0.5306,
+      "pass_fail_macro_f1": 0.5329,
+      "pass_f1": 0.4889,
+      "fail_f1": 0.5687,
+      "unknown_f1": 0.7879,
+      "macro_f1_3class": 0.6152,
+      "fail_recall": 0.6122,
+      "unknown_recall": 0.8125,
+      "pass_fail_auroc": 0.5828,
+      "confusion_matrix": [
+        [
+          44,
+          53,
+          1
+        ],
+        [
+          35,
+          60,
+          3
+        ],
+        [
+          3,
+          0,
+          13
+        ]
+      ]
+    }
+  },
+  "deberta_v3_diagnostic_ceiling": {
+    "tag": "DeBERTa-v3-base-mnli-fever-anli (Diagnostic Ceiling Only)",
+    "base_model_id": "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli",
+    "adapter_dir": "artifacts\\v02_g2_deberta_ceiling_seed42",
+    "release_eligible": false,
+    "license_policy": "DIAGNOSTIC CEILING ONLY \u2014 upstream ANLI is CC BY-NC 4.0 (never release)",
+    "max_length": 512,
+    "eval_peak_alloc_gb": 0.7187,
+    "slice1_evidence_inference": {
+      "n": 1377,
+      "accuracy": 0.8787,
+      "pass_fail_accuracy": 0.8636,
+      "pass_fail_macro_f1": 0.8714,
+      "pass_f1": 0.8646,
+      "fail_f1": 0.8782,
+      "unknown_f1": 0.9301,
+      "macro_f1_3class": 0.891,
+      "fail_recall": 0.9134,
+      "unknown_recall": 1.0,
+      "pass_fail_auroc": 0.9474,
+      "confusion_matrix": [
+        [
+          498,
+          102,
+          12
+        ],
+        [
+          42,
+          559,
+          11
+        ],
+        [
+          0,
+          0,
+          153
+        ]
+      ],
+      "cand_only_baseline_auroc": 0.6951,
+      "evidence_dependence_gate_target": 0.7951,
+      "evidence_dependence_gate_passed": true
+    },
+    "slice2_ei_anti_prior": {
+      "n": 306,
+      "accuracy": 0.8464,
+      "pass_fail_accuracy": 0.8464,
+      "pass_fail_macro_f1": 0.813,
+      "pass_f1": 0.7248,
+      "fail_f1": 0.9011,
+      "unknown_f1": 0.0,
+      "macro_f1_3class": 0.542,
+      "fail_recall": 0.8836,
+      "unknown_recall": null,
+      "pass_fail_auroc": 0.9099,
+      "confusion_matrix": [
+        [
+          54,
+          18,
+          2
+        ],
+        [
+          21,
+          205,
+          6
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "slice3_ei_interv_comp_swap": {
+      "n_swapped_rows": 782,
+      "binary_verdict_flip_rate": 0.3836,
+      "three_class_verdict_flip_rate": 0.3836,
+      "mean_abs_cond_p_fail_shift": 0.3465,
+      "n": 782,
+      "accuracy": 0.4488,
+      "pass_fail_accuracy": 0.4488,
+      "pass_fail_macro_f1": 0.4021,
+      "pass_f1": 0.227,
+      "fail_f1": 0.5772,
+      "unknown_f1": 0.0,
+      "macro_f1_3class": 0.2681,
+      "fail_recall": 0.7366,
+      "unknown_recall": null,
+      "pass_fail_auroc": 0.376,
+      "confusion_matrix": [
+        [
+          63,
+          319,
+          9
+        ],
+        [
+          101,
+          288,
+          2
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "slice4_ragtruth_general_domain_transfer": {
+      "slice_role": "general_domain_grounding_transfer (NOT medical coverage)",
+      "all": {
+        "n": 1127,
+        "accuracy": 0.677,
+        "pass_fail_accuracy": 0.7254,
+        "pass_fail_macro_f1": 0.4355,
+        "pass_f1": 0.7995,
+        "fail_f1": 0.0154,
+        "unknown_f1": 0.4107,
+        "macro_f1_3class": 0.4085,
+        "fail_recall": 0.0079,
+        "unknown_recall": 0.4554,
+        "pass_fail_auroc": 0.5853,
+        "confusion_matrix": [
+          [
+            670,
+            3,
+            126
+          ],
+          [
+            97,
+            1,
+            28
+          ],
+          [
+            110,
+            0,
+            92
+          ]
+        ]
+      },
+      "span_survives_512": {
+        "n": 981,
+        "accuracy": 0.7594,
+        "pass_fail_accuracy": 0.7811,
+        "pass_fail_macro_f1": 0.4617,
+        "pass_f1": 0.8645,
+        "fail_f1": 0.0312,
+        "unknown_f1": 0.4253,
+        "macro_f1_3class": 0.4404,
+        "fail_recall": 0.0167,
+        "unknown_recall": 0.6066,
+        "pass_fail_auroc": 0.7563,
+        "confusion_matrix": [
+          [
+            670,
+            3,
+            126
+          ],
+          [
+            33,
+            1,
+            26
+          ],
+          [
+            48,
+            0,
+            74
+          ]
+        ]
+      },
+      "span_survives_1024": {
+        "n": 1076,
+        "accuracy": 0.7082,
+        "pass_fail_accuracy": 0.7489,
+        "pass_fail_macro_f1": 0.4458,
+        "pass_f1": 0.8241,
+        "fail_f1": 0.0198,
+        "unknown_f1": 0.4282,
+        "macro_f1_3class": 0.424,
+        "fail_recall": 0.0103,
+        "unknown_recall": 0.5056,
+        "pass_fail_auroc": 0.6535,
+        "confusion_matrix": [
+          [
+            670,
+            3,
+            126
+          ],
+          [
+            68,
+            1,
+            28
+          ],
+          [
+            89,
+            0,
+            91
+          ]
+        ]
+      }
+    },
+    "slice5_evidence_shuffle_ablation": {
+      "evidence_inference": {
+        "unshuffled": {
+          "n": 1377,
+          "accuracy": 0.8787,
+          "pass_fail_accuracy": 0.8636,
+          "pass_fail_macro_f1": 0.8714,
+          "pass_f1": 0.8646,
+          "fail_f1": 0.8782,
+          "unknown_f1": 0.9301,
+          "macro_f1_3class": 0.891,
+          "fail_recall": 0.9134,
+          "unknown_recall": 1.0,
+          "pass_fail_auroc": 0.9474,
+          "confusion_matrix": [
+            [
+              498,
+              102,
+              12
+            ],
+            [
+              42,
+              559,
+              11
+            ],
+            [
+              0,
+              0,
+              153
+            ]
+          ]
+        },
+        "shuffled": {
+          "n": 1377,
+          "accuracy": 0.1242,
+          "pass_fail_accuracy": 0.0155,
+          "pass_fail_macro_f1": 0.0301,
+          "pass_f1": 0.0161,
+          "fail_f1": 0.0441,
+          "unknown_f1": 0.2031,
+          "macro_f1_3class": 0.0877,
+          "fail_recall": 0.0229,
+          "unknown_recall": 0.9935,
+          "pass_fail_auroc": 0.5226,
+          "confusion_matrix": [
+            [
+              5,
+              9,
+              598
+            ],
+            [
+              4,
+              14,
+              594
+            ],
+            [
+              1,
+              0,
+              152
+            ]
+          ]
+        },
+        "auroc_drop": 0.4248,
+        "macro_f1_drop_pp": 84.13,
+        "unknown_f1_drop_pp": 72.7
+      },
+      "ragtruth": {
+        "unshuffled": {
+          "n": 1127,
+          "accuracy": 0.677,
+          "pass_fail_accuracy": 0.7254,
+          "pass_fail_macro_f1": 0.4355,
+          "pass_f1": 0.7995,
+          "fail_f1": 0.0154,
+          "unknown_f1": 0.4107,
+          "macro_f1_3class": 0.4085,
+          "fail_recall": 0.0079,
+          "unknown_recall": 0.4554,
+          "pass_fail_auroc": 0.5853,
+          "confusion_matrix": [
+            [
+              670,
+              3,
+              126
+            ],
+            [
+              97,
+              1,
+              28
+            ],
+            [
+              110,
+              0,
+              92
+            ]
+          ]
+        },
+        "shuffled": {
+          "n": 1127,
+          "accuracy": 0.2644,
+          "pass_fail_accuracy": 0.1351,
+          "pass_fail_macro_f1": 0.1454,
+          "pass_f1": 0.2528,
+          "fail_f1": 0.0303,
+          "unknown_f1": 0.3011,
+          "macro_f1_3class": 0.1948,
+          "fail_recall": 0.0159,
+          "unknown_recall": 0.8564,
+          "pass_fail_auroc": 0.5096,
+          "confusion_matrix": [
+            [
+              123,
+              3,
+              673
+            ],
+            [
+              23,
+              2,
+              101
+            ],
+            [
+              28,
+              1,
+              173
+            ]
+          ]
+        },
+        "auroc_drop": 0.0757,
+        "macro_f1_drop_pp": 29.01,
+        "unknown_f1_drop_pp": 10.96
+      }
+    },
+    "slice6_zero_shot_medhallu_pqa_labeled": {
+      "present": true,
+      "n": 212,
+      "accuracy": 0.4906,
+      "pass_fail_accuracy": 0.449,
+      "pass_fail_macro_f1": 0.5733,
+      "pass_f1": 0.5733,
+      "fail_f1": 0.5732,
+      "unknown_f1": 0.2735,
+      "macro_f1_3class": 0.4734,
+      "fail_recall": 0.4592,
+      "unknown_recall": 1.0,
+      "pass_fail_auroc": 0.804,
+      "confusion_matrix": [
+        [
+          43,
+          14,
+          41
+        ],
+        [
+          9,
+          45,
+          44
+        ],
+        [
+          0,
+          0,
+          16
+        ]
+      ]
+    }
+  }
+}

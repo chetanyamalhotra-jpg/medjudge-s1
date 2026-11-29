@@ -18,18 +18,25 @@ build/
 *credentials*
 
 # Model binaries, checkpoints & cached tensors (GitHub 100 MB limit)
-*.onnx
-*.onnx.data
-*.safetensors
-*.pt
-*.pth
+**/*.onnx
+**/*.onnx.data
+**/*.safetensors
+**/*.pt
+**/*.pth
+**/*.ckpt
+**/*.npz
 *.bin
-*.ckpt
-*.npz
+**/*.bin
 system-one-checkpoints/
 
 # Ignore training/probe artifacts by default, allowing lightweight reports & plots
 artifacts/*
+artifacts/v02_modernbert_wanli_nli/
+artifacts/v02_g2_*/
+artifacts/v02_nli_probe_deberta/
+artifacts/v02_nli_probe_deberta_onnx/
+artifacts/v02_wanli_int8/
+artifacts/v02_diagnostic_seed42/
 !artifacts/bioclinical_modernbert_int8/
 artifacts/bioclinical_modernbert_int8/*
 !artifacts/bioclinical_modernbert_int8/calibration_manifest.json
@@ -40,10 +47,17 @@ artifacts/bioclinical_modernbert_int8/*
 !artifacts/bioclinical_modernbert_int8/eval_plots/
 artifacts/bioclinical_modernbert_int8/eval_plots/*
 !artifacts/bioclinical_modernbert_int8/eval_plots/*.png
+!artifacts/v02_prep/
+artifacts/v02_prep/*
+!artifacts/v02_prep/*.json
+!artifacts/v02_bioclinical_int8/
+artifacts/v02_bioclinical_int8/*
+!artifacts/v02_bioclinical_int8/*.json
 
 # Datasets & sealed holdouts (never redistribute raw/processed/holdout data)
 data/
 *.jsonl
+**/*.jsonl
 
 # Audit logs & OS clutter
 audit_logs/

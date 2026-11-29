@@ -30,6 +30,9 @@ DATASET_CATALOG: dict[str, tuple[LicenseTier, str]] = {
     "medcasereasoning": (LicenseTier.TIER_A_PERMISSIVE, "MIT"),
     "metamedqa": (LicenseTier.TIER_A_PERMISSIVE, "CC-BY-4.0"),
     "longhealth": (LicenseTier.TIER_A_PERMISSIVE, "Apache-2.0"),
+    "evidence-inference": (LicenseTier.TIER_A_PERMISSIVE, "MIT"),
+    "ragtruth": (LicenseTier.TIER_A_PERMISSIVE, "MIT"),
+    "wanli": (LicenseTier.TIER_A_PERMISSIVE, "CC-BY-4.0"),
     # Tier B — Copyleft ShareAlike (Offline Eval / Tier 0 Logic ONLY)
     "medcalc-bench": (LicenseTier.TIER_B_SHAREALIKE, "CC-BY-SA-4.0"),
     "medr-bench": (LicenseTier.TIER_B_SHAREALIKE, "CC-BY-SA-4.0"),

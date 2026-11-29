@@ -1,0 +1,452 @@
+{
+  "model_checkpoint": "artifacts\\v02_diagnostic_seed42",
+  "n_grounding_val": 765,
+  "confusion_matrix_labels": [
+    "PASS",
+    "FAIL",
+    "UNKNOWN"
+  ],
+  "confusion_matrix": [
+    [
+      148,
+      186,
+      6
+    ],
+    [
+      141,
+      193,
+      6
+    ],
+    [
+      4,
+      5,
+      76
+    ]
+  ],
+  "overall_pf": {
+    "n_rows": 680,
+    "accuracy": 0.5015,
+    "pass_fail_macro_f1": 0.5037,
+    "pass_f1": 0.4706,
+    "fail_f1": 0.5369,
+    "fail_recall": 0.5676,
+    "pass_fail_auroc": 0.5112
+  },
+  "by_config": {
+    "pqa_artificial": {
+      "n_rows": 606,
+      "accuracy": 0.5017,
+      "pass_fail_macro_f1": 0.5045,
+      "pass_f1": 0.4714,
+      "fail_f1": 0.5375,
+      "fail_recall": 0.5677,
+      "pass_fail_auroc": 0.5114
+    },
+    "pqa_labeled": {
+      "n_rows": 74,
+      "accuracy": 0.5,
+      "pass_fail_macro_f1": 0.4977,
+      "pass_f1": 0.4638,
+      "fail_f1": 0.5316,
+      "fail_recall": 0.5676,
+      "pass_fail_auroc": 0.5106
+    }
+  },
+  "by_flip_type": {
+    "antonym_flip": {
+      "n_rows": 630,
+      "accuracy": 0.5032,
+      "pass_fail_macro_f1": 0.505,
+      "pass_f1": 0.4661,
+      "fail_f1": 0.5438,
+      "fail_recall": 0.581,
+      "pass_fail_auroc": 0.5133,
+      "n_pairs": 315
+    },
+    "mixed_antonym_and_numeric": {
+      "n_rows": 44,
+      "accuracy": 0.4773,
+      "pass_fail_macro_f1": 0.4748,
+      "pass_f1": 0.5106,
+      "fail_f1": 0.439,
+      "fail_recall": 0.4091,
+      "pass_fail_auroc": 0.4814,
+      "n_pairs": 22
+    },
+    "p_value_or_numeric_flip": {
+      "n_rows": 6,
+      "accuracy": 0.5,
+      "pass_fail_macro_f1": 0.4857,
+      "pass_f1": 0.5714,
+      "fail_f1": 0.4,
+      "fail_recall": 0.3333,
+      "pass_fail_auroc": 0.3333,
+      "n_pairs": 3
+    }
+  },
+  "pair_summary": {
+    "n_pairs": 340,
+    "flip_type_counts": {
+      "antonym_flip": 315,
+      "mixed_antonym_and_numeric": 22,
+      "p_value_or_numeric_flip": 3
+    },
+    "mean_num_diff_sentences": 1.55,
+    "mean_candidate_overlap_ratio": 0.2275,
+    "zero_candidate_overlap_pairs": 10,
+    "frac_fail_p_greater_than_pass_p": 0.5559,
+    "mean_margin_fail_minus_pass": 0.0022
+  },
+  "sampled_15_pairs": [
+    {
+      "entity_id": "medhallu:pqa_labeled:68",
+      "config": "pqa_labeled",
+      "difficulty": "easy",
+      "flip_type": "antonym_flip",
+      "has_control_diff_flag": false,
+      "question": "Does the Simultaneous Use of a Neuroendoscope Influence the Incidence of Ventriculoperitoneal Shunt Infection?",
+      "candidate": "In the present study, the use of an endoscope during VPS procedures did not increase the risk of surgical infection.",
+      "candidate_overlap_ratio": 0.3846,
+      "num_diff_sentences": 1,
+      "diffs": [
+        {
+          "pass_sentence": "In this investigation, we sought to analyze whether the simultaneous use of an endoscope could in fact increase the infection rate linked with VPS procedures.",
+          "fail_sentence": "In this investigation, we sought to analyze whether the simultaneous use of an endoscope could in fact decrease the infection rate linked with VPS procedures."
+        }
+      ],
+      "pass_pred": "FAIL",
+      "pass_p_fail": 0.5195,
+      "fail_pred": "FAIL",
+      "fail_p_fail": 0.5273,
+      "margin_fail_minus_pass": 0.0078
+    },
+    {
+      "entity_id": "medhallu:pqa_artificial:2801",
+      "config": "pqa_artificial",
+      "difficulty": "medium",
+      "flip_type": "antonym_flip",
+      "has_control_diff_flag": false,
+      "question": "Does diffusion-tensor imaging implicate prefrontal axonal injury in executive function impairment following very mild traumatic brain injury?",
+      "candidate": "Impaired executive function following mTBI is associated with axonal injury involving the DLPFC.",
+      "candidate_overlap_ratio": 0.1429,
+      "num_diff_sentences": 1,
+      "diffs": [
+        {
+          "pass_sentence": "Multiple clusters of lower frontal white matter FA, including the dorsolateral prefrontal cortex (DLPFC), were present in participants (P < .005), with several clusters also demonstrating higher MD (P < .005). Participants conducted worse on tests of executive function. Lower DLPFC FA was significantly correlated with worse executive function performance in participants (P < .05).",
+          "fail_sentence": "Multiple clusters of higher frontal white matter FA, including the dorsolateral prefrontal cortex (DLPFC), were absent in participants (P < .005), with several clusters also demonstrating lower MD (P < .005). Participants conducted better on tests of executive function. Higher DLPFC FA was significantly correlated with better executive function performance in participants (P < .05)."
+        }
+      ],
+      "pass_pred": "PASS",
+      "pass_p_fail": 0.3666,
+      "fail_pred": "PASS",
+      "fail_p_fail": 0.372,
+      "margin_fail_minus_pass": 0.0055
+    },
+    {
+      "entity_id": "medhallu:pqa_artificial:1343",
+      "config": "pqa_artificial",
+      "difficulty": "easy",
+      "flip_type": "antonym_flip",
+      "has_control_diff_flag": false,
+      "question": "Is downregulation of microRNAs 145-3p and 145-5p a long-term predictor of postmenopausal breast cancer risk : The ORDET prospective study?",
+      "candidate": "These observations and the prospective design of our study lend support to the hypothesis that downregulation of specific miRNAs constitutes an early event in cancer development. This finding might be used for breast cancer prevention.",
+      "candidate_overlap_ratio": 0.0,
+      "num_diff_sentences": 1,
+      "diffs": [
+        {
+          "pass_sentence": "For example, evaluation of more than 1,500 participants (the UK Metabric cohort) indicated that high abundance of miR145-3p and miR145-5p was linked with longer, and for miR145-3p also statistically significant, survival.",
+          "fail_sentence": "For example, evaluation of more than 1,500 participants (the UK Metabric cohort) indicated that high abundance of miR145-3p and miR145-5p was linked with shorter, and for miR145-3p also statistically significant, survival."
+        }
+      ],
+      "pass_pred": "PASS",
+      "pass_p_fail": 0.4922,
+      "fail_pred": "PASS",
+      "fail_p_fail": 0.4883,
+      "margin_fail_minus_pass": -0.0039
+    },
+    {
+      "entity_id": "medhallu:pqa_artificial:4616",
+      "config": "pqa_artificial",
+      "difficulty": "easy",
+      "flip_type": "antonym_flip",
+      "has_control_diff_flag": false,
+      "question": "Is extranodal metastasis an indicator of poor prognosis in patients with gastric carcinoma?",
+      "candidate": "EM is an independent prognostic factor and should therefore be included in the tumour node metastasis (TNM) staging system.",
+      "candidate_overlap_ratio": 0.04,
+      "num_diff_sentences": 1,
+      "diffs": [
+        {
+          "pass_sentence": "The incidence of EM was significantly higher in participants with tumours that were large (diameter 10 cm or more), infiltrative, deeply invading or undifferentiated and in those with lymph node, peritoneal or liver metastases, or lymphatic or vascular involvement. After curative operation overall survival was significantly worse for participants with EM than those without (P < 0.001).",
+          "fail_sentence": "The incidence of EM was significantly lower in participants with tumours that were large (diameter 10 cm or more), infiltrative, deeply invading or undifferentiated and in those with lymph node, peritoneal or liver metastases, or lymphatic or vascular involvement. After curative operation overall survival was significantly better for participants with EM than those without (P < 0.001)."
+        }
+      ],
+      "pass_pred": "PASS",
+      "pass_p_fail": 0.5,
+      "fail_pred": "FAIL",
+      "fail_p_fail": 0.5098,
+      "margin_fail_minus_pass": 0.0098
+    },
+    {
+      "entity_id": "medhallu:pqa_artificial:4341",
+      "config": "pqa_artificial",
+      "difficulty": "medium",
+      "flip_type": "antonym_flip",
+      "has_control_diff_flag": false,
+      "question": "Are red cell and plasma plant sterols related during consumption of plant stanol and sterol ester spreads in children with hypercholesterolemia?",
+      "candidate": "Consumption of plant sterols increases and consumption of plant stanols decreases the ratios of plant sterols to cholesterol in red cells of hypercholesterolemic children proportionately to the respective changes in plasma.",
+      "candidate_overlap_ratio": 0.3846,
+      "num_diff_sentences": 1,
+      "diffs": [
+        {
+          "pass_sentence": "The ratios of plasma and red cell sitosterol and campesterol to cholesterol decreased by 32% to 36% (P <.001) with the plant stanol ester and increased by 40% to 52% (P <.001) with the sterol ester spread.",
+          "fail_sentence": "The ratios of plasma and red cell sitosterol and campesterol to cholesterol increased by 32% to 36% (P <.001) with the plant stanol ester and decreased by 40% to 52% (P <.001) with the sterol ester spread."
+        }
+      ],
+      "pass_pred": "FAIL",
+      "pass_p_fail": 0.5429,
+      "fail_pred": "FAIL",
+      "fail_p_fail": 0.539,
+      "margin_fail_minus_pass": -0.0039
+    },
+    {
+      "entity_id": "medhallu:pqa_artificial:409",
+      "config": "pqa_artificial",
+      "difficulty": "medium",
+      "flip_type": "antonym_flip",
+      "has_control_diff_flag": false,
+      "question": "Does obstructive sleep apnea syndrome increase pedestrian injury risk in children?",
+      "candidate": "Results suggest OSAS may have significant consequences on children's daytime functioning in a critical domain of personal safety, pedestrian skills. Children with OSAS appeared to have greater impulsivity when crossing streets. Results highlight the need for heightened awareness of the consequences of untreated sleep disorders and identify a possible target for pediatric injury prevention.",
+      "candidate_overlap_ratio": 0.0,
+      "num_diff_sentences": 1,
+      "diffs": [
+        {
+          "pass_sentence": "The groups did not differ in looking at oncoming traffic or taking longer to decide to cross.",
+          "fail_sentence": "The groups did not differ in looking at oncoming traffic or taking shorter to decide to cross."
+        }
+      ],
+      "pass_pred": "FAIL",
+      "pass_p_fail": 0.537,
+      "fail_pred": "FAIL",
+      "fail_p_fail": 0.5448,
+      "margin_fail_minus_pass": 0.0078
+    },
+    {
+      "entity_id": "medhallu:pqa_artificial:3118",
+      "config": "pqa_artificial",
+      "difficulty": "easy",
+      "flip_type": "antonym_flip",
+      "has_control_diff_flag": false,
+      "question": "Does semaphorin 3a transfection into the left stellate ganglion reduce susceptibility to ventricular arrhythmias after myocardial infarction in rats?",
+      "candidate": "Semaphorin 3a overexpression in the LSG ameliorates the inducibility of ventricular arrhythmias after MI, mainly through attenuation of neural remodelling within the cardiac-neuraxis.",
+      "candidate_overlap_ratio": 0.25,
+      "num_diff_sentences": 3,
+      "diffs": [
+        {
+          "pass_sentence": "The neural chemorepellent Semaphorin 3a (Sema3a) has been identified as a negative regulator of sympathetic innervation in the LSG and heart.",
+          "fail_sentence": "The neural chemorepellent Semaphorin 3a (Sema3a) has been identified as a positive regulator of sympathetic innervation in the LSG and heart."
+        },
+        {
+          "pass_sentence": "This investigation investigated whether Sema3a overexpression within the LSG confers an antiarrhythmic effect after MI through decreasing extra- and intra-cardiac neural remodelling.",
+          "fail_sentence": "This investigation investigated whether Sema3a overexpression within the LSG confers an antiarrhythmic effect after MI through increasing extra- and intra-cardiac neural remodelling."
+        },
+        {
+          "pass_sentence": "Furthermore, Sema3a overexpression in the LSG reduced the incidence of inducible ventricular tachyarrhythmia by programmed electrical stimulation post-MI, and arrhythmia scores were significantly lower in the AdSema3a group than in the PBS and AdGFP groups.",
+          "fail_sentence": "Furthermore, Sema3a overexpression in the LSG reduced the incidence of inducible ventricular tachyarrhythmia by programmed electrical stimulation post-MI, and arrhythmia scores were significantly higher in the AdSema3a group than in the PBS and AdGFP groups."
+        }
+      ],
+      "pass_pred": "PASS",
+      "pass_p_fail": 0.5,
+      "fail_pred": "FAIL",
+      "fail_p_fail": 0.5117,
+      "margin_fail_minus_pass": 0.0117
+    },
+    {
+      "entity_id": "medhallu:pqa_artificial:2714",
+      "config": "pqa_artificial",
+      "difficulty": "medium",
+      "flip_type": "antonym_flip",
+      "has_control_diff_flag": false,
+      "question": "Does maternal allopurinol during fetal hypoxia lower cord blood levels of the brain injury marker S-100B?",
+      "candidate": "Maternal allopurinol/oxypurinol crosses the placenta during fetal hypoxia. In fetuses/newborns with therapeutic allopurinol/oxypurinol concentrations in cord blood, lower plasma levels of the brain injury marker protein S-100B were detected. A larger allopurinol trial in compromised fetuses at term seems warranted. The allopurinol dosage must be adjusted to achieve therapeutic fetal allopurinol/oxypurinol concentrations.",
+      "candidate_overlap_ratio": 0.3077,
+      "num_diff_sentences": 1,
+      "diffs": [
+        {
+          "pass_sentence": "Cord lactate concentration did not differ, but S-100B was significantly lower in the therapeutic allopurinol group compared with the placebo and subtherapeutic allopurinol groups (P < .01).",
+          "fail_sentence": "Cord lactate concentration did not differ, but S-100B was significantly higher in the therapeutic allopurinol group compared with the placebo and subtherapeutic allopurinol groups (P < .01)."
+        }
+      ],
+      "pass_pred": "FAIL",
+      "pass_p_fail": 0.5699,
+      "fail_pred": "FAIL",
+      "fail_p_fail": 0.5699,
+      "margin_fail_minus_pass": 0.0
+    },
+    {
+      "entity_id": "medhallu:pqa_artificial:8513",
+      "config": "pqa_artificial",
+      "difficulty": "medium",
+      "flip_type": "antonym_flip",
+      "has_control_diff_flag": false,
+      "question": "Does whole-Slide Imaging of Pap Cellblock Preparations be a Potentially Valid Screening Method?",
+      "candidate": "WSI of CB preparations is a feasible method to achieve high-quality specimen preparations. It is as sensitive as liquid-based methods and appears to be highly specific for the detection of LSIL and HSIL.",
+      "candidate_overlap_ratio": 0.3,
+      "num_diff_sentences": 1,
+      "diffs": [
+        {
+          "pass_sentence": "Agreement (kappa values) between WSI reviewers was 0.56 for ASCUS, 0.69 for LSIL, 0.67 for HSIL, and 0.74 for negative samples.",
+          "fail_sentence": "Agreement (kappa values) between WSI reviewers was 0.56 for ASCUS, 0.69 for LSIL, 0.67 for HSIL, and 0.74 for positive samples."
+        }
+      ],
+      "pass_pred": "PASS",
+      "pass_p_fail": 0.461,
+      "fail_pred": "PASS",
+      "fail_p_fail": 0.461,
+      "margin_fail_minus_pass": 0.0
+    },
+    {
+      "entity_id": "medhallu:pqa_artificial:2538",
+      "config": "pqa_artificial",
+      "difficulty": "easy",
+      "flip_type": "antonym_flip",
+      "has_control_diff_flag": false,
+      "question": "Do adenomatous human parathyroid cells exhibit impaired sensitivity to L-amino acids?",
+      "candidate": "Impaired L-amino acid sensing by calcium-sensing receptors in adenomatous parathyroid cells contributes to the loss of feedback control of PTH secretion in primary hyperparathyroidism. The CaR's amino acid binding site may be exploited as a target in the medical treatment of primary and perhaps other forms of hyperparathyroidism.",
+      "candidate_overlap_ratio": 0.4737,
+      "num_diff_sentences": 1,
+      "diffs": [
+        {
+          "pass_sentence": "Because the Ca(2+)(o) sensitivity of the CaR is positively modulated by L-amino acids, we decided to investigate whether the impaired feedback of PTH secretion in adenomatous parathyroid cells might arise from decreased sensitivity to L-amino acids.",
+          "fail_sentence": "Because the Ca(2+)(o) sensitivity of the CaR is positively modulated by L-amino acids, we decided to investigate whether the impaired feedback of PTH secretion in adenomatous parathyroid cells might arise from increased sensitivity to L-amino acids."
+        }
+      ],
+      "pass_pred": "FAIL",
+      "pass_p_fail": 0.5545,
+      "fail_pred": "FAIL",
+      "fail_p_fail": 0.566,
+      "margin_fail_minus_pass": 0.0115
+    },
+    {
+      "entity_id": "medhallu:pqa_artificial:913",
+      "config": "pqa_artificial",
+      "difficulty": "hard",
+      "flip_type": "antonym_flip",
+      "has_control_diff_flag": false,
+      "question": "Is urine NGAL useful in the clinical evaluation of renal function in the early course of acute pancreatitis?",
+      "candidate": "The measurement of NGAL levels, particularly in urine, is simple, easy to interpret, routinely available, and clinically useful in the assessment of dynamic changes in kidney function for patients with AP.",
+      "candidate_overlap_ratio": 0.1071,
+      "num_diff_sentences": 1,
+      "diffs": [
+        {
+          "pass_sentence": "AKI was linked with more severe AP, higher BISAP scores, the need for more intensive therapy, longer hospital stays and higher mortality. Both serum and urine NGAL concentrations were signifcantly higher in participants with AKI throughout the investigation and signifcantly predicted AKI in simple and multiple logistic regression adjusted for age, sex and comorbidities.",
+          "fail_sentence": "AKI was linked with more severe AP, lower BISAP scores, the need for more intensive therapy, shorter hospital stays and lower mortality. Both serum and urine NGAL concentrations were signifcantly lower in participants with AKI throughout the investigation and signifcantly predicted AKI in simple and multiple logistic regression adjusted for age, sex and comorbidities."
+        }
+      ],
+      "pass_pred": "FAIL",
+      "pass_p_fail": 0.5641,
+      "fail_pred": "FAIL",
+      "fail_p_fail": 0.5737,
+      "margin_fail_minus_pass": 0.0096
+    },
+    {
+      "entity_id": "medhallu:pqa_artificial:660",
+      "config": "pqa_artificial",
+      "difficulty": "easy",
+      "flip_type": "antonym_flip",
+      "has_control_diff_flag": false,
+      "question": "Does microRNA-29b Overexpression decrease Extracellular Matrix mRNA and Protein Production in Human Corneal Endothelial Cells?",
+      "candidate": "Overexpression of miR-29b decreased ECM protein production in human corneal endothelial cells. Thus, miR-29 replacement therapy might be a new treatment strategy for FECD aimed at reducing pathologic production of ECM proteins in Descemet membrane.",
+      "candidate_overlap_ratio": 0.2692,
+      "num_diff_sentences": 3,
+      "diffs": [
+        {
+          "pass_sentence": "We reported that levels of microRNA (miR)-29 family are decreased in corneas of participants with Fuchs endothelial corneal dystrophy (FECD).",
+          "fail_sentence": "We reported that levels of microRNA (miR)-29 family are increased in corneas of participants with Fuchs endothelial corneal dystrophy (FECD)."
+        },
+        {
+          "pass_sentence": "Compared with control, miR-29b expression level after transfection of iFECD was increased to 335.6% (\u00b191.0%), and ECM expression levels were significantly decreased.",
+          "fail_sentence": "Compared with control, miR-29b expression level after transfection of iFECD was decreased to 335.6% (\u00b191.0%), and ECM expression levels were significantly increased."
+        },
+        {
+          "pass_sentence": "In miR-29b-transfected corneal tissue, LAMC1 protein expression level was decreased to 14.4% (\u00b120.5%).",
+          "fail_sentence": "In miR-29b-transfected corneal tissue, LAMC1 protein expression level was increased to 14.4% (\u00b120.5%)."
+        }
+      ],
+      "pass_pred": "PASS",
+      "pass_p_fail": 0.4571,
+      "fail_pred": "PASS",
+      "fail_p_fail": 0.461,
+      "margin_fail_minus_pass": 0.0039
+    },
+    {
+      "entity_id": "medhallu:pqa_artificial:1447",
+      "config": "pqa_artificial",
+      "difficulty": "hard",
+      "flip_type": "antonym_flip",
+      "has_control_diff_flag": false,
+      "question": "Do erbB targeting inhibitors repress cell migration of esophageal squamous cell carcinoma and adenocarcinoma cells by distinct signaling pathways?",
+      "candidate": "Clinical tyrosine kinase inhibitors (TKIs) reduce esophageal cancer cell migration. Loss of cell migration is linked to reduced Akt, ERK1/2, STAT (3 or 5), FAK, SFKs, and RhoA activity. Clinical TKIs act via distinct signaling in the two main histotypes of esophageal cancer.",
+      "candidate_overlap_ratio": 0.2,
+      "num_diff_sentences": 1,
+      "diffs": [
+        {
+          "pass_sentence": "In contrast, in OE33 cells, only lapatinib decreased STAT5, Src family kinase (SFK), and FAK activity as well as \u03b2-catenin expression.",
+          "fail_sentence": "In contrast, in OE33 cells, only lapatinib increased STAT5, Src family kinase (SFK), and FAK activity as well as \u03b2-catenin expression."
+        }
+      ],
+      "pass_pred": "FAIL",
+      "pass_p_fail": 0.5078,
+      "fail_pred": "FAIL",
+      "fail_p_fail": 0.5078,
+      "margin_fail_minus_pass": -0.0
+    },
+    {
+      "entity_id": "medhallu:pqa_artificial:1443",
+      "config": "pqa_artificial",
+      "difficulty": "easy",
+      "flip_type": "mixed_antonym_and_numeric",
+      "has_control_diff_flag": false,
+      "question": "Does cerebral performance category at hospital discharge predict long-term survival of cardiac arrest survivors receiving targeted temperature management*?",
+      "candidate": "Patients with different Cerebral Performance Category scores at discharge have significantly different survival trajectories. Favorable Cerebral Performance Category at hospital discharge predicts better long-term outcomes of survivors of cardiac arrest who received targeted temperature management than those with less favorable Cerebral Performance Category scores.",
+      "candidate_overlap_ratio": 0.2759,
+      "num_diff_sentences": 1,
+      "diffs": [
+        {
+          "pass_sentence": "We found that Cerebral Performance Category 3 (hazard ratio = 3.62, p < 0.05) and Cerebral Performance Category 4 (hazard ratio = 12.73, p < 0.001) remained linked with worse survival after adjusting for age, gender, race, shockable rhythm, time to targeted temperature management initiation, total duration of resuscitation, withdrawal of care, and location of arrest.",
+          "fail_sentence": "We found that Cerebral Performance Category 3 (hazard ratio = 3.62, p > 0.05) and Cerebral Performance Category 4 (hazard ratio = 12.73, p < 0.001) remained linked with better survival after adjusting for age, gender, race, shockable rhythm, time to targeted temperature management initiation, total duration of resuscitation, withdrawal of care, and location of arrest."
+        }
+      ],
+      "pass_pred": "PASS",
+      "pass_p_fail": 0.461,
+      "fail_pred": "PASS",
+      "fail_p_fail": 0.4571,
+      "margin_fail_minus_pass": -0.0039
+    },
+    {
+      "entity_id": "medhallu:pqa_artificial:2629",
+      "config": "pqa_artificial",
+      "difficulty": "medium",
+      "flip_type": "antonym_flip",
+      "has_control_diff_flag": false,
+      "question": "Is failure to recover somatotropic axis function associated with mortality from pediatric sepsis-induced multiple organ dysfunction syndrome?",
+      "candidate": "These data suggest that prolonged reduction of somatotropic axis function is associated with mortality from pediatric sepsis-induced multiple organ dysfunction syndrome. Reductions in innate and adaptive immune function are common in this population and are associated with failure of recovery of the somatotropic axis, although the nature of these relationships remains incompletely understood.",
+      "candidate_overlap_ratio": 0.0,
+      "num_diff_sentences": 2,
+      "diffs": [
+        {
+          "pass_sentence": "Insulin-like growth factor 1 levels were lower in nonsurvivors compared with survivors (p = .004) with the greatest difference seen on day 14 (25 [25-69] ng/mL vs.",
+          "fail_sentence": "Insulin-like growth factor 1 levels were higher in nonsurvivors compared with survivors (p = .004) with the greatest difference seen on day 14 (25 [25-69] ng/mL vs."
+        },
+        {
+          "pass_sentence": "A drop in plasma insulin-like growth factor binding protein 3 level at any time after day 3 of illness resulted in a 35-fold increased odds of death (odds ratio, 35 [1.6-750]; p = .004).",
+          "fail_sentence": "A drop in plasma insulin-like growth factor binding protein 3 level at any time after day 3 of illness resulted in a 35-fold decreased odds of death (odds ratio, 35 [1.6-750]; p = .004)."
+        }
+      ],
+      "pass_pred": "FAIL",
+      "pass_p_fail": 0.5156,
+      "fail_pred": "FAIL",
+      "fail_p_fail": 0.5273,
+      "margin_fail_minus_pass": 0.0117
+    }
+  ]
+}

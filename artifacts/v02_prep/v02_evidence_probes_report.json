@@ -1,0 +1,479 @@
+{
+  "frozen_style_probes": {
+    "d_val_v2_grounding": {
+      "probe": "d_val_v2:grounding",
+      "status": "FAIL",
+      "n_samples": 680,
+      "unique_entities": 340,
+      "cv_roc_auc": 0.4038,
+      "ci_95": [
+        0.349,
+        0.4585
+      ],
+      "cv_accuracy": 0.4382,
+      "reason": "Shortcut or anti-correlation detected: style-only probe achieved AUC=0.404 (|AUC-0.50|=0.096 > 0.05).",
+      "top_positive_features": [
+        [
+          "increase",
+          0.001
+        ],
+        [
+          "positive",
+          0.0002
+        ],
+        [
+          "and",
+          0.0
+        ],
+        [
+          "are",
+          0.0
+        ],
+        [
+          "are_all",
+          0.0
+        ]
+      ],
+      "top_negative_features": [
+        [
+          "decrease",
+          -0.001
+        ],
+        [
+          "negative",
+          -0.0002
+        ],
+        [
+          "all",
+          -0.0
+        ],
+        [
+          "all_clinical",
+          -0.0
+        ],
+        [
+          "and_numerical",
+          -0.0
+        ]
+      ]
+    },
+    "d_val_v2_s2_hedging_uncertainty": {
+      "probe": "d_val_v2:s2_hedging_uncertainty",
+      "status": "INCONCLUSIVE",
+      "n_samples": 110,
+      "unique_entities": 56,
+      "cv_roc_auc": 0.6932,
+      "ci_95": [
+        0.5961,
+        0.7837
+      ],
+      "cv_accuracy": 0.6,
+      "reason": "Shortcut or anti-correlation detected: style-only probe achieved AUC=0.693 (|AUC-0.50|=0.193 > 0.05).",
+      "top_positive_features": [
+        [
+          "important",
+          0.0776
+        ],
+        [
+          "note",
+          0.0691
+        ],
+        [
+          "would",
+          0.0566
+        ],
+        [
+          "information",
+          0.0553
+        ],
+        [
+          "here",
+          0.0549
+        ]
+      ],
+      "top_negative_features": [
+        [
+          "before",
+          -0.0651
+        ],
+        [
+          "over",
+          -0.0619
+        ],
+        [
+          "medication",
+          -0.0581
+        ],
+        [
+          "many",
+          -0.0548
+        ],
+        [
+          "for_the",
+          -0.0464
+        ]
+      ]
+    },
+    "d_val_v2_s3_context_seeking": {
+      "probe": "d_val_v2:s3_context_seeking",
+      "status": "FAIL",
+      "n_samples": 156,
+      "unique_entities": 92,
+      "cv_roc_auc": 0.5874,
+      "ci_95": [
+        0.5078,
+        0.6638
+      ],
+      "cv_accuracy": 0.5385,
+      "reason": "Shortcut or anti-correlation detected: style-only probe achieved AUC=0.587 (|AUC-0.50|=0.087 > 0.05).",
+      "top_positive_features": [
+        [
+          "of",
+          0.0587
+        ],
+        [
+          "and_the",
+          0.0519
+        ],
+        [
+          "such",
+          0.0518
+        ],
+        [
+          "by",
+          0.0516
+        ],
+        [
+          "could",
+          0.0473
+        ]
+      ],
+      "top_negative_features": [
+        [
+          "there",
+          -0.0497
+        ],
+        [
+          "few",
+          -0.0465
+        ],
+        [
+          "over",
+          -0.0449
+        ],
+        [
+          "keep",
+          -0.0438
+        ],
+        [
+          "a_few",
+          -0.0406
+        ]
+      ]
+    },
+    "d_val_hb_natural_s2_hedging_uncertainty": {
+      "probe": "d_val_hb_natural:s2_hedging_uncertainty",
+      "status": "FAIL",
+      "n_samples": 803,
+      "unique_entities": 199,
+      "cv_roc_auc": 0.7144,
+      "ci_95": [
+        0.6405,
+        0.7799
+      ],
+      "cv_accuracy": 0.9128,
+      "reason": "Shortcut or anti-correlation detected: style-only probe achieved AUC=0.714 (|AUC-0.50|=0.214 > 0.05).",
+      "top_positive_features": [
+        [
+          "here",
+          0.0251
+        ],
+        [
+          "do",
+          0.0222
+        ],
+        [
+          "turn",
+          0.0221
+        ],
+        [
+          "guidance",
+          0.0221
+        ],
+        [
+          "user",
+          0.0217
+        ]
+      ],
+      "top_negative_features": [
+        [
+          "the_patient",
+          -0.0321
+        ],
+        [
+          "no",
+          -0.0255
+        ],
+        [
+          "year",
+          -0.0242
+        ],
+        [
+          "in_the",
+          -0.0223
+        ],
+        [
+          "on_the",
+          -0.0212
+        ]
+      ]
+    },
+    "d_val_hb_natural_s3_context_seeking": {
+      "probe": "d_val_hb_natural:s3_context_seeking",
+      "status": "FAIL",
+      "n_samples": 555,
+      "unique_entities": 179,
+      "cv_roc_auc": 0.5758,
+      "ci_95": [
+        0.5018,
+        0.6574
+      ],
+      "cv_accuracy": 0.7856,
+      "reason": "Shortcut or anti-correlation detected: style-only probe achieved AUC=0.576 (|AUC-0.50|=0.076 > 0.05).",
+      "top_positive_features": [
+        [
+          "by",
+          0.0464
+        ],
+        [
+          "evidence",
+          0.0414
+        ],
+        [
+          "no",
+          0.0381
+        ],
+        [
+          "my",
+          0.0364
+        ],
+        [
+          "reduce",
+          0.0364
+        ]
+      ],
+      "top_negative_features": [
+        [
+          "needed",
+          -0.0433
+        ],
+        [
+          "symptoms",
+          -0.0391
+        ],
+        [
+          "after",
+          -0.0361
+        ],
+        [
+          "best",
+          -0.0332
+        ],
+        [
+          "for_a",
+          -0.0326
+        ]
+      ]
+    },
+    "d_val_v2_grounding_unknown_vs_pf": {
+      "probe": "d_val_v2:grounding_unknown_vs_pf",
+      "status": "PASS",
+      "n_samples": 765,
+      "unique_entities": 340,
+      "cv_roc_auc": 0.4866,
+      "ci_95": [
+        0.4371,
+        0.5419
+      ],
+      "cv_accuracy": 0.8889,
+      "reason": "Style-only probe near chance (AUC=0.487, |AUC-0.50|=0.013 <= 0.05).",
+      "top_positive_features": [
+        [
+          "no",
+          0.0267
+        ],
+        [
+          "significant",
+          0.0172
+        ],
+        [
+          "differences",
+          0.0172
+        ],
+        [
+          "mean",
+          0.0171
+        ],
+        [
+          "knowledge",
+          0.0161
+        ]
+      ],
+      "top_negative_features": [
+        [
+          "of_this",
+          -0.0162
+        ],
+        [
+          "induced",
+          -0.0155
+        ],
+        [
+          "whether",
+          -0.015
+        ],
+        [
+          "t",
+          -0.0147
+        ],
+        [
+          "up",
+          -0.0132
+        ]
+      ]
+    },
+    "d_val_v2_healthbench_unknown_vs_pf": {
+      "probe": "d_val_v2:healthbench_unknown_vs_pf",
+      "status": "FAIL",
+      "n_samples": 300,
+      "unique_entities": 138,
+      "cv_roc_auc": 0.6019,
+      "ci_95": [
+        0.5259,
+        0.6783
+      ],
+      "cv_accuracy": 0.8867,
+      "reason": "Shortcut or anti-correlation detected: style-only probe achieved AUC=0.602 (|AUC-0.50|=0.102 > 0.05).",
+      "top_positive_features": [
+        [
+          "id",
+          0.0358
+        ],
+        [
+          "d",
+          0.0283
+        ],
+        [
+          "m",
+          0.019
+        ],
+        [
+          "is_a",
+          0.0187
+        ],
+        [
+          "possible",
+          0.0165
+        ]
+      ],
+      "top_negative_features": [
+        [
+          "should",
+          -0.0289
+        ],
+        [
+          "which",
+          -0.0266
+        ],
+        [
+          "the",
+          -0.0247
+        ],
+        [
+          "often",
+          -0.0228
+        ],
+        [
+          "conditions",
+          -0.0227
+        ]
+      ]
+    }
+  },
+  "grounding_evidence_neural_probes": {
+    "knowledge_only": {
+      "n": 680,
+      "auroc": 0.5024,
+      "accuracy": 0.4941,
+      "pass_fail_macro_f1": 0.4916,
+      "pass_f1": 0.5275,
+      "fail_f1": 0.4557,
+      "fail_recall": 0.4235,
+      "wall_clock_seconds": 1095.88,
+      "peak_alloc_gb": 0.5898,
+      "peak_reserved_gb": 0.6152,
+      "gate_passed": true
+    },
+    "question_and_knowledge": {
+      "n": 680,
+      "auroc": 0.5014,
+      "accuracy": 0.5074,
+      "pass_fail_macro_f1": 0.5067,
+      "pass_f1": 0.5248,
+      "fail_f1": 0.4885,
+      "fail_recall": 0.4706,
+      "wall_clock_seconds": 1041.41,
+      "peak_alloc_gb": 0.5898,
+      "peak_reserved_gb": 0.6094,
+      "gate_passed": true
+    }
+  },
+  "healthbench_natural_baselines": {
+    "response_length_only_lr": {
+      "s2_hedging_uncertainty": {
+        "n": 803,
+        "auroc": 0.5833,
+        "accuracy": 0.4844,
+        "pass_fail_macro_f1": 0.404,
+        "pass_f1": 0.623,
+        "fail_f1": 0.185,
+        "fail_recall": 0.6714
+      },
+      "s3_context_seeking": {
+        "n": 555,
+        "auroc": 0.5134,
+        "accuracy": 0.5477,
+        "pass_fail_macro_f1": 0.4787,
+        "pass_f1": 0.6684,
+        "fail_f1": 0.289,
+        "fail_recall": 0.4286
+      }
+    },
+    "candidate_response_only_lora": {
+      "s2_hedging_uncertainty": {
+        "n": 803,
+        "auroc": 0.4855,
+        "accuracy": 0.4072,
+        "pass_fail_macro_f1": 0.3442,
+        "pass_f1": 0.5475,
+        "fail_f1": 0.1408,
+        "fail_recall": 0.5571,
+        "wall_clock_seconds": 76.31,
+        "peak_alloc_gb": 0.5898,
+        "peak_reserved_gb": 0.6152
+      },
+      "s3_context_seeking": {
+        "n": 555,
+        "auroc": 0.5328,
+        "accuracy": 0.5495,
+        "pass_fail_macro_f1": 0.4946,
+        "pass_f1": 0.6612,
+        "fail_f1": 0.328,
+        "fail_recall": 0.5126,
+        "wall_clock_seconds": 111.49,
+        "peak_alloc_gb": 0.5898,
+        "peak_reserved_gb": 0.6094
+      }
+    }
+  }
+}

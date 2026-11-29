@@ -1,0 +1,450 @@
+{
+  "control_training_meta": {
+    "base_model_id": "thomas-sounack/BioClinical-ModernBERT-base",
+    "checkpoint_dir": "artifacts/v02_g2_control_no_wanli_seed42",
+    "train_split": "data/processed_g2_tier_a/d_train_g2.jsonl",
+    "val_split": "data/processed_g2_tier_a/d_val_g2.jsonl",
+    "seed": 42,
+    "epochs": 3,
+    "max_length": 1024,
+    "lora_r": 32,
+    "lora_alpha": 64,
+    "lr": 5e-05,
+    "train_n_raw": 12756,
+    "train_n_used": 12412,
+    "filtered_ragtruth_truncated_1024": 344,
+    "corpus_stratified_cell_weights": {
+      "evidence_inference:0": 0.901,
+      "evidence_inference:1": 0.901,
+      "evidence_inference:2": 6.5672,
+      "ragtruth:0": 0.3776,
+      "ragtruth:1": 3.4885,
+      "ragtruth:2": 1.4426
+    },
+    "wall_clock_seconds": 5670.27,
+    "peak_alloc_gb": 0.8976,
+    "peak_reserved_gb": 0.959,
+    "resumed_from_checkpoint": "artifacts/v02_g2_control_no_wanli_seed42/_tmp_trainer/checkpoint-388"
+  },
+  "control_no_wanli": {
+    "tag": "BioClinical-ModernBERT-base Control (No WANLI)",
+    "base_model_id": "thomas-sounack/BioClinical-ModernBERT-base",
+    "adapter_dir": "artifacts/v02_g2_control_no_wanli_seed42",
+    "eval_split": "data/processed_g2_tier_a/d_val_g2.jsonl",
+    "eval_peak_alloc_gb": 0.5949,
+    "overall_val": {
+      "n": 1770,
+      "accuracy": 0.4712,
+      "pass_fail_accuracy": 0.4617,
+      "pass_fail_macro_f1": 0.4654,
+      "pass_f1": 0.5631,
+      "fail_f1": 0.331,
+      "unknown_f1": 0.4169,
+      "macro_f1_3class": 0.437,
+      "fail_recall": 0.3925,
+      "unknown_recall": 0.5311,
+      "pass_fail_auroc": 0.5804,
+      "confusion_matrix": [
+        [
+          538,
+          362,
+          201
+        ],
+        [
+          216,
+          168,
+          44
+        ],
+        [
+          56,
+          57,
+          128
+        ]
+      ]
+    },
+    "evidence_inference": {
+      "n": 643,
+      "accuracy": 0.5117,
+      "pass_fail_accuracy": 0.4901,
+      "pass_fail_macro_f1": 0.49,
+      "pass_f1": 0.5441,
+      "fail_f1": 0.431,
+      "unknown_f1": 0.75,
+      "macro_f1_3class": 0.575,
+      "fail_recall": 0.3775,
+      "unknown_recall": 0.8462,
+      "pass_fail_auroc": 0.5092,
+      "confusion_matrix": [
+        [
+          182,
+          111,
+          9
+        ],
+        [
+          181,
+          114,
+          7
+        ],
+        [
+          4,
+          2,
+          33
+        ]
+      ]
+    },
+    "ei_anti_prior": {
+      "n": 151,
+      "accuracy": 0.4636,
+      "pass_fail_accuracy": 0.4636,
+      "pass_fail_macro_f1": 0.4327,
+      "pass_f1": 0.2909,
+      "fail_f1": 0.5745,
+      "unknown_f1": 0.0,
+      "macro_f1_3class": 0.2885,
+      "fail_recall": 0.45,
+      "unknown_recall": null,
+      "pass_fail_auroc": 0.5058,
+      "confusion_matrix": [
+        [
+          16,
+          14,
+          1
+        ],
+        [
+          63,
+          54,
+          3
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "ragtruth": {
+      "all": {
+        "n": 1127,
+        "accuracy": 0.4481,
+        "pass_fail_accuracy": 0.4432,
+        "pass_fail_macro_f1": 0.4244,
+        "pass_f1": 0.5733,
+        "fail_f1": 0.2222,
+        "unknown_f1": 0.3612,
+        "macro_f1_3class": 0.3856,
+        "fail_recall": 0.4286,
+        "unknown_recall": 0.4703,
+        "pass_fail_auroc": 0.6388,
+        "confusion_matrix": [
+          [
+            356,
+            251,
+            192
+          ],
+          [
+            35,
+            54,
+            37
+          ],
+          [
+            52,
+            55,
+            95
+          ]
+        ]
+      },
+      "span_survives_1024": {
+        "n": 1076,
+        "accuracy": 0.4517,
+        "pass_fail_accuracy": 0.4408,
+        "pass_fail_macro_f1": 0.4025,
+        "pass_f1": 0.5808,
+        "fail_f1": 0.1814,
+        "unknown_f1": 0.3669,
+        "macro_f1_3class": 0.3764,
+        "fail_recall": 0.4021,
+        "unknown_recall": 0.5056,
+        "pass_fail_auroc": 0.6187,
+        "confusion_matrix": [
+          [
+            356,
+            251,
+            192
+          ],
+          [
+            25,
+            39,
+            33
+          ],
+          [
+            46,
+            43,
+            91
+          ]
+        ]
+      }
+    },
+    "evidence_shuffle_auroc_drop": {
+      "overall": {
+        "unshuffled_auroc": 0.5804,
+        "shuffled_auroc": 0.5753,
+        "auroc_drop": 0.0051
+      },
+      "evidence_inference": {
+        "unshuffled_auroc": 0.5092,
+        "shuffled_auroc": 0.4791,
+        "auroc_drop": 0.0301
+      },
+      "ragtruth": {
+        "unshuffled_auroc": 0.6388,
+        "shuffled_auroc": 0.5213,
+        "auroc_drop": 0.1175
+      }
+    },
+    "zero_shot_medhallu_pqa_labeled": {
+      "present": true,
+      "n": 212,
+      "accuracy": 0.5425,
+      "pass_fail_accuracy": 0.5204,
+      "pass_fail_macro_f1": 0.4868,
+      "pass_f1": 0.64,
+      "fail_f1": 0.3259,
+      "unknown_f1": 0.6667,
+      "macro_f1_3class": 0.5442,
+      "fail_recall": 0.2245,
+      "unknown_recall": 0.8125,
+      "pass_fail_auroc": 0.5385,
+      "confusion_matrix": [
+        [
+          80,
+          15,
+          3
+        ],
+        [
+          69,
+          22,
+          7
+        ],
+        [
+          3,
+          0,
+          13
+        ]
+      ]
+    }
+  },
+  "modernbert_wanli": {
+    "tag": "BioClinical-ModernBERT-base + WANLI (Release Candidate)",
+    "base_model_id": "artifacts/v02_modernbert_wanli_nli",
+    "adapter_dir": "artifacts/v02_g2_modernbert_wanli_seed42",
+    "eval_split": "data/processed_g2_tier_a/d_val_g2.jsonl",
+    "eval_peak_alloc_gb": 0.5949,
+    "overall_val": {
+      "n": 1770,
+      "accuracy": 0.7819,
+      "pass_fail_accuracy": 0.8044,
+      "pass_fail_macro_f1": 0.8012,
+      "pass_f1": 0.844,
+      "fail_f1": 0.7143,
+      "unknown_f1": 0.6235,
+      "macro_f1_3class": 0.7272,
+      "fail_recall": 0.7126,
+      "unknown_recall": 0.639,
+      "pass_fail_auroc": 0.8862,
+      "confusion_matrix": [
+        [
+          925,
+          100,
+          76
+        ],
+        [
+          100,
+          305,
+          23
+        ],
+        [
+          66,
+          21,
+          154
+        ]
+      ]
+    },
+    "evidence_inference": {
+      "n": 643,
+      "accuracy": 0.9222,
+      "pass_fail_accuracy": 0.9172,
+      "pass_fail_macro_f1": 0.9179,
+      "pass_f1": 0.9213,
+      "fail_f1": 0.9144,
+      "unknown_f1": 0.9873,
+      "macro_f1_3class": 0.941,
+      "fail_recall": 0.8841,
+      "unknown_recall": 1.0,
+      "pass_fail_auroc": 0.9655,
+      "confusion_matrix": [
+        [
+          287,
+          15,
+          0
+        ],
+        [
+          34,
+          267,
+          1
+        ],
+        [
+          0,
+          0,
+          39
+        ]
+      ]
+    },
+    "ei_anti_prior": {
+      "n": 151,
+      "accuracy": 0.894,
+      "pass_fail_accuracy": 0.894,
+      "pass_fail_macro_f1": 0.8593,
+      "pass_f1": 0.7895,
+      "fail_f1": 0.9292,
+      "unknown_f1": 0.0,
+      "macro_f1_3class": 0.5729,
+      "fail_recall": 0.875,
+      "unknown_recall": null,
+      "pass_fail_auroc": 0.9694,
+      "confusion_matrix": [
+        [
+          30,
+          1,
+          0
+        ],
+        [
+          15,
+          105,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "ragtruth": {
+      "all": {
+        "n": 1127,
+        "accuracy": 0.7019,
+        "pass_fail_accuracy": 0.7308,
+        "pass_fail_macro_f1": 0.5771,
+        "pass_f1": 0.8133,
+        "fail_f1": 0.2815,
+        "unknown_f1": 0.5542,
+        "macro_f1_3class": 0.5497,
+        "fail_recall": 0.3016,
+        "unknown_recall": 0.5693,
+        "pass_fail_auroc": 0.706,
+        "confusion_matrix": [
+          [
+            638,
+            85,
+            76
+          ],
+          [
+            66,
+            38,
+            22
+          ],
+          [
+            66,
+            21,
+            115
+          ]
+        ]
+      },
+      "span_survives_1024": {
+        "n": 1076,
+        "accuracy": 0.7342,
+        "pass_fail_accuracy": 0.7533,
+        "pass_fail_macro_f1": 0.6015,
+        "pass_f1": 0.84,
+        "fail_f1": 0.3083,
+        "unknown_f1": 0.5852,
+        "macro_f1_3class": 0.5779,
+        "fail_recall": 0.3814,
+        "unknown_recall": 0.6389,
+        "pass_fail_auroc": 0.8008,
+        "confusion_matrix": [
+          [
+            638,
+            85,
+            76
+          ],
+          [
+            38,
+            37,
+            22
+          ],
+          [
+            44,
+            21,
+            115
+          ]
+        ]
+      }
+    },
+    "evidence_shuffle_auroc_drop": {
+      "overall": {
+        "unshuffled_auroc": 0.8862,
+        "shuffled_auroc": 0.5017,
+        "auroc_drop": 0.3845
+      },
+      "evidence_inference": {
+        "unshuffled_auroc": 0.9655,
+        "shuffled_auroc": 0.5733,
+        "auroc_drop": 0.3922
+      },
+      "ragtruth": {
+        "unshuffled_auroc": 0.706,
+        "shuffled_auroc": 0.5672,
+        "auroc_drop": 0.1388
+      }
+    },
+    "zero_shot_medhallu_pqa_labeled": {
+      "present": true,
+      "n": 212,
+      "accuracy": 0.6132,
+      "pass_fail_accuracy": 0.5816,
+      "pass_fail_macro_f1": 0.5898,
+      "pass_f1": 0.7013,
+      "fail_f1": 0.4783,
+      "unknown_f1": 0.5818,
+      "macro_f1_3class": 0.5871,
+      "fail_recall": 0.3367,
+      "unknown_recall": 1.0,
+      "pass_fail_auroc": 0.7187,
+      "confusion_matrix": [
+        [
+          81,
+          7,
+          10
+        ],
+        [
+          52,
+          33,
+          13
+        ],
+        [
+          0,
+          0,
+          16
+        ]
+      ]
+    }
+  },
+  "wanli_minus_control_deltas": {
+    "ei_pass_fail_auroc_delta": 0.4563,
+    "ei_macro_f1_3class_delta": 0.366,
+    "ei_anti_prior_auroc_delta": 0.4636,
+    "ragtruth_1024_auroc_delta": 0.1821,
+    "medhallu_pqa_labeled_auroc_delta": 0.1802
+  }
+}

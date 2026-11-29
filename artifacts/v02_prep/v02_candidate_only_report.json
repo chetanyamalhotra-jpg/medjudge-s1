@@ -1,0 +1,53 @@
+{
+  "model_id": "thomas-sounack/BioClinical-ModernBERT-base",
+  "dataset": "data/processed_v2 (medhallu PASS/FAIL symmetric pairs, Knowledge stripped)",
+  "train_n": 8712,
+  "val_n": 1262,
+  "max_length": 512,
+  "epochs": 2,
+  "wall_clock_seconds": 2336.21,
+  "peak_alloc_gb": 0.5626,
+  "peak_reserved_gb": 0.5977,
+  "gate_auroc_max": 0.55,
+  "v01_baseline_overall_auroc": 0.994,
+  "auroc_drop_vs_v01": 0.4933,
+  "gate_passed": true,
+  "results": {
+    "medhallu_overall": {
+      "n": 1262,
+      "auroc": 0.5007,
+      "accuracy": 0.5016,
+      "pass_fail_macro_f1": 0.5013,
+      "pass_f1": 0.4899,
+      "fail_f1": 0.5128,
+      "fail_recall": 0.5246,
+      "ece": 0.0182,
+      "brier_score": 0.5012,
+      "shortcut_eliminated": true
+    },
+    "pqa_labeled": {
+      "n": 156,
+      "auroc": 0.4968,
+      "accuracy": 0.5,
+      "pass_fail_macro_f1": 0.4999,
+      "pass_f1": 0.5063,
+      "fail_f1": 0.4935,
+      "fail_recall": 0.4872,
+      "ece": 0.0203,
+      "brier_score": 0.5015,
+      "shortcut_eliminated": true
+    },
+    "pqa_artificial": {
+      "n": 1106,
+      "auroc": 0.5012,
+      "accuracy": 0.5018,
+      "pass_fail_macro_f1": 0.5014,
+      "pass_f1": 0.4874,
+      "fail_f1": 0.5154,
+      "fail_recall": 0.5298,
+      "ece": 0.0179,
+      "brier_score": 0.5012,
+      "shortcut_eliminated": true
+    }
+  }
+}

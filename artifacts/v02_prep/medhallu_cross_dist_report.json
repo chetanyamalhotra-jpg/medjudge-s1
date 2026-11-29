@@ -1,0 +1,82 @@
+{
+  "model_id": "thomas-sounack/BioClinical-ModernBERT-base",
+  "canonical_in_dist_reference": {
+    "pqa_labeled_accuracy": 0.967,
+    "pqa_artificial_accuracy": 0.9656
+  },
+  "forward_artificial_to_labeled": {
+    "direction": "artificial_to_labeled",
+    "train_n": 12569,
+    "wall_clock_seconds": 3096.6,
+    "peak_alloc_gb": 0.83,
+    "peak_reserved_gb": 0.9062,
+    "cross_dist_target_metrics": {
+      "n": 196,
+      "accuracy": 0.898,
+      "macro_f1": 0.8978,
+      "pass_f1": 0.902,
+      "fail_f1": 0.8936,
+      "fail_recall": 0.8571,
+      "auroc": 0.9661,
+      "ece": 0.0271,
+      "brier_score": 0.1545
+    },
+    "in_dist_val_metrics": {
+      "n": 1800,
+      "accuracy": 0.8989,
+      "macro_f1": 0.8989,
+      "pass_f1": 0.899,
+      "fail_f1": 0.8988,
+      "fail_recall": 0.8978,
+      "auroc": 0.9622,
+      "ece": 0.01,
+      "brier_score": 0.1506
+    }
+  },
+  "reverse_labeled_to_artificial": {
+    "direction": "labeled_to_artificial",
+    "train_n": 1396,
+    "wall_clock_seconds": 367.14,
+    "peak_alloc_gb": 0.7702,
+    "peak_reserved_gb": 0.8047,
+    "cross_dist_target_metrics": {
+      "n": 1800,
+      "accuracy": 0.5233,
+      "macro_f1": 0.5214,
+      "pass_f1": 0.5517,
+      "fail_f1": 0.4911,
+      "fail_recall": 0.46,
+      "auroc": 0.5379,
+      "ece": 0.0248,
+      "brier_score": 0.4989
+    },
+    "in_dist_val_metrics": {
+      "n": 196,
+      "accuracy": 0.5306,
+      "macro_f1": 0.5282,
+      "pass_f1": 0.5619,
+      "fail_f1": 0.4945,
+      "fail_recall": 0.4592,
+      "auroc": 0.5438,
+      "ece": 0.0177,
+      "brier_score": 0.4983
+    }
+  },
+  "accuracy_drop_pp": {
+    "artificial_to_labeled_vs_canonical_labeled": 6.9,
+    "labeled_to_artificial_vs_canonical_artificial": 44.23
+  },
+  "gate_criteria": {
+    "min_artificial_to_labeled_accuracy": 0.917,
+    "min_artificial_to_labeled_macro_f1": 0.9
+  },
+  "gate_passed": false,
+  "matched_epoch_control": {
+    "forward_2ep_in_dist_artificial_accuracy": 0.8989,
+    "forward_2ep_cross_dist_labeled_accuracy": 0.898,
+    "forward_2ep_cross_dist_labeled_auroc": 0.9661,
+    "matched_epoch_drop_pp": 0.09,
+    "matched_epoch_gate_passed": true,
+    "diagnosis": "Clean artificial->labeled transfer (-0.09 pp matched-epoch gap, 0.9661 AUROC); raw canonical gate tripped only due to comparing 2-epoch convergence against the 3-epoch canonical reference (0.9670)."
+  }
+}

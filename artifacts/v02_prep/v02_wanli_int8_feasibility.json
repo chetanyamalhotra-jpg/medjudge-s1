@@ -1,0 +1,95 @@
+{
+  "checkpoint": "artifacts/v02_g2_modernbert_wanli_seed42",
+  "eval_split": "data/processed_g2_tier_a/d_val_g2.jsonl",
+  "onnx_provider": "CPUExecutionProvider",
+  "torch_imported_during_bench": false,
+  "cpu_model": "AMD Ryzen 7 170 with Radeon Graphics",
+  "quantization_policy": "mlp.Wi only (per_channel=True, reduce_range=True; Wo/attn/LayerNorm/Softmax/head FP32)",
+  "fp32_size_mb": 571.33,
+  "int8_size_mb": 460.22,
+  "quantized_ffn_node_count": 22,
+  "sample_quantized_nodes": [
+    "/model/layers.0/mlp/Wi/MatMul",
+    "/model/layers.1/mlp/Wi/MatMul",
+    "/model/layers.2/mlp/Wi/MatMul",
+    "/model/layers.3/mlp/Wi/MatMul",
+    "/model/layers.4/mlp/Wi/MatMul",
+    "/model/layers.5/mlp/Wi/MatMul"
+  ],
+  "n_parity_samples": 1000,
+  "argmax_agreement_count": 978,
+  "argmax_agreement_pct": 97.8,
+  "mean_abs_prob_drift": 0.010209,
+  "max_abs_prob_drift": 0.222647,
+  "max_abs_logit_drift": 0.851601,
+  "gate_thresholds": {
+    "min_argmax_agreement_count": 995,
+    "max_mean_abs_prob_drift": 0.01
+  },
+  "gate_passed": false,
+  "by_token_length_bucket": {
+    "<=256": {
+      "n": 0
+    },
+    "257-512": {
+      "n": 4,
+      "argmax_agreement_count": 3,
+      "argmax_agreement_pct": 75.0,
+      "mean_abs_prob_drift": 0.011526,
+      "max_abs_prob_drift": 0.043474
+    },
+    "513-1024": {
+      "n": 996,
+      "argmax_agreement_count": 975,
+      "argmax_agreement_pct": 97.89,
+      "mean_abs_prob_drift": 0.010204,
+      "max_abs_prob_drift": 0.222647
+    }
+  },
+  "by_corpus": {
+    "evidence_inference": {
+      "n": 475,
+      "argmax_agreement_count": 471,
+      "argmax_agreement_pct": 99.16,
+      "mean_abs_prob_drift": 0.008769,
+      "max_abs_prob_drift": 0.222647
+    },
+    "ragtruth": {
+      "n": 525,
+      "argmax_agreement_count": 507,
+      "argmax_agreement_pct": 96.57,
+      "mean_abs_prob_drift": 0.011511,
+      "max_abs_prob_drift": 0.099604
+    }
+  },
+  "cpu_latency_ms": {
+    "int8": {
+      "256": {
+        "p50_ms": 209.05,
+        "p95_ms": 217.92
+      },
+      "512": {
+        "p50_ms": 571.48,
+        "p95_ms": 601.73
+      },
+      "1024": {
+        "p50_ms": 1841.84,
+        "p95_ms": 1890.19
+      }
+    },
+    "fp32": {
+      "256": {
+        "p50_ms": 206.39,
+        "p95_ms": 218.81
+      },
+      "512": {
+        "p50_ms": 594.71,
+        "p95_ms": 627.81
+      },
+      "1024": {
+        "p50_ms": 1911.48,
+        "p95_ms": 1940.38
+      }
+    }
+  }
+}

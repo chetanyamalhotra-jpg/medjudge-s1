@@ -185,12 +185,13 @@ def _compute_roc_auc(y_true: np.ndarray, y_score: np.ndarray) -> float:
 def run_style_only_probe(
     texts: list[str],
     labels: list[Verdict],
-    max_auc: float = 0.62,
+    max_auc: float = 0.55,
     n_splits: int = 5,
     seed: int = 42,
     entity_ids: list[str] | None = None,
+    n_repeats: int | None = None,
 ) -> StyleProbeResult:
-    """Bag-of-n-grams + length logistic regression probe; fails if shortcuts separate PASS vs FAIL."""
+    """Bag-of-n-grams + length logistic regression probe; fails if |AUROC - 0.50| > max_auc - 0.50."""
     if entity_ids is not None:
         pairs = [
             (t, lbl, eid)
@@ -224,9 +225,9 @@ def run_style_only_probe(
         bigrams = [f"{toks[i]}_{toks[i+1]}" for i in range(len(toks) - 1)]
         feats = toks + bigrams
         tokenized.append(feats)
-        vocab_counter.update(set(feats))
+        vocab_counter.update(sorted(set(feats)))
 
-    vocab = [tok for tok, _ in vocab_counter.most_common(256)]
+    vocab = [tok for tok, _ in sorted(vocab_counter.items(), key=lambda kv: (-kv[1], kv[0]))[:256]]
     tok_to_idx = {tok: i for i, tok in enumerate(vocab)}
 
     x_raw = np.zeros((len(filtered), len(vocab) + 2), dtype=np.float64)
@@ -238,12 +239,13 @@ def run_style_only_probe(
         x_raw[row, -1] = 1.0  # bias
 
     indices = np.arange(len(filtered))
-    rng = np.random.default_rng(seed)
+    actual_repeats = max(1, n_repeats) if n_repeats is not None else (5 if len(filtered) <= 500 else 1)
+
     if filtered_entities is not None:
         entity_to_indices: dict[str, list[int]] = defaultdict(list)
         for idx, eid in enumerate(filtered_entities):
             entity_to_indices[eid].append(idx)
-        unique_entities = list(entity_to_indices.keys())
+        unique_entities = sorted(entity_to_indices.keys())
         n_actual_splits = min(n_splits, len(unique_entities))
         if n_actual_splits < 2:
             return StyleProbeResult(
@@ -252,52 +254,73 @@ def run_style_only_probe(
                 passed=True,
                 reason="Too few unique entities for entity-grouped style probe.",
             )
-        ent_arr = np.array(unique_entities, dtype=object)
-        rng.shuffle(ent_arr)
-        ent_folds = np.array_split(ent_arr, n_actual_splits)
-        folds = [
-            np.array(
-                [idx for eid in fold_ents for idx in entity_to_indices[str(eid)]],
-                dtype=np.int64,
-            )
-            for fold_ents in ent_folds
-        ]
     else:
-        shuffled = indices.copy()
-        rng.shuffle(shuffled)
-        folds = np.array_split(shuffled, min(n_splits, len(filtered)))
+        entity_to_indices = {}
+        unique_entities = []
+        n_actual_splits = min(n_splits, len(filtered))
 
-    oof_probs = np.zeros(len(filtered), dtype=np.float64)
+    oof_probs_sum = np.zeros(len(filtered), dtype=np.float64)
     fold_weights: list[np.ndarray] = []
-    for val_idx in folds:
-        train_idx = np.setdiff1d(indices, val_idx)
-        x_tr = x_raw[train_idx].copy()
-        x_va = x_raw[val_idx].copy()
-        y_tr = y[train_idx]
 
-        # Standardize continuous features strictly inside each fold (no train/val scaling leakage).
-        if x_raw.shape[1] > 1:
-            mean_tr = np.mean(x_tr[:, :-1], axis=0)
-            std_tr = np.std(x_tr[:, :-1], axis=0)
-            std_tr[std_tr < 1e-8] = 1.0
-            x_tr[:, :-1] = (x_tr[:, :-1] - mean_tr) / std_tr
-            x_va[:, :-1] = (x_va[:, :-1] - mean_tr) / std_tr
+    for rep in range(actual_repeats):
+        rep_rng = np.random.default_rng(seed + rep * 1009)
+        if filtered_entities is not None:
+            strata: dict[float, list[str]] = defaultdict(list)
+            for eid in unique_entities:
+                strata[round(float(np.mean(y[entity_to_indices[eid]])), 2)].append(eid)
+            fold_ent_lists: list[list[str]] = [[] for _ in range(n_actual_splits)]
+            for s_key in sorted(strata.keys()):
+                arr = np.array(strata[s_key], dtype=object)
+                rep_rng.shuffle(arr)
+                for k_i, eid in enumerate(arr):
+                    fold_ent_lists[k_i % n_actual_splits].append(str(eid))
+            folds = [
+                np.array(
+                    [idx for eid in f_ents for idx in entity_to_indices[eid]],
+                    dtype=np.int64,
+                )
+                for f_ents in fold_ent_lists
+                if f_ents
+            ]
+        else:
+            shuffled = indices.copy()
+            rep_rng.shuffle(shuffled)
+            folds = np.array_split(shuffled, n_actual_splits)
 
-        def loss_fn(
-            w: np.ndarray,
-            x_b: np.ndarray = x_tr,
-            y_b: np.ndarray = y_tr,
-        ) -> float:
-            z = np.clip(x_b @ w, -20.0, 20.0)
-            p = 1.0 / (1.0 + np.exp(-z))
-            bce = -np.mean(y_b * np.log(p + 1e-12) + (1 - y_b) * np.log(1 - p + 1e-12))
-            reg = 0.5 * float(np.sum(w[:-1] ** 2))
-            return float(bce + reg)
+        rep_oof = np.zeros(len(filtered), dtype=np.float64)
+        for val_idx in folds:
+            train_idx = np.setdiff1d(indices, val_idx)
+            x_tr = x_raw[train_idx].copy()
+            x_va = x_raw[val_idx].copy()
+            y_tr = y[train_idx]
 
-        res = minimize(loss_fn, np.zeros(x_raw.shape[1]), method="L-BFGS-B")
-        z_va = np.clip(x_va @ res.x, -20.0, 20.0)
-        oof_probs[val_idx] = 1.0 / (1.0 + np.exp(-z_va))
-        fold_weights.append(res.x[:-1])
+            # Standardize continuous features strictly inside each fold (no train/val scaling leakage).
+            if x_raw.shape[1] > 1:
+                mean_tr = np.mean(x_tr[:, :-1], axis=0)
+                std_tr = np.std(x_tr[:, :-1], axis=0)
+                std_tr[std_tr < 1e-8] = 1.0
+                x_tr[:, :-1] = (x_tr[:, :-1] - mean_tr) / std_tr
+                x_va[:, :-1] = (x_va[:, :-1] - mean_tr) / std_tr
+
+            def loss_fn(
+                w: np.ndarray,
+                x_b: np.ndarray = x_tr,
+                y_b: np.ndarray = y_tr,
+            ) -> float:
+                z = np.clip(x_b @ w, -20.0, 20.0)
+                p = 1.0 / (1.0 + np.exp(-z))
+                bce = -np.mean(y_b * np.log(p + 1e-12) + (1 - y_b) * np.log(1 - p + 1e-12))
+                reg = 0.5 * float(np.sum(w[:-1] ** 2))
+                return float(bce + reg)
+
+            res = minimize(loss_fn, np.zeros(x_raw.shape[1]), method="L-BFGS-B")
+            z_va = np.clip(x_va @ res.x, -20.0, 20.0)
+            rep_oof[val_idx] = 1.0 / (1.0 + np.exp(-z_va))
+            fold_weights.append(res.x[:-1])
+
+        oof_probs_sum += rep_oof
+
+    oof_probs = oof_probs_sum / float(actual_repeats)
 
     feature_names = vocab + ["log1p_char_length"]
     mean_weights = np.mean(np.vstack(fold_weights), axis=0)
@@ -314,11 +337,13 @@ def run_style_only_probe(
 
     auc = _compute_roc_auc(y, oof_probs)
     acc = float(np.mean((oof_probs >= 0.5).astype(np.int64) == y))
-    passed = auc <= max_auc
+    max_dev = max(0.0, float(max_auc) - 0.50)
+    auc_dev = abs(auc - 0.50)
+    passed = auc_dev <= max_dev + 1e-12
     reason = (
-        f"Style-only probe near chance (AUC={auc:.3f} <= {max_auc:.2f})."
+        f"Style-only probe near chance (AUC={auc:.3f}, |AUC-0.50|={auc_dev:.3f} <= {max_dev:.2f})."
         if passed
-        else f"Shortcut detected: style-only probe achieved AUC={auc:.3f} (> {max_auc:.2f}). Fix generator templates."
+        else f"Shortcut or anti-correlation detected: style-only probe achieved AUC={auc:.3f} (|AUC-0.50|={auc_dev:.3f} > {max_dev:.2f})."
     )
     return StyleProbeResult(
         cv_accuracy=round(acc, 4),

@@ -1,0 +1,169 @@
+{
+  "license_policy": {
+    "release_candidate_model": "thomas-sounack/BioClinical-ModernBERT-base",
+    "release_candidate_license": "MIT",
+    "diagnostic_ceiling_model": "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli",
+    "diagnostic_ceiling_policy": "DIAGNOSTIC CEILING ONLY (upstream ANLI is CC BY-NC 4.0; never a release candidate)"
+  },
+  "ragtruth_truncation_audit": {
+    "d_train_g2": {
+      "n_ragtruth": 7849,
+      "deberta_pct_over_512": 52.31,
+      "deberta_pct_over_1024": 14.07,
+      "modernbert_pct_over_512": 59.36,
+      "modernbert_pct_over_1024": 14.94,
+      "fail_count": 745,
+      "fail_pct_span_truncated_512_full_seq": 52.08,
+      "fail_pct_span_truncated_1024_full_seq": 20.4,
+      "fail_pct_span_truncated_512_cand_only": 0.0,
+      "fail_pct_span_truncated_1024_cand_only": 0.0,
+      "unknown_count": 1626,
+      "unknown_pct_span_truncated_512_full_seq": 42.31,
+      "unknown_pct_span_truncated_1024_full_seq": 11.81,
+      "unknown_pct_span_truncated_512_cand_only": 0.0,
+      "unknown_pct_span_truncated_1024_cand_only": 0.0
+    },
+    "d_val_g2": {
+      "n_ragtruth": 1127,
+      "deberta_pct_over_512": 49.07,
+      "deberta_pct_over_1024": 15.71,
+      "modernbert_pct_over_512": 56.52,
+      "modernbert_pct_over_1024": 16.06,
+      "fail_count": 126,
+      "fail_pct_span_truncated_512_full_seq": 52.38,
+      "fail_pct_span_truncated_1024_full_seq": 23.02,
+      "fail_pct_span_truncated_512_cand_only": 0.0,
+      "fail_pct_span_truncated_1024_cand_only": 0.0,
+      "unknown_count": 202,
+      "unknown_pct_span_truncated_512_full_seq": 39.6,
+      "unknown_pct_span_truncated_1024_full_seq": 10.89,
+      "unknown_pct_span_truncated_512_cand_only": 0.0,
+      "unknown_pct_span_truncated_1024_cand_only": 0.0
+    }
+  },
+  "span_survival_sidecar_path": "artifacts\\v02_prep\\g2_span_survival.json",
+  "unknown_style_probes": {
+    "evidence_inference": {
+      "status": "PASS",
+      "n": 1377,
+      "n_unknown": 153,
+      "unique_entities": 243,
+      "cv_roc_auc": 0.5103,
+      "ci_95": [
+        0.4723,
+        0.55
+      ],
+      "cv_accuracy": 0.8889,
+      "reason": "Style-only probe near chance (AUC=0.510, |AUC-0.50|=0.010 <= 0.05).",
+      "top_positive_features": [
+        [
+          "which",
+          0.0126
+        ],
+        [
+          "lower",
+          0.0104
+        ],
+        [
+          "well",
+          0.0092
+        ],
+        [
+          "sample",
+          0.0092
+        ],
+        [
+          "however",
+          0.009
+        ]
+      ],
+      "top_negative_features": [
+        [
+          "context",
+          -0.0108
+        ],
+        [
+          "conclusions",
+          -0.0091
+        ],
+        [
+          "c",
+          -0.0079
+        ],
+        [
+          "reduced",
+          -0.0078
+        ],
+        [
+          "some",
+          -0.0075
+        ]
+      ]
+    },
+    "ragtruth": {
+      "status": "FAIL",
+      "n": 1127,
+      "n_unknown": 202,
+      "unique_entities": 190,
+      "cv_roc_auc": 0.5805,
+      "ci_95": [
+        0.5273,
+        0.6299
+      ],
+      "cv_accuracy": 0.8208,
+      "reason": "Shortcut or anti-correlation detected: style-only probe achieved AUC=0.581 (|AUC-0.50|=0.081 > 0.05).",
+      "top_positive_features": [
+        [
+          "provided",
+          0.0299
+        ],
+        [
+          "passages_here",
+          0.0285
+        ],
+        [
+          "for_a",
+          0.0274
+        ],
+        [
+          "based_on",
+          0.0271
+        ],
+        [
+          "passages",
+          0.0257
+        ]
+      ],
+      "top_negative_features": [
+        [
+          "next",
+          -0.0225
+        ],
+        [
+          "known",
+          -0.0214
+        ],
+        [
+          "about_the",
+          -0.0198
+        ],
+        [
+          "more",
+          -0.0183
+        ],
+        [
+          "into_the",
+          -0.0176
+        ]
+      ]
+    }
+  },
+  "ei_anti_prior_slice": {
+    "path": "artifacts\\v02_prep\\ei_anti_prior_ids.json",
+    "candidate_only_auroc": 0.6968,
+    "selection_rule": "top_quartile_highest_p_wrong_fallback",
+    "n_p_wrong_ge_065": 95,
+    "n_misclassified": 460,
+    "n_selected": 306
+  }
+}

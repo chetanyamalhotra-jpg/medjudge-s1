@@ -1,0 +1,445 @@
+{
+  "evaluated_split": "data/processed_g2_tier_a/d_val_g2.jsonl",
+  "untouched_splits": [
+    "data/processed_g2_tier_a/d_t_g2.jsonl",
+    "data/processed_g2_tier_a/d_tau_g2.jsonl",
+    "data/holdout/g2_tier_a_confirmatory_test.jsonl"
+  ],
+  "onnx_model_path": "artifacts/v02_wanli_int8/model_fp32.onnx",
+  "used_int8_model": false,
+  "deployed_gates": {
+    "p_pass_min": 0.92,
+    "p_fail_min": 0.9
+  },
+  "oof_folds": 5,
+  "bootstrap_resamples_by_entity_id": 1000,
+  "fold_temperatures": [
+    {
+      "fold": 0,
+      "T_global": 1.0225,
+      "T_evidence_inference": 1.0818,
+      "T_ragtruth": 0.9955
+    },
+    {
+      "fold": 1,
+      "T_global": 0.9956,
+      "T_evidence_inference": 1.0637,
+      "T_ragtruth": 0.9663
+    },
+    {
+      "fold": 2,
+      "T_global": 1.0455,
+      "T_evidence_inference": 1.1018,
+      "T_ragtruth": 1.0186
+    },
+    {
+      "fold": 3,
+      "T_global": 1.0806,
+      "T_evidence_inference": 1.14,
+      "T_ragtruth": 1.05
+    },
+    {
+      "fold": 4,
+      "T_global": 1.0274,
+      "T_evidence_inference": 1.1121,
+      "T_ragtruth": 0.9876
+    }
+  ],
+  "mean_temperatures": {
+    "T_global": 1.0343,
+    "T_evidence_inference": 1.0999,
+    "T_ragtruth": 1.0036
+  },
+  "calibration_metrics": {
+    "uncalibrated_t1": {
+      "overall": {
+        "n": 1770,
+        "nll": 0.56239,
+        "ece_top1": 0.04791,
+        "brier_multiclass": 0.31619
+      },
+      "evidence_inference": {
+        "n": 643,
+        "nll": 0.24334,
+        "ece_top1": 0.02047,
+        "brier_multiclass": 0.13383
+      },
+      "ragtruth_all": {
+        "n": 1127,
+        "nll": 0.74442,
+        "ece_top1": 0.06361,
+        "brier_multiclass": 0.42023
+      },
+      "ragtruth_span_survives_1024": {
+        "n": 1076,
+        "nll": 0.66173,
+        "ece_top1": 0.06943,
+        "brier_multiclass": 0.37167
+      }
+    },
+    "global_oof_temp": {
+      "overall": {
+        "n": 1770,
+        "nll": 0.56338,
+        "ece_top1": 0.04749,
+        "brier_multiclass": 0.3171
+      },
+      "evidence_inference": {
+        "n": 643,
+        "nll": 0.24347,
+        "ece_top1": 0.01796,
+        "brier_multiclass": 0.13392
+      },
+      "ragtruth_all": {
+        "n": 1127,
+        "nll": 0.7459,
+        "ece_top1": 0.06546,
+        "brier_multiclass": 0.42161
+      },
+      "ragtruth_span_survives_1024": {
+        "n": 1076,
+        "nll": 0.66527,
+        "ece_top1": 0.07606,
+        "brier_multiclass": 0.37382
+      }
+    },
+    "per_corpus_oof_temp": {
+      "overall": {
+        "n": 1770,
+        "nll": 0.56305,
+        "ece_top1": 0.04343,
+        "brier_multiclass": 0.31667
+      },
+      "evidence_inference": {
+        "n": 643,
+        "nll": 0.24265,
+        "ece_top1": 0.02546,
+        "brier_multiclass": 0.13405
+      },
+      "ragtruth_all": {
+        "n": 1127,
+        "nll": 0.74585,
+        "ece_top1": 0.06353,
+        "brier_multiclass": 0.42085
+      },
+      "ragtruth_span_survives_1024": {
+        "n": 1076,
+        "nll": 0.66246,
+        "ece_top1": 0.06864,
+        "brier_multiclass": 0.3721
+      }
+    }
+  },
+  "risk_coverage_with_95ci": {
+    "global_oof_temp": {
+      "evidence_inference": {
+        "n_entities": 129,
+        "counts": {
+          "n_slice": 643,
+          "n_accepted": 438,
+          "n_deferred": 205,
+          "n_auto_pass": 253,
+          "n_auto_fail": 185,
+          "n_false_pass": 13,
+          "n_unknown_auto_passed": 0
+        },
+        "shuffled_pass_fail_auroc": 0.5717,
+        "metrics_with_95ci": {
+          "local_coverage": {
+            "point": 0.6812,
+            "ci95_low": 0.6382,
+            "ci95_high": 0.7222,
+            "valid_bootstraps": 1000
+          },
+          "accepted_accuracy": {
+            "point": 0.9612,
+            "ci95_low": 0.9379,
+            "ci95_high": 0.9805,
+            "valid_bootstraps": 1000
+          },
+          "false_pass_rate": {
+            "point": 0.0514,
+            "ci95_low": 0.0207,
+            "ci95_high": 0.0833,
+            "valid_bootstraps": 1000
+          },
+          "false_pass_or_unknown_on_autopass": {
+            "point": 0.0514,
+            "ci95_low": 0.0207,
+            "ci95_high": 0.0833,
+            "valid_bootstraps": 1000
+          },
+          "pass_fail_auroc": {
+            "point": 0.9646,
+            "ci95_low": 0.9465,
+            "ci95_high": 0.9796,
+            "valid_bootstraps": 1000
+          },
+          "evidence_shuffle_auroc_drop": {
+            "point": 0.3928,
+            "ci95_low": 0.3403,
+            "ci95_high": 0.4406,
+            "valid_bootstraps": 1000
+          }
+        }
+      },
+      "ragtruth_all": {
+        "n_entities": 190,
+        "counts": {
+          "n_slice": 1127,
+          "n_accepted": 106,
+          "n_deferred": 1021,
+          "n_auto_pass": 106,
+          "n_auto_fail": 0,
+          "n_false_pass": 7,
+          "n_unknown_auto_passed": 2
+        },
+        "shuffled_pass_fail_auroc": 0.5663,
+        "metrics_with_95ci": {
+          "local_coverage": {
+            "point": 0.0941,
+            "ci95_low": 0.0726,
+            "ci95_high": 0.1154,
+            "valid_bootstraps": 1000
+          },
+          "accepted_accuracy": {
+            "point": 0.9151,
+            "ci95_low": 0.8602,
+            "ci95_high": 0.964,
+            "valid_bootstraps": 1000
+          },
+          "false_pass_rate": {
+            "point": 0.066,
+            "ci95_low": 0.0222,
+            "ci95_high": 0.1176,
+            "valid_bootstraps": 1000
+          },
+          "false_pass_or_unknown_on_autopass": {
+            "point": 0.0849,
+            "ci95_low": 0.036,
+            "ci95_high": 0.1398,
+            "valid_bootstraps": 1000
+          },
+          "pass_fail_auroc": {
+            "point": 0.7033,
+            "ci95_low": 0.6404,
+            "ci95_high": 0.7653,
+            "valid_bootstraps": 1000
+          },
+          "evidence_shuffle_auroc_drop": {
+            "point": 0.137,
+            "ci95_low": 0.0798,
+            "ci95_high": 0.1962,
+            "valid_bootstraps": 1000
+          }
+        }
+      },
+      "ragtruth_span_survives_1024": {
+        "n_entities": 190,
+        "counts": {
+          "n_slice": 1076,
+          "n_accepted": 99,
+          "n_deferred": 977,
+          "n_auto_pass": 99,
+          "n_auto_fail": 0,
+          "n_false_pass": 2,
+          "n_unknown_auto_passed": 0
+        },
+        "shuffled_pass_fail_auroc": 0.6023,
+        "metrics_with_95ci": {
+          "local_coverage": {
+            "point": 0.092,
+            "ci95_low": 0.0702,
+            "ci95_high": 0.1134,
+            "valid_bootstraps": 1000
+          },
+          "accepted_accuracy": {
+            "point": 0.9798,
+            "ci95_low": 0.9459,
+            "ci95_high": 1.0,
+            "valid_bootstraps": 1000
+          },
+          "false_pass_rate": {
+            "point": 0.0202,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0541,
+            "valid_bootstraps": 1000
+          },
+          "false_pass_or_unknown_on_autopass": {
+            "point": 0.0202,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0541,
+            "valid_bootstraps": 1000
+          },
+          "pass_fail_auroc": {
+            "point": 0.8,
+            "ci95_low": 0.7433,
+            "ci95_high": 0.8519,
+            "valid_bootstraps": 1000
+          },
+          "evidence_shuffle_auroc_drop": {
+            "point": 0.1976,
+            "ci95_low": 0.1346,
+            "ci95_high": 0.2559,
+            "valid_bootstraps": 1000
+          }
+        }
+      }
+    },
+    "per_corpus_oof_temp": {
+      "evidence_inference": {
+        "n_entities": 129,
+        "counts": {
+          "n_slice": 643,
+          "n_accepted": 419,
+          "n_deferred": 224,
+          "n_auto_pass": 246,
+          "n_auto_fail": 173,
+          "n_false_pass": 11,
+          "n_unknown_auto_passed": 0
+        },
+        "shuffled_pass_fail_auroc": 0.5719,
+        "metrics_with_95ci": {
+          "local_coverage": {
+            "point": 0.6516,
+            "ci95_low": 0.6044,
+            "ci95_high": 0.6934,
+            "valid_bootstraps": 1000
+          },
+          "accepted_accuracy": {
+            "point": 0.9642,
+            "ci95_low": 0.9426,
+            "ci95_high": 0.9831,
+            "valid_bootstraps": 1000
+          },
+          "false_pass_rate": {
+            "point": 0.0447,
+            "ci95_low": 0.0175,
+            "ci95_high": 0.0721,
+            "valid_bootstraps": 1000
+          },
+          "false_pass_or_unknown_on_autopass": {
+            "point": 0.0447,
+            "ci95_low": 0.0175,
+            "ci95_high": 0.0721,
+            "valid_bootstraps": 1000
+          },
+          "pass_fail_auroc": {
+            "point": 0.9646,
+            "ci95_low": 0.9466,
+            "ci95_high": 0.9796,
+            "valid_bootstraps": 1000
+          },
+          "evidence_shuffle_auroc_drop": {
+            "point": 0.3927,
+            "ci95_low": 0.3402,
+            "ci95_high": 0.4406,
+            "valid_bootstraps": 1000
+          }
+        }
+      },
+      "ragtruth_all": {
+        "n_entities": 190,
+        "counts": {
+          "n_slice": 1127,
+          "n_accepted": 122,
+          "n_deferred": 1005,
+          "n_auto_pass": 122,
+          "n_auto_fail": 0,
+          "n_false_pass": 9,
+          "n_unknown_auto_passed": 4
+        },
+        "shuffled_pass_fail_auroc": 0.5663,
+        "metrics_with_95ci": {
+          "local_coverage": {
+            "point": 0.1083,
+            "ci95_low": 0.0853,
+            "ci95_high": 0.1313,
+            "valid_bootstraps": 1000
+          },
+          "accepted_accuracy": {
+            "point": 0.8934,
+            "ci95_low": 0.8413,
+            "ci95_high": 0.9423,
+            "valid_bootstraps": 1000
+          },
+          "false_pass_rate": {
+            "point": 0.0738,
+            "ci95_low": 0.0339,
+            "ci95_high": 0.1238,
+            "valid_bootstraps": 1000
+          },
+          "false_pass_or_unknown_on_autopass": {
+            "point": 0.1066,
+            "ci95_low": 0.0577,
+            "ci95_high": 0.1587,
+            "valid_bootstraps": 1000
+          },
+          "pass_fail_auroc": {
+            "point": 0.7031,
+            "ci95_low": 0.6399,
+            "ci95_high": 0.7652,
+            "valid_bootstraps": 1000
+          },
+          "evidence_shuffle_auroc_drop": {
+            "point": 0.1367,
+            "ci95_low": 0.0796,
+            "ci95_high": 0.1958,
+            "valid_bootstraps": 1000
+          }
+        }
+      },
+      "ragtruth_span_survives_1024": {
+        "n_entities": 190,
+        "counts": {
+          "n_slice": 1076,
+          "n_accepted": 114,
+          "n_deferred": 962,
+          "n_auto_pass": 114,
+          "n_auto_fail": 0,
+          "n_false_pass": 4,
+          "n_unknown_auto_passed": 1
+        },
+        "shuffled_pass_fail_auroc": 0.6024,
+        "metrics_with_95ci": {
+          "local_coverage": {
+            "point": 0.1059,
+            "ci95_low": 0.0827,
+            "ci95_high": 0.1294,
+            "valid_bootstraps": 1000
+          },
+          "accepted_accuracy": {
+            "point": 0.9561,
+            "ci95_low": 0.9152,
+            "ci95_high": 0.9899,
+            "valid_bootstraps": 1000
+          },
+          "false_pass_rate": {
+            "point": 0.0351,
+            "ci95_low": 0.0081,
+            "ci95_high": 0.072,
+            "valid_bootstraps": 1000
+          },
+          "false_pass_or_unknown_on_autopass": {
+            "point": 0.0439,
+            "ci95_low": 0.0101,
+            "ci95_high": 0.0848,
+            "valid_bootstraps": 1000
+          },
+          "pass_fail_auroc": {
+            "point": 0.8001,
+            "ci95_low": 0.7438,
+            "ci95_high": 0.852,
+            "valid_bootstraps": 1000
+          },
+          "evidence_shuffle_auroc_drop": {
+            "point": 0.1977,
+            "ci95_low": 0.1345,
+            "ci95_high": 0.2558,
+            "valid_bootstraps": 1000
+          }
+        }
+      }
+    }
+  }
+}

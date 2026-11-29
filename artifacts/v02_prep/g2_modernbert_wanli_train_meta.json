@@ -1,0 +1,26 @@
+{
+  "stage1_base_checkpoint": "artifacts\\v02_modernbert_wanli_nli",
+  "license": "MIT + CC-BY-4.0 (BioClinical-ModernBERT + WANLI)",
+  "release_eligible": true,
+  "seed": 42,
+  "epochs": 3,
+  "max_length": 1024,
+  "lora_r": 32,
+  "lora_alpha": 64,
+  "lr": 5e-05,
+  "train_n_raw": 17447,
+  "train_n_used": 17103,
+  "filtered_ragtruth_truncated_1024": 344,
+  "corpus_stratified_cell_weights": {
+    "evidence_inference:0": 0.6682,
+    "evidence_inference:1": 0.6682,
+    "evidence_inference:2": 2.674,
+    "ragtruth:0": 0.5204,
+    "ragtruth:1": 4.8069,
+    "ragtruth:2": 1.9878
+  },
+  "wall_clock_seconds": 12971.49,
+  "peak_alloc_gb": 0.8976,
+  "peak_reserved_gb": 0.9609,
+  "checkpoint_dir": "artifacts\\v02_g2_modernbert_wanli_seed42"
+}

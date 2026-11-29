@@ -1,0 +1,31 @@
+{
+  "model_id": "thomas-sounack/BioClinical-ModernBERT-base",
+  "license": "MIT",
+  "release_eligible": true,
+  "seed": 42,
+  "epochs": 3,
+  "max_length": 1024,
+  "lora_r": 32,
+  "lora_alpha": 64,
+  "lora_targets": [
+    "Wqkv",
+    "Wo",
+    "Wi"
+  ],
+  "modules_to_save": [
+    "classifier",
+    "head"
+  ],
+  "train_n_raw": 17447,
+  "train_n_used": 17103,
+  "filtered_ragtruth_truncated_1024": 344,
+  "class_weights_medjudge": {
+    "PASS": 0.4346,
+    "FAIL": 0.8715,
+    "UNKNOWN": 1.6939
+  },
+  "wall_clock_seconds": 12477.87,
+  "peak_alloc_gb": 0.8976,
+  "peak_reserved_gb": 0.959,
+  "checkpoint_dir": "artifacts\\v02_g2_modernbert_seed42"
+}

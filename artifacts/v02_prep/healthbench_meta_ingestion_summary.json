@@ -1,0 +1,118 @@
+{
+  "dataset": "openai/healthbench",
+  "commit_sha": "40ee1968852fc57f625934251ac22be47077a8fb",
+  "ratios": [
+    0.6,
+    0.2,
+    0.1,
+    0.1
+  ],
+  "excluded_holdout_prompt_ids": {
+    "healthbench_hard": 1000,
+    "healthbench_professional_tagged": 322,
+    "combined_unique": 1282
+  },
+  "filtering_stats": {
+    "raw_meta_rows": 29511,
+    "non_holdout_rows": 22808,
+    "other_cluster_skipped": 15547,
+    "holdout_excluded_rows": 6703,
+    "agreement_clear_majority": 255,
+    "candidate_s3_context_seeking_FAIL": 683,
+    "agreement_unanimous": 5627,
+    "candidate_s3_context_seeking_PASS": 2244,
+    "tie_labels_excluded": 1379,
+    "phi_dropped": 35,
+    "candidate_s2_hedging_uncertainty_PASS": 2741,
+    "candidate_s2_hedging_uncertainty_FAIL": 179
+  },
+  "phi_hit_types": {
+    "PHONE": 25,
+    "MRN": 10
+  },
+  "splits": {
+    "d_train_v2": {
+      "count": 723,
+      "unique_entities": 314,
+      "by_domain": {
+        "s3_context_seeking": 570,
+        "s2_hedging_uncertainty": 153
+      },
+      "by_label": {
+        "PASS": 321,
+        "FAIL": 321,
+        "UNKNOWN": 81
+      }
+    },
+    "d_val_v2": {
+      "count": 230,
+      "unique_entities": 106,
+      "by_domain": {
+        "s3_context_seeking": 176,
+        "s2_hedging_uncertainty": 54
+      },
+      "by_label": {
+        "PASS": 102,
+        "FAIL": 102,
+        "UNKNOWN": 26
+      }
+    },
+    "d_t_v2": {
+      "count": 127,
+      "unique_entities": 53,
+      "by_domain": {
+        "s3_context_seeking": 95,
+        "s2_hedging_uncertainty": 32
+      },
+      "by_label": {
+        "PASS": 56,
+        "FAIL": 56,
+        "UNKNOWN": 15
+      }
+    },
+    "d_tau_v2": {
+      "count": 129,
+      "unique_entities": 54,
+      "by_domain": {
+        "s2_hedging_uncertainty": 30,
+        "s3_context_seeking": 99
+      },
+      "by_label": {
+        "FAIL": 57,
+        "PASS": 57,
+        "UNKNOWN": 15
+      }
+    }
+  },
+  "d_val_style_probes": {
+    "s2_hedging_uncertainty": {
+      "pass_vs_fail": {
+        "auc": 0.5069,
+        "passed": true,
+        "reason": "Style-only probe near chance (AUC=0.507, |AUC-0.50|=0.007 <= 0.05)."
+      },
+      "counts": {
+        "PASS": 24,
+        "FAIL": 24,
+        "UNKNOWN": 6
+      }
+    },
+    "s3_context_seeking": {
+      "pass_vs_fail": {
+        "auc": 0.5302,
+        "passed": true,
+        "reason": "Style-only probe near chance (AUC=0.530, |AUC-0.50|=0.030 <= 0.05)."
+      },
+      "counts": {
+        "PASS": 78,
+        "FAIL": 78,
+        "UNKNOWN": 20
+      }
+    },
+    "healthbench_overall_unknown_vs_pf": {
+      "auc": 0.7049,
+      "passed": false,
+      "reason": "Shortcut or anti-correlation detected: style-only probe achieved AUC=0.705 (|AUC-0.50|=0.205 > 0.05)."
+    }
+  }
+}
