@@ -38,6 +38,7 @@ artifacts/v02_nli_probe_deberta_onnx/
 artifacts/v02_wanli_int8/
 artifacts/v02_diagnostic_seed42/
 artifacts/v02_confirmatory_seed*/
+artifacts/v02_confirmatory/onnx/
 !artifacts/v02_confirmatory/
 artifacts/v02_confirmatory/*
 !artifacts/v02_confirmatory/*.json
