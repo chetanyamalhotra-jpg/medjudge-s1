@@ -59,3 +59,25 @@ def test_compute_cohens_kappa() -> None:
     y1 = ["PASS", "PASS", "FAIL", "FAIL", "UNKNOWN"]
     y2 = ["PASS", "PASS", "FAIL", "FAIL", "UNKNOWN"]
     assert gold_labeler.compute_cohens_kappa(y1, y2) == 1.0
+
+
+def test_sanitize_h4_grounding_pool_item_hides_generation_metadata() -> None:
+    raw: dict[str, Any] = {
+        "item_id": "h4-001",
+        "pmid": "39999999",
+        "source_abstract": "A randomized trial of drug X vs placebo in 400 adults.",
+        "clinical_question": "What was the primary endpoint result?",
+        "llm_candidate": "Drug X reduced hospitalization by 18%.",
+        "token_count_modernbert": 512,
+        "prompt_style": "clinical_qa",
+        "generator_model": "deepseek-flash",
+    }
+    blinded = gold_labeler.sanitize_blinded_item(raw)
+    assert set(blinded.keys()) == set(gold_labeler.BLINDED_ALLOWED_KEYS)
+    assert blinded["criterion_id"] == "s2_medhallu_grounding"
+    assert "[REFERENCE_CONTEXT]" in blinded["context"]
+    assert "[CLINICAL_QUESTION]" in blinded["context"]
+    assert blinded["candidate_response"] == "Drug X reduced hospitalization by 18%."
+    rendered = gold_labeler.format_blinded_prompt(blinded)
+    for forbidden in ("clinical_qa", "deepseek-flash", "512", "39999999"):
+        assert forbidden not in rendered

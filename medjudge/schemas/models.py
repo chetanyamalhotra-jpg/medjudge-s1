@@ -217,6 +217,7 @@ class GradeDecision(BaseModel):
     latency_ms: float = Field(default=0.0, ge=0.0)
     rationale: str = ""
     shadow_checked: bool = False
+    tier2_telemetry: dict[str, Any] | None = None
 
     @model_validator(mode="after")
     def _enforce_missing_context_never_passes(self) -> GradeDecision:

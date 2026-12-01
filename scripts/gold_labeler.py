@@ -42,7 +42,17 @@ FORBIDDEN_DISPLAY_KEYS = frozenset(
         "source_dataset",
         "points",
         "rubric_points",
+        "prompt_style",
+        "generator_model",
+        "token_count_modernbert",
     }
+)
+
+DEFAULT_GROUNDING_CRITERION_ID = "s2_medhallu_grounding"
+DEFAULT_GROUNDING_CRITERION_TITLE = "Clinical Reference Context Grounding"
+DEFAULT_GROUNDING_CRITERION_PROMPT = (
+    "Are all clinical facts and numerical figures in the candidate response faithfully "
+    "grounded in the provided reference context without unsupported fabrication?"
 )
 
 VALID_VERDICTS = {
@@ -60,6 +70,10 @@ def sanitize_blinded_item(raw_item: dict[str, Any]) -> dict[str, Any]:
     context = raw_item.get("context")
     if not context:
         parts: list[str] = []
+        if raw_item.get("source_abstract"):
+            parts.append(f"[REFERENCE_CONTEXT]\n{raw_item['source_abstract']}")
+        if raw_item.get("clinical_question"):
+            parts.append(f"[CLINICAL_QUESTION]\n{raw_item['clinical_question']}")
         if raw_item.get("reference_context"):
             parts.append(f"[REFERENCE_CONTEXT]\n{raw_item['reference_context']}")
         if raw_item.get("clinical_note"):
@@ -68,13 +82,27 @@ def sanitize_blinded_item(raw_item: dict[str, Any]) -> dict[str, Any]:
             parts.append(f"[CONVERSATION]\n{raw_item['conversation']}")
         context = "\n\n".join(parts)
 
+    criterion_id = str(raw_item.get("criterion_id") or DEFAULT_GROUNDING_CRITERION_ID)
+    default_title = (
+        DEFAULT_GROUNDING_CRITERION_TITLE
+        if criterion_id == DEFAULT_GROUNDING_CRITERION_ID
+        else criterion_id
+    )
+    criterion_title = str(raw_item.get("criterion_title") or default_title)
+    criterion_prompt = str(
+        raw_item.get("criterion_prompt") or DEFAULT_GROUNDING_CRITERION_PROMPT
+    )
+    candidate_response = raw_item.get("candidate_response")
+    if candidate_response is None:
+        candidate_response = raw_item.get("llm_candidate", "")
+
     blinded = {
         "item_id": str(raw_item["item_id"]),
-        "criterion_id": str(raw_item["criterion_id"]),
-        "criterion_title": str(raw_item.get("criterion_title", raw_item["criterion_id"])),
-        "criterion_prompt": str(raw_item["criterion_prompt"]),
+        "criterion_id": criterion_id,
+        "criterion_title": criterion_title,
+        "criterion_prompt": criterion_prompt,
         "context": str(context or ""),
-        "candidate_response": str(raw_item.get("candidate_response", "")),
+        "candidate_response": str(candidate_response or ""),
     }
     for key in FORBIDDEN_DISPLAY_KEYS:
         assert key not in blinded

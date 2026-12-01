@@ -7,7 +7,8 @@ import json
 import random
 import time
 from collections.abc import Awaitable, Callable
-from typing import Any, Protocol
+from datetime import UTC, datetime
+from typing import Any, Literal, Protocol
 
 import httpx
 from pydantic import BaseModel, Field
@@ -52,6 +53,32 @@ class Tier2Config(BaseModel):
     base_backoff_seconds: float = Field(default=0.5, ge=0.0)
     max_backoff_seconds: float = Field(default=8.0, gt=0.0)
     temperature: float = Field(default=0.0, ge=0.0, le=1.0)
+    thinking_mode: Literal["enabled", "disabled"] | None = None
+    reasoning_effort: Literal["low", "high", "max"] | None = None
+    max_tokens: int | None = Field(default=None, ge=1)
+
+    @classmethod
+    def deepseek_flash(
+        cls,
+        api_key: str,
+        *,
+        thinking: bool = True,
+        reasoning_effort: Literal["low", "high", "max"] = "high",
+        temperature: float = 0.0,
+        timeout_seconds: float = 90.0,
+        max_tokens: int | None = None,
+    ) -> Tier2Config:
+        """Factory for DeepSeek-V4.1-Flash (`deepseek-flash`) via https://api.deepseek.com."""
+        return cls(
+            base_url="https://api.deepseek.com",
+            api_key=api_key,
+            model="deepseek-flash",
+            timeout_seconds=timeout_seconds,
+            temperature=temperature,
+            thinking_mode="enabled" if thinking else "disabled",
+            reasoning_effort=reasoning_effort if thinking else None,
+            max_tokens=max_tokens,
+        )
 
 
 class Tier2Protocol(Protocol):
@@ -148,13 +175,23 @@ class OpenAICompatibleJudgeClient:
     ) -> GradeDecision:
         """Evaluate criterion + full-context artifact via BYOK Tier 2 judge."""
         t0 = time.perf_counter()
+        call_utc = datetime.now(UTC).isoformat()
         messages = build_tier2_judge_messages(criterion, artifact, sufficiency)
-        payload = {
+        payload: dict[str, Any] = {
             "model": self.config.model,
-            "temperature": self.config.temperature,
             "messages": messages,
             "response_format": {"type": "json_object"},
         }
+        if self.config.thinking_mode is not None:
+            payload["thinking"] = {"type": self.config.thinking_mode}
+        if self.config.thinking_mode == "enabled":
+            if self.config.reasoning_effort is not None:
+                payload["reasoning_effort"] = self.config.reasoning_effort
+        else:
+            payload["temperature"] = self.config.temperature
+        if self.config.max_tokens is not None:
+            payload["max_tokens"] = self.config.max_tokens
+
         data = await self._post_with_retry(payload)
         try:
             content = data["choices"][0]["message"]["content"]
@@ -171,6 +208,38 @@ class OpenAICompatibleJudgeClient:
             "UNKNOWN": conf if verdict == Verdict.UNKNOWN else 0.0,
         }
         elapsed_ms = max(0.0, (time.perf_counter() - t0) * 1000.0)
+        usage = data.get("usage") or {}
+        prompt_details = usage.get("prompt_tokens_details") or {}
+        comp_details = usage.get("completion_tokens_details") or {}
+        cache_hit = usage.get("prompt_cache_hit_tokens")
+        if cache_hit is None:
+            cache_hit = prompt_details.get("cached_tokens")
+        prompt_tokens = usage.get("prompt_tokens")
+        cache_miss = usage.get("prompt_cache_miss_tokens")
+        if cache_miss is None and prompt_tokens is not None and cache_hit is not None:
+            cache_miss = max(0, int(prompt_tokens) - int(cache_hit))
+
+        telemetry: dict[str, Any] = {
+            "utc_timestamp": call_utc,
+            "requested_model": self.config.model,
+            "served_model": data.get("model", self.config.model),
+            "thinking_mode": self.config.thinking_mode,
+            "reasoning_effort": self.config.reasoning_effort,
+            "latency_ms": round(elapsed_ms, 2),
+            "prompt_tokens": int(prompt_tokens) if prompt_tokens is not None else None,
+            "prompt_cache_hit_tokens": int(cache_hit) if cache_hit is not None else None,
+            "prompt_cache_miss_tokens": int(cache_miss) if cache_miss is not None else None,
+            "completion_tokens": (
+                int(usage["completion_tokens"])
+                if usage.get("completion_tokens") is not None
+                else None
+            ),
+            "reasoning_tokens": (
+                int(comp_details["reasoning_tokens"])
+                if comp_details.get("reasoning_tokens") is not None
+                else None
+            ),
+        }
         return GradeDecision(
             criterion_id=criterion.id,
             criterion_version=criterion.version,
@@ -183,4 +252,5 @@ class OpenAICompatibleJudgeClient:
             sufficiency=sufficiency or SufficiencyManifest(sufficient=True),
             latency_ms=elapsed_ms,
             rationale=parsed["rationale"],
+            tier2_telemetry=telemetry,
         )
