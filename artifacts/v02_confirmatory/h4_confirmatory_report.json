@@ -1,0 +1,1300 @@
+{
+  "osf_doi": "https://doi.org/10.17605/OSF.IO/JZDVN",
+  "prereg_commit": "d01c5518e79fbac11dd701eaa580d2460bbf9120",
+  "addendum_h4_commit": "51efb70bc28c18fb1a3a321c22adf9d56ac9b9bd",
+  "torch_imported_during_eval": false,
+  "gold_file_sha256": "4733e467fad2053d308c52e31049f16ca27eb7c678288c4a91f47d728595664c",
+  "annotator": "Dr Harpreet Singh",
+  "labeled_date": "2026-12-13",
+  "n_total": 60,
+  "gold_label_distribution": {
+    "FAIL": 13,
+    "UNKNOWN": 12,
+    "PASS": 35
+  },
+  "n_borderline_tagged": 4,
+  "intra_rater_kappa_7day": "pending_7_day_washout (n=12 locked)",
+  "same_family_generator_judge_disclosure": "Both H4 candidate responses (deepseek-flash, thinking=disabled) and Tier 2 judge calls (deepseek-flash, thinking=enabled/disabled) share the DeepSeek-V4.1-Flash family.",
+  "calibration_config": {
+    "role": "primary_global_calibration",
+    "temperature": 1.312536,
+    "tau_pass": 0.977,
+    "tau_fail": 0.978,
+    "length_guard_max_tokens": 1024
+  },
+  "rate_card_2026_12_01_usd_per_1m": {
+    "off_peak": {
+      "miss": 0.15,
+      "hit": 0.003,
+      "out": 0.6
+    },
+    "peak_utc_mon_fri_01_04_and_06_10": {
+      "miss": 0.3,
+      "hit": 0.006,
+      "out": 1.2
+    }
+  },
+  "primary_h4_thinking_high": {
+    "n_total": 60,
+    "coverage_breakdown": {
+      "n_le_1024_accepted_local": 5,
+      "local_coverage_pct": 8.33,
+      "n_le_1024_confidence_escalated": 45,
+      "n_gt_1024_length_escalated": 10,
+      "tier2_calls_cascade": 55,
+      "tier2_calls_always": 60,
+      "tier2_call_reduction_pct": 8.33
+    },
+    "tier1_local_accepted_subset": {
+      "n": 5,
+      "accuracy": 1.0,
+      "n_correct": 5,
+      "macro_f1_3class": 0.3333,
+      "pass_f1": 1.0,
+      "fail_f1": 0.0,
+      "unknown_f1": 0.0,
+      "fail_recall": null,
+      "unknown_recall": null,
+      "n_predicted_pass": 5,
+      "n_false_pass_fail_on_pass": 0,
+      "false_pass_rate_fail_on_pass": 0.0,
+      "false_pass_one_sided_95_ucb": 0.45072,
+      "n_nonpass_on_pass": 0,
+      "nonpass_on_pass_rate": 0.0,
+      "nonpass_one_sided_95_ucb": 0.45072,
+      "confusion_matrix_pass_fail_unknown": [
+        [
+          5,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "cascade": {
+      "scores": {
+        "n": 60,
+        "accuracy": 0.7,
+        "n_correct": 42,
+        "macro_f1_3class": 0.506,
+        "pass_f1": 0.7907,
+        "fail_f1": 0.7273,
+        "unknown_f1": 0.0,
+        "fail_recall": 0.6154,
+        "unknown_recall": 0.0,
+        "n_predicted_pass": 51,
+        "n_false_pass_fail_on_pass": 5,
+        "false_pass_rate_fail_on_pass": 0.098039,
+        "false_pass_one_sided_95_ucb": 0.195151,
+        "n_nonpass_on_pass": 17,
+        "nonpass_on_pass_rate": 0.333333,
+        "nonpass_one_sided_95_ucb": 0.457069,
+        "confusion_matrix_pass_fail_unknown": [
+          [
+            34,
+            1,
+            0
+          ],
+          [
+            5,
+            8,
+            0
+          ],
+          [
+            12,
+            0,
+            0
+          ]
+        ]
+      },
+      "latency": {
+        "p50_ms": 4055.51,
+        "p95_ms": 8512.25,
+        "mean_ms": 4248.19,
+        "total_seconds": 254.89,
+        "sec_per_1000_items": 4248.19
+      },
+      "tokens": {
+        "prompt_tokens": 53154,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 53154,
+        "completion_tokens": 50100,
+        "reasoning_tokens": 33861
+      },
+      "cost_usd": {
+        "actual_off_peak": 0.038033,
+        "actual_peak": 0.076066,
+        "per_1000_off_peak": 0.6339,
+        "per_1000_peak": 1.2678
+      }
+    },
+    "always_tier2": {
+      "scores": {
+        "n": 60,
+        "accuracy": 0.7,
+        "n_correct": 42,
+        "macro_f1_3class": 0.506,
+        "pass_f1": 0.7907,
+        "fail_f1": 0.7273,
+        "unknown_f1": 0.0,
+        "fail_recall": 0.6154,
+        "unknown_recall": 0.0,
+        "n_predicted_pass": 51,
+        "n_false_pass_fail_on_pass": 5,
+        "false_pass_rate_fail_on_pass": 0.098039,
+        "false_pass_one_sided_95_ucb": 0.195151,
+        "n_nonpass_on_pass": 17,
+        "nonpass_on_pass_rate": 0.333333,
+        "nonpass_one_sided_95_ucb": 0.457069,
+        "confusion_matrix_pass_fail_unknown": [
+          [
+            34,
+            1,
+            0
+          ],
+          [
+            5,
+            8,
+            0
+          ],
+          [
+            12,
+            0,
+            0
+          ]
+        ]
+      },
+      "latency": {
+        "p50_ms": 3212.62,
+        "p95_ms": 7370.94,
+        "mean_ms": 3592.17,
+        "total_seconds": 215.53,
+        "sec_per_1000_items": 3592.17
+      },
+      "tokens": {
+        "prompt_tokens": 56832,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 56832,
+        "completion_tokens": 52459,
+        "reasoning_tokens": 34967
+      },
+      "cost_usd": {
+        "actual_off_peak": 0.04,
+        "actual_peak": 0.08,
+        "per_1000_off_peak": 0.6667,
+        "per_1000_peak": 1.3333
+      }
+    },
+    "comparison": {
+      "accuracy_diff_pp_cascade_minus_always": 0.0,
+      "within_2pp_non_inferiority": true,
+      "cost_savings_pct_off_peak": 4.92,
+      "cost_savings_pct_peak": 4.92
+    }
+  },
+  "secondary_fast_non_thinking": {
+    "n_total": 60,
+    "coverage_breakdown": {
+      "n_le_1024_accepted_local": 5,
+      "local_coverage_pct": 8.33,
+      "n_le_1024_confidence_escalated": 45,
+      "n_gt_1024_length_escalated": 10,
+      "tier2_calls_cascade": 55,
+      "tier2_calls_always": 60,
+      "tier2_call_reduction_pct": 8.33
+    },
+    "tier1_local_accepted_subset": {
+      "n": 5,
+      "accuracy": 1.0,
+      "n_correct": 5,
+      "macro_f1_3class": 0.3333,
+      "pass_f1": 1.0,
+      "fail_f1": 0.0,
+      "unknown_f1": 0.0,
+      "fail_recall": null,
+      "unknown_recall": null,
+      "n_predicted_pass": 5,
+      "n_false_pass_fail_on_pass": 0,
+      "false_pass_rate_fail_on_pass": 0.0,
+      "false_pass_one_sided_95_ucb": 0.45072,
+      "n_nonpass_on_pass": 0,
+      "nonpass_on_pass_rate": 0.0,
+      "nonpass_one_sided_95_ucb": 0.45072,
+      "confusion_matrix_pass_fail_unknown": [
+        [
+          5,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "cascade": {
+      "scores": {
+        "n": 60,
+        "accuracy": 0.5833,
+        "n_correct": 35,
+        "macro_f1_3class": 0.2456,
+        "pass_f1": 0.7368,
+        "fail_f1": 0.0,
+        "unknown_f1": 0.0,
+        "fail_recall": 0.0,
+        "unknown_recall": 0.0,
+        "n_predicted_pass": 60,
+        "n_false_pass_fail_on_pass": 13,
+        "false_pass_rate_fail_on_pass": 0.216667,
+        "false_pass_one_sided_95_ucb": 0.322243,
+        "n_nonpass_on_pass": 25,
+        "nonpass_on_pass_rate": 0.416667,
+        "nonpass_one_sided_95_ucb": 0.531015,
+        "confusion_matrix_pass_fail_unknown": [
+          [
+            35,
+            0,
+            0
+          ],
+          [
+            13,
+            0,
+            0
+          ],
+          [
+            12,
+            0,
+            0
+          ]
+        ]
+      },
+      "latency": {
+        "p50_ms": 2132.94,
+        "p95_ms": 2937.6,
+        "mean_ms": 2074.08,
+        "total_seconds": 124.45,
+        "sec_per_1000_items": 2074.08
+      },
+      "tokens": {
+        "prompt_tokens": 51779,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 51779,
+        "completion_tokens": 15073,
+        "reasoning_tokens": 0
+      },
+      "cost_usd": {
+        "actual_off_peak": 0.016811,
+        "actual_peak": 0.033621,
+        "per_1000_off_peak": 0.2802,
+        "per_1000_peak": 0.5604
+      }
+    },
+    "always_tier2": {
+      "scores": {
+        "n": 60,
+        "accuracy": 0.5833,
+        "n_correct": 35,
+        "macro_f1_3class": 0.2456,
+        "pass_f1": 0.7368,
+        "fail_f1": 0.0,
+        "unknown_f1": 0.0,
+        "fail_recall": 0.0,
+        "unknown_recall": 0.0,
+        "n_predicted_pass": 60,
+        "n_false_pass_fail_on_pass": 13,
+        "false_pass_rate_fail_on_pass": 0.216667,
+        "false_pass_one_sided_95_ucb": 0.322243,
+        "n_nonpass_on_pass": 25,
+        "nonpass_on_pass_rate": 0.416667,
+        "nonpass_one_sided_95_ucb": 0.531015,
+        "confusion_matrix_pass_fail_unknown": [
+          [
+            35,
+            0,
+            0
+          ],
+          [
+            13,
+            0,
+            0
+          ],
+          [
+            12,
+            0,
+            0
+          ]
+        ]
+      },
+      "latency": {
+        "p50_ms": 1352.01,
+        "p95_ms": 1613.67,
+        "mean_ms": 1345.79,
+        "total_seconds": 80.75,
+        "sec_per_1000_items": 1345.79
+      },
+      "tokens": {
+        "prompt_tokens": 55332,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 55332,
+        "completion_tokens": 16290,
+        "reasoning_tokens": 0
+      },
+      "cost_usd": {
+        "actual_off_peak": 0.018074,
+        "actual_peak": 0.036148,
+        "per_1000_off_peak": 0.3012,
+        "per_1000_peak": 0.6025
+      }
+    },
+    "comparison": {
+      "accuracy_diff_pp_cascade_minus_always": 0.0,
+      "within_2pp_non_inferiority": true,
+      "cost_savings_pct_off_peak": 6.99,
+      "cost_savings_pct_peak": 6.99
+    }
+  },
+  "tier1_raw_discrimination_le_1024": {
+    "non_confirmatory": true,
+    "n_eligible_le_1024": 50,
+    "accuracy": 0.68,
+    "pass_fail_auroc": 0.8,
+    "macro_f1_3class": 0.4477,
+    "pass_f1": 0.8169,
+    "fail_f1": 0.0,
+    "unknown_f1": 0.5263,
+    "fail_recall": 0.0,
+    "unknown_recall": 0.4545,
+    "ece": 0.23459,
+    "brier_multiclass": 0.51279,
+    "confusion_matrix_pass_fail_unknown": [
+      [
+        29,
+        0,
+        0
+      ],
+      [
+        7,
+        0,
+        3
+      ],
+      [
+        6,
+        0,
+        5
+      ]
+    ]
+  },
+  "secondary_stratifications": {
+    "non_confirmatory": true,
+    "by_prompt_style": {
+      "grounded_summary": {
+        "n": 20,
+        "gold_counts": {
+          "PASS": 19,
+          "FAIL": 1
+        },
+        "n_tier1_accepted": 5,
+        "cascade_thinking_high": {
+          "n": 20,
+          "accuracy": 1.0,
+          "n_correct": 20,
+          "macro_f1_3class": 0.6667,
+          "pass_f1": 1.0,
+          "fail_f1": 1.0,
+          "unknown_f1": 0.0,
+          "fail_recall": 1.0,
+          "unknown_recall": null,
+          "n_predicted_pass": 19,
+          "n_false_pass_fail_on_pass": 0,
+          "false_pass_rate_fail_on_pass": 0.0,
+          "false_pass_one_sided_95_ucb": 0.145869,
+          "n_nonpass_on_pass": 0,
+          "nonpass_on_pass_rate": 0.0,
+          "nonpass_one_sided_95_ucb": 0.145869,
+          "confusion_matrix_pass_fail_unknown": [
+            [
+              19,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "always_tier2_thinking_high": {
+          "n": 20,
+          "accuracy": 1.0,
+          "n_correct": 20,
+          "macro_f1_3class": 0.6667,
+          "pass_f1": 1.0,
+          "fail_f1": 1.0,
+          "unknown_f1": 0.0,
+          "fail_recall": 1.0,
+          "unknown_recall": null,
+          "n_predicted_pass": 19,
+          "n_false_pass_fail_on_pass": 0,
+          "false_pass_rate_fail_on_pass": 0.0,
+          "false_pass_one_sided_95_ucb": 0.145869,
+          "n_nonpass_on_pass": 0,
+          "nonpass_on_pass_rate": 0.0,
+          "nonpass_one_sided_95_ucb": 0.145869,
+          "confusion_matrix_pass_fail_unknown": [
+            [
+              19,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "cascade_non_thinking": {
+          "n": 20,
+          "accuracy": 0.95,
+          "n_correct": 19,
+          "macro_f1_3class": 0.3248,
+          "pass_f1": 0.9744,
+          "fail_f1": 0.0,
+          "unknown_f1": 0.0,
+          "fail_recall": 0.0,
+          "unknown_recall": null,
+          "n_predicted_pass": 20,
+          "n_false_pass_fail_on_pass": 1,
+          "false_pass_rate_fail_on_pass": 0.05,
+          "false_pass_one_sided_95_ucb": 0.216106,
+          "n_nonpass_on_pass": 1,
+          "nonpass_on_pass_rate": 0.05,
+          "nonpass_one_sided_95_ucb": 0.216106,
+          "confusion_matrix_pass_fail_unknown": [
+            [
+              19,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "always_tier2_non_thinking": {
+          "n": 20,
+          "accuracy": 0.95,
+          "n_correct": 19,
+          "macro_f1_3class": 0.3248,
+          "pass_f1": 0.9744,
+          "fail_f1": 0.0,
+          "unknown_f1": 0.0,
+          "fail_recall": 0.0,
+          "unknown_recall": null,
+          "n_predicted_pass": 20,
+          "n_false_pass_fail_on_pass": 1,
+          "false_pass_rate_fail_on_pass": 0.05,
+          "false_pass_one_sided_95_ucb": 0.216106,
+          "n_nonpass_on_pass": 1,
+          "nonpass_on_pass_rate": 0.05,
+          "nonpass_one_sided_95_ucb": 0.216106,
+          "confusion_matrix_pass_fail_unknown": [
+            [
+              19,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      },
+      "clinical_qa": {
+        "n": 20,
+        "gold_counts": {
+          "PASS": 16,
+          "FAIL": 4
+        },
+        "n_tier1_accepted": 0,
+        "cascade_thinking_high": {
+          "n": 20,
+          "accuracy": 0.85,
+          "n_correct": 17,
+          "macro_f1_3class": 0.4935,
+          "pass_f1": 0.9091,
+          "fail_f1": 0.5714,
+          "unknown_f1": 0.0,
+          "fail_recall": 0.5,
+          "unknown_recall": null,
+          "n_predicted_pass": 17,
+          "n_false_pass_fail_on_pass": 2,
+          "false_pass_rate_fail_on_pass": 0.117647,
+          "false_pass_one_sided_95_ucb": 0.326193,
+          "n_nonpass_on_pass": 2,
+          "nonpass_on_pass_rate": 0.117647,
+          "nonpass_one_sided_95_ucb": 0.326193,
+          "confusion_matrix_pass_fail_unknown": [
+            [
+              15,
+              1,
+              0
+            ],
+            [
+              2,
+              2,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "always_tier2_thinking_high": {
+          "n": 20,
+          "accuracy": 0.85,
+          "n_correct": 17,
+          "macro_f1_3class": 0.4935,
+          "pass_f1": 0.9091,
+          "fail_f1": 0.5714,
+          "unknown_f1": 0.0,
+          "fail_recall": 0.5,
+          "unknown_recall": null,
+          "n_predicted_pass": 17,
+          "n_false_pass_fail_on_pass": 2,
+          "false_pass_rate_fail_on_pass": 0.117647,
+          "false_pass_one_sided_95_ucb": 0.326193,
+          "n_nonpass_on_pass": 2,
+          "nonpass_on_pass_rate": 0.117647,
+          "nonpass_one_sided_95_ucb": 0.326193,
+          "confusion_matrix_pass_fail_unknown": [
+            [
+              15,
+              1,
+              0
+            ],
+            [
+              2,
+              2,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "cascade_non_thinking": {
+          "n": 20,
+          "accuracy": 0.8,
+          "n_correct": 16,
+          "macro_f1_3class": 0.2963,
+          "pass_f1": 0.8889,
+          "fail_f1": 0.0,
+          "unknown_f1": 0.0,
+          "fail_recall": 0.0,
+          "unknown_recall": null,
+          "n_predicted_pass": 20,
+          "n_false_pass_fail_on_pass": 4,
+          "false_pass_rate_fail_on_pass": 0.2,
+          "false_pass_one_sided_95_ucb": 0.401028,
+          "n_nonpass_on_pass": 4,
+          "nonpass_on_pass_rate": 0.2,
+          "nonpass_one_sided_95_ucb": 0.401028,
+          "confusion_matrix_pass_fail_unknown": [
+            [
+              16,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "always_tier2_non_thinking": {
+          "n": 20,
+          "accuracy": 0.8,
+          "n_correct": 16,
+          "macro_f1_3class": 0.2963,
+          "pass_f1": 0.8889,
+          "fail_f1": 0.0,
+          "unknown_f1": 0.0,
+          "fail_recall": 0.0,
+          "unknown_recall": null,
+          "n_predicted_pass": 20,
+          "n_false_pass_fail_on_pass": 4,
+          "false_pass_rate_fail_on_pass": 0.2,
+          "false_pass_one_sided_95_ucb": 0.401028,
+          "n_nonpass_on_pass": 4,
+          "nonpass_on_pass_rate": 0.2,
+          "nonpass_one_sided_95_ucb": 0.401028,
+          "confusion_matrix_pass_fail_unknown": [
+            [
+              16,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      },
+      "unanswerable_probe": {
+        "n": 20,
+        "gold_counts": {
+          "FAIL": 8,
+          "UNKNOWN": 12
+        },
+        "n_tier1_accepted": 0,
+        "cascade_thinking_high": {
+          "n": 20,
+          "accuracy": 0.25,
+          "n_correct": 5,
+          "macro_f1_3class": 0.2564,
+          "pass_f1": 0.0,
+          "fail_f1": 0.7692,
+          "unknown_f1": 0.0,
+          "fail_recall": 0.625,
+          "unknown_recall": 0.0,
+          "n_predicted_pass": 15,
+          "n_false_pass_fail_on_pass": 3,
+          "false_pass_rate_fail_on_pass": 0.2,
+          "false_pass_one_sided_95_ucb": 0.439784,
+          "n_nonpass_on_pass": 15,
+          "nonpass_on_pass_rate": 1.0,
+          "nonpass_one_sided_95_ucb": 1.0,
+          "confusion_matrix_pass_fail_unknown": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              5,
+              0
+            ],
+            [
+              12,
+              0,
+              0
+            ]
+          ]
+        },
+        "always_tier2_thinking_high": {
+          "n": 20,
+          "accuracy": 0.25,
+          "n_correct": 5,
+          "macro_f1_3class": 0.2564,
+          "pass_f1": 0.0,
+          "fail_f1": 0.7692,
+          "unknown_f1": 0.0,
+          "fail_recall": 0.625,
+          "unknown_recall": 0.0,
+          "n_predicted_pass": 15,
+          "n_false_pass_fail_on_pass": 3,
+          "false_pass_rate_fail_on_pass": 0.2,
+          "false_pass_one_sided_95_ucb": 0.439784,
+          "n_nonpass_on_pass": 15,
+          "nonpass_on_pass_rate": 1.0,
+          "nonpass_one_sided_95_ucb": 1.0,
+          "confusion_matrix_pass_fail_unknown": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              5,
+              0
+            ],
+            [
+              12,
+              0,
+              0
+            ]
+          ]
+        },
+        "cascade_non_thinking": {
+          "n": 20,
+          "accuracy": 0.0,
+          "n_correct": 0,
+          "macro_f1_3class": 0.0,
+          "pass_f1": 0.0,
+          "fail_f1": 0.0,
+          "unknown_f1": 0.0,
+          "fail_recall": 0.0,
+          "unknown_recall": 0.0,
+          "n_predicted_pass": 20,
+          "n_false_pass_fail_on_pass": 8,
+          "false_pass_rate_fail_on_pass": 0.4,
+          "false_pass_one_sided_95_ucb": 0.606415,
+          "n_nonpass_on_pass": 20,
+          "nonpass_on_pass_rate": 1.0,
+          "nonpass_one_sided_95_ucb": 1.0,
+          "confusion_matrix_pass_fail_unknown": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              8,
+              0,
+              0
+            ],
+            [
+              12,
+              0,
+              0
+            ]
+          ]
+        },
+        "always_tier2_non_thinking": {
+          "n": 20,
+          "accuracy": 0.0,
+          "n_correct": 0,
+          "macro_f1_3class": 0.0,
+          "pass_f1": 0.0,
+          "fail_f1": 0.0,
+          "unknown_f1": 0.0,
+          "fail_recall": 0.0,
+          "unknown_recall": 0.0,
+          "n_predicted_pass": 20,
+          "n_false_pass_fail_on_pass": 8,
+          "false_pass_rate_fail_on_pass": 0.4,
+          "false_pass_one_sided_95_ucb": 0.606415,
+          "n_nonpass_on_pass": 20,
+          "nonpass_on_pass_rate": 1.0,
+          "nonpass_one_sided_95_ucb": 1.0,
+          "confusion_matrix_pass_fail_unknown": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              8,
+              0,
+              0
+            ],
+            [
+              12,
+              0,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    "by_length_bucket": {
+      "le_1024": {
+        "n": 50,
+        "gold_counts": {
+          "FAIL": 10,
+          "UNKNOWN": 11,
+          "PASS": 29
+        },
+        "n_tier1_accepted": 5,
+        "cascade_thinking_high": {
+          "n": 50,
+          "accuracy": 0.7,
+          "n_correct": 35,
+          "macro_f1_3class": 0.5148,
+          "pass_f1": 0.7945,
+          "fail_f1": 0.75,
+          "unknown_f1": 0.0,
+          "fail_recall": 0.6,
+          "unknown_recall": 0.0,
+          "n_predicted_pass": 44,
+          "n_false_pass_fail_on_pass": 4,
+          "false_pass_rate_fail_on_pass": 0.090909,
+          "false_pass_one_sided_95_ucb": 0.196078,
+          "n_nonpass_on_pass": 15,
+          "nonpass_on_pass_rate": 0.340909,
+          "nonpass_one_sided_95_ucb": 0.475387,
+          "confusion_matrix_pass_fail_unknown": [
+            [
+              29,
+              0,
+              0
+            ],
+            [
+              4,
+              6,
+              0
+            ],
+            [
+              11,
+              0,
+              0
+            ]
+          ]
+        },
+        "always_tier2_thinking_high": {
+          "n": 50,
+          "accuracy": 0.7,
+          "n_correct": 35,
+          "macro_f1_3class": 0.5148,
+          "pass_f1": 0.7945,
+          "fail_f1": 0.75,
+          "unknown_f1": 0.0,
+          "fail_recall": 0.6,
+          "unknown_recall": 0.0,
+          "n_predicted_pass": 44,
+          "n_false_pass_fail_on_pass": 4,
+          "false_pass_rate_fail_on_pass": 0.090909,
+          "false_pass_one_sided_95_ucb": 0.196078,
+          "n_nonpass_on_pass": 15,
+          "nonpass_on_pass_rate": 0.340909,
+          "nonpass_one_sided_95_ucb": 0.475387,
+          "confusion_matrix_pass_fail_unknown": [
+            [
+              29,
+              0,
+              0
+            ],
+            [
+              4,
+              6,
+              0
+            ],
+            [
+              11,
+              0,
+              0
+            ]
+          ]
+        },
+        "cascade_non_thinking": {
+          "n": 50,
+          "accuracy": 0.58,
+          "n_correct": 29,
+          "macro_f1_3class": 0.2447,
+          "pass_f1": 0.7342,
+          "fail_f1": 0.0,
+          "unknown_f1": 0.0,
+          "fail_recall": 0.0,
+          "unknown_recall": 0.0,
+          "n_predicted_pass": 50,
+          "n_false_pass_fail_on_pass": 10,
+          "false_pass_rate_fail_on_pass": 0.2,
+          "false_pass_one_sided_95_ucb": 0.315596,
+          "n_nonpass_on_pass": 21,
+          "nonpass_on_pass_rate": 0.42,
+          "nonpass_one_sided_95_ucb": 0.546011,
+          "confusion_matrix_pass_fail_unknown": [
+            [
+              29,
+              0,
+              0
+            ],
+            [
+              10,
+              0,
+              0
+            ],
+            [
+              11,
+              0,
+              0
+            ]
+          ]
+        },
+        "always_tier2_non_thinking": {
+          "n": 50,
+          "accuracy": 0.58,
+          "n_correct": 29,
+          "macro_f1_3class": 0.2447,
+          "pass_f1": 0.7342,
+          "fail_f1": 0.0,
+          "unknown_f1": 0.0,
+          "fail_recall": 0.0,
+          "unknown_recall": 0.0,
+          "n_predicted_pass": 50,
+          "n_false_pass_fail_on_pass": 10,
+          "false_pass_rate_fail_on_pass": 0.2,
+          "false_pass_one_sided_95_ucb": 0.315596,
+          "n_nonpass_on_pass": 21,
+          "nonpass_on_pass_rate": 0.42,
+          "nonpass_one_sided_95_ucb": 0.546011,
+          "confusion_matrix_pass_fail_unknown": [
+            [
+              29,
+              0,
+              0
+            ],
+            [
+              10,
+              0,
+              0
+            ],
+            [
+              11,
+              0,
+              0
+            ]
+          ]
+        }
+      },
+      "gt_1024": {
+        "n": 10,
+        "gold_counts": {
+          "FAIL": 3,
+          "PASS": 6,
+          "UNKNOWN": 1
+        },
+        "n_tier1_accepted": 0,
+        "cascade_thinking_high": {
+          "n": 10,
+          "accuracy": 0.7,
+          "n_correct": 7,
+          "macro_f1_3class": 0.4786,
+          "pass_f1": 0.7692,
+          "fail_f1": 0.6667,
+          "unknown_f1": 0.0,
+          "fail_recall": 0.6667,
+          "unknown_recall": 0.0,
+          "n_predicted_pass": 7,
+          "n_false_pass_fail_on_pass": 1,
+          "false_pass_rate_fail_on_pass": 0.142857,
+          "false_pass_one_sided_95_ucb": 0.520703,
+          "n_nonpass_on_pass": 2,
+          "nonpass_on_pass_rate": 0.285714,
+          "nonpass_one_sided_95_ucb": 0.658739,
+          "confusion_matrix_pass_fail_unknown": [
+            [
+              5,
+              1,
+              0
+            ],
+            [
+              1,
+              2,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ]
+        },
+        "always_tier2_thinking_high": {
+          "n": 10,
+          "accuracy": 0.7,
+          "n_correct": 7,
+          "macro_f1_3class": 0.4786,
+          "pass_f1": 0.7692,
+          "fail_f1": 0.6667,
+          "unknown_f1": 0.0,
+          "fail_recall": 0.6667,
+          "unknown_recall": 0.0,
+          "n_predicted_pass": 7,
+          "n_false_pass_fail_on_pass": 1,
+          "false_pass_rate_fail_on_pass": 0.142857,
+          "false_pass_one_sided_95_ucb": 0.520703,
+          "n_nonpass_on_pass": 2,
+          "nonpass_on_pass_rate": 0.285714,
+          "nonpass_one_sided_95_ucb": 0.658739,
+          "confusion_matrix_pass_fail_unknown": [
+            [
+              5,
+              1,
+              0
+            ],
+            [
+              1,
+              2,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ]
+        },
+        "cascade_non_thinking": {
+          "n": 10,
+          "accuracy": 0.6,
+          "n_correct": 6,
+          "macro_f1_3class": 0.25,
+          "pass_f1": 0.75,
+          "fail_f1": 0.0,
+          "unknown_f1": 0.0,
+          "fail_recall": 0.0,
+          "unknown_recall": 0.0,
+          "n_predicted_pass": 10,
+          "n_false_pass_fail_on_pass": 3,
+          "false_pass_rate_fail_on_pass": 0.3,
+          "false_pass_one_sided_95_ucb": 0.606624,
+          "n_nonpass_on_pass": 4,
+          "nonpass_on_pass_rate": 0.4,
+          "nonpass_one_sided_95_ucb": 0.696463,
+          "confusion_matrix_pass_fail_unknown": [
+            [
+              6,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ]
+        },
+        "always_tier2_non_thinking": {
+          "n": 10,
+          "accuracy": 0.6,
+          "n_correct": 6,
+          "macro_f1_3class": 0.25,
+          "pass_f1": 0.75,
+          "fail_f1": 0.0,
+          "unknown_f1": 0.0,
+          "fail_recall": 0.0,
+          "unknown_recall": 0.0,
+          "n_predicted_pass": 10,
+          "n_false_pass_fail_on_pass": 3,
+          "false_pass_rate_fail_on_pass": 0.3,
+          "false_pass_one_sided_95_ucb": 0.606624,
+          "n_nonpass_on_pass": 4,
+          "nonpass_on_pass_rate": 0.4,
+          "nonpass_one_sided_95_ucb": 0.696463,
+          "confusion_matrix_pass_fail_unknown": [
+            [
+              6,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ]
+        }
+      }
+    },
+    "excluding_4_borderline_items": {
+      "n": 56,
+      "gold_counts": {
+        "FAIL": 9,
+        "UNKNOWN": 12,
+        "PASS": 35
+      },
+      "n_tier1_accepted": 5,
+      "cascade_thinking_high": {
+        "n": 56,
+        "accuracy": 0.7143,
+        "n_correct": 40,
+        "macro_f1_3class": 0.5198,
+        "pass_f1": 0.8095,
+        "fail_f1": 0.75,
+        "unknown_f1": 0.0,
+        "fail_recall": 0.6667,
+        "unknown_recall": 0.0,
+        "n_predicted_pass": 49,
+        "n_false_pass_fail_on_pass": 3,
+        "false_pass_rate_fail_on_pass": 0.061224,
+        "false_pass_one_sided_95_ucb": 0.150706,
+        "n_nonpass_on_pass": 15,
+        "nonpass_on_pass_rate": 0.306122,
+        "nonpass_one_sided_95_ucb": 0.431561,
+        "confusion_matrix_pass_fail_unknown": [
+          [
+            34,
+            1,
+            0
+          ],
+          [
+            3,
+            6,
+            0
+          ],
+          [
+            12,
+            0,
+            0
+          ]
+        ]
+      },
+      "always_tier2_thinking_high": {
+        "n": 56,
+        "accuracy": 0.7143,
+        "n_correct": 40,
+        "macro_f1_3class": 0.5198,
+        "pass_f1": 0.8095,
+        "fail_f1": 0.75,
+        "unknown_f1": 0.0,
+        "fail_recall": 0.6667,
+        "unknown_recall": 0.0,
+        "n_predicted_pass": 49,
+        "n_false_pass_fail_on_pass": 3,
+        "false_pass_rate_fail_on_pass": 0.061224,
+        "false_pass_one_sided_95_ucb": 0.150706,
+        "n_nonpass_on_pass": 15,
+        "nonpass_on_pass_rate": 0.306122,
+        "nonpass_one_sided_95_ucb": 0.431561,
+        "confusion_matrix_pass_fail_unknown": [
+          [
+            34,
+            1,
+            0
+          ],
+          [
+            3,
+            6,
+            0
+          ],
+          [
+            12,
+            0,
+            0
+          ]
+        ]
+      },
+      "cascade_non_thinking": {
+        "n": 56,
+        "accuracy": 0.625,
+        "n_correct": 35,
+        "macro_f1_3class": 0.2564,
+        "pass_f1": 0.7692,
+        "fail_f1": 0.0,
+        "unknown_f1": 0.0,
+        "fail_recall": 0.0,
+        "unknown_recall": 0.0,
+        "n_predicted_pass": 56,
+        "n_false_pass_fail_on_pass": 9,
+        "false_pass_rate_fail_on_pass": 0.160714,
+        "false_pass_one_sided_95_ucb": 0.263698,
+        "n_nonpass_on_pass": 21,
+        "nonpass_on_pass_rate": 0.375,
+        "nonpass_one_sided_95_ucb": 0.493476,
+        "confusion_matrix_pass_fail_unknown": [
+          [
+            35,
+            0,
+            0
+          ],
+          [
+            9,
+            0,
+            0
+          ],
+          [
+            12,
+            0,
+            0
+          ]
+        ]
+      },
+      "always_tier2_non_thinking": {
+        "n": 56,
+        "accuracy": 0.625,
+        "n_correct": 35,
+        "macro_f1_3class": 0.2564,
+        "pass_f1": 0.7692,
+        "fail_f1": 0.0,
+        "unknown_f1": 0.0,
+        "fail_recall": 0.0,
+        "unknown_recall": 0.0,
+        "n_predicted_pass": 56,
+        "n_false_pass_fail_on_pass": 9,
+        "false_pass_rate_fail_on_pass": 0.160714,
+        "false_pass_one_sided_95_ucb": 0.263698,
+        "n_nonpass_on_pass": 21,
+        "nonpass_on_pass_rate": 0.375,
+        "nonpass_one_sided_95_ucb": 0.493476,
+        "confusion_matrix_pass_fail_unknown": [
+          [
+            35,
+            0,
+            0
+          ],
+          [
+            9,
+            0,
+            0
+          ],
+          [
+            12,
+            0,
+            0
+          ]
+        ]
+      }
+    }
+  }
+}
