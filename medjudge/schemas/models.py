@@ -10,15 +10,28 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from medjudge.schemas.taxonomy import (
+    AbstentionStatus,
+    QuarantinedRubricError,
+    Verdict,
+    normalize_grounding_decision,
+)
+
 _SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+(?:[-+][A-Za-z0-9.-]+)?$")
 
-
-class Verdict(StrEnum):
-    """Tri-state atomic evaluation verdict."""
-
-    PASS = "PASS"
-    FAIL = "FAIL"
-    UNKNOWN = "UNKNOWN"
+__all__ = [
+    "AbstentionStatus",
+    "ClinicalArtifact",
+    "EvalTier",
+    "EvidenceSpan",
+    "GradeDecision",
+    "QuarantinedRubricError",
+    "RiskClass",
+    "RubricCriterion",
+    "RubricThresholds",
+    "SufficiencyManifest",
+    "Verdict",
+]
 
 
 class RiskClass(StrEnum):
@@ -102,6 +115,8 @@ class RubricCriterion(BaseModel):
     requires_external_tools: bool = False
     allow_slicing: bool = True
     force_tier2: bool = False
+    status: Literal["active", "quarantined_passthrough"] = "active"
+    active_in_router: bool = True
     task_type: Literal["clinical_encounter", "paper_qa", "clinical_note", "deterministic"] = "clinical_encounter"
     metadata: dict[str, Any] = Field(default_factory=dict)
 
@@ -126,6 +141,8 @@ class RubricCriterion(BaseModel):
             "requires_external_tools": self.requires_external_tools,
             "allow_slicing": self.allow_slicing,
             "force_tier2": self.force_tier2,
+            "status": self.status,
+            "active_in_router": self.active_in_router,
             "task_type": self.task_type,
         }
         return json.dumps(payload, sort_keys=True, separators=(",", ":"))
@@ -205,6 +222,7 @@ class GradeDecision(BaseModel):
     criterion_version: str
     criterion_sha256: str
     verdict: Verdict
+    abstention_status: AbstentionStatus = AbstentionStatus.NONE
     probabilities: dict[str, float] = Field(
         default_factory=lambda: {"PASS": 0.0, "FAIL": 0.0, "UNKNOWN": 1.0}
     )
@@ -220,7 +238,12 @@ class GradeDecision(BaseModel):
     tier2_telemetry: dict[str, Any] | None = None
 
     @model_validator(mode="after")
-    def _enforce_missing_context_never_passes(self) -> GradeDecision:
+    def _normalize_and_enforce_sufficiency(self) -> GradeDecision:
+        norm_verdict, norm_abs = normalize_grounding_decision(
+            self.verdict, self.abstention_status
+        )
+        self.verdict = norm_verdict
+        self.abstention_status = norm_abs
         if not self.sufficiency.sufficient and self.tier_used == EvalTier.TIER1_LOCAL_ONNX:
             if self.verdict == Verdict.PASS:
                 raise ValueError("Tier 1 cannot return PASS when SufficiencyManifest.sufficient is False")

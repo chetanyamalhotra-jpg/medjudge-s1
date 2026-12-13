@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import warnings
+
 from medjudge.audit.logger import JSONLAuditLogger
 from medjudge.drift.monitor import DriftMonitor
 from medjudge.schemas.models import (
     ClinicalArtifact,
     EvalTier,
     GradeDecision,
+    QuarantinedRubricError,
     RiskClass,
     RubricCriterion,
     RubricThresholds,
@@ -34,6 +37,7 @@ class EvaluationRouter:
         tier3: Tier3AgentJudge | None = None,
         audit_logger: JSONLAuditLogger | None = None,
         drift_monitor: DriftMonitor | None = None,
+        strict_quarantine: bool = False,
     ) -> None:
         self.tier0 = tier0 or build_default_tier0_registry()
         self.slicer = slicer or PinnedHeaderSlicer()
@@ -42,6 +46,7 @@ class EvaluationRouter:
         self.tier3 = tier3 or UnconfiguredTier3Stub()
         self.audit_logger = audit_logger
         self.drift_monitor = drift_monitor
+        self.strict_quarantine = strict_quarantine
 
     def _compute_sufficiency(
         self, criterion: RubricCriterion, artifact: ClinicalArtifact
@@ -121,9 +126,32 @@ class EvaluationRouter:
         return self._guard_insufficient_pass(decision, sufficiency)
 
     async def evaluate(
-        self, criterion: RubricCriterion, artifact: ClinicalArtifact
+        self,
+        criterion: RubricCriterion,
+        artifact: ClinicalArtifact,
+        *,
+        allow_quarantined: bool | None = None,
     ) -> GradeDecision:
         """Evaluate a single criterion and artifact through Tiers 0 -> 1 -> 2 -> 3."""
+        is_quarantined = (
+            criterion.status == "quarantined_passthrough" or not criterion.active_in_router
+        )
+        if is_quarantined:
+            deny = (
+                allow_quarantined is False
+                or (allow_quarantined is None and self.strict_quarantine)
+            )
+            if deny:
+                raise QuarantinedRubricError(
+                    f"Rubric '{criterion.id}' is quarantined_passthrough (active_in_router=False)."
+                )
+            if allow_quarantined is None:
+                warnings.warn(
+                    f"Routing quarantined passthrough rubric '{criterion.id}'.",
+                    UserWarning,
+                    stacklevel=2,
+                )
+
         # Tier 3: Explicit external-tool verification
         if criterion.requires_external_tools or criterion.preferred_tier == EvalTier.TIER3_AGENT_HOOK:
             decision = await self.tier3.verify_with_tools(criterion, artifact)

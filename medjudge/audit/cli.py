@@ -1,0 +1,155 @@
+"""Unified CLI (`python -m medjudge.audit` / `medjudge-audit`) for v0.3 audit suites."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from collections.abc import Sequence
+from pathlib import Path
+from typing import Any
+
+from medjudge.audit.adapters import (
+    AuditItem,
+    CascadeAdapter,
+    JudgeAdapter,
+    LocalOnnxAdapter,
+    Tier2Adapter,
+)
+from medjudge.audit.runner import AuditSuiteRunner
+from medjudge.schemas.models import Verdict
+from medjudge.tier2.client import OpenAICompatibleJudgeClient, Tier2Config
+
+
+def _load_items_jsonl(path: Path) -> list[AuditItem]:
+    items: list[AuditItem] = []
+    with path.open("r", encoding="utf-8") as fh:
+        for idx, line in enumerate(fh):
+            if not line.strip():
+                continue
+            obj = json.loads(line)
+            if "item_id" in obj:
+                lbl = obj.get("label") or obj.get("verdict")
+                items.append(
+                    AuditItem(
+                        item_id=str(obj["item_id"]),
+                        criterion_id=str(obj.get("criterion_id", "s2_medhallu_grounding")),
+                        reference_context=str(
+                            obj.get("reference_context") or obj.get("source_abstract") or ""
+                        ),
+                        clinical_question=str(obj.get("clinical_question") or ""),
+                        candidate_response=str(
+                            obj.get("candidate_response") or obj.get("llm_candidate") or ""
+                        ),
+                        clinical_note=str(obj.get("clinical_note") or ""),
+                        label=Verdict(str(lbl).upper()) if lbl else None,
+                        entity_id=str(obj["entity_id"]) if obj.get("entity_id") else None,
+                        corpus=str(obj.get("corpus", "unknown")),
+                        source_tag=str(obj.get("source_tag", "default")),
+                    )
+                )
+            else:
+                items.append(
+                    AuditItem(
+                        item_id=str(obj.get("record_id", f"item_{idx}")),
+                        reference_context=str(obj.get("text", "")),
+                        label=Verdict(str(obj["label"]).upper()) if obj.get("label") else None,
+                        entity_id=str(obj["entity_id"]) if obj.get("entity_id") else None,
+                    )
+                )
+    return items
+
+
+def _build_adapter(args: argparse.Namespace) -> JudgeAdapter:
+    tier1_adapter: LocalOnnxAdapter | None = None
+    if args.onnx_model:
+        from medjudge.tier1.calibration import CalibrationManifest  # noqa: PLC0415
+        from medjudge.tier1.runtime import Tier1ONNXClassifier  # noqa: PLC0415
+
+        manifest = CalibrationManifest(temperature=args.temperature)
+        clf = Tier1ONNXClassifier(
+            onnx_model_path=args.onnx_model,
+            tokenizer=args.tokenizer or Path(args.onnx_model).parent / "tokenizer.json",
+            calibration_manifest=manifest,
+        )
+        tier1_adapter = LocalOnnxAdapter(
+            clf, tau_pass=args.tau_pass, tau_fail=args.tau_fail
+        )
+
+    tier2_adapter: Tier2Adapter | None = None
+    if not args.dry_run and args.provider in ("deepseek", "openai"):
+        api_key = os.environ.get(args.api_key_env, "").strip()
+        if not api_key:
+            raise RuntimeError(
+                f"Missing API key in environment variable {args.api_key_env} "
+                "(or pass --dry-run)."
+            )
+        if args.provider == "deepseek":
+            cfg = Tier2Config.deepseek_flash(
+                api_key=api_key,
+                thinking=not args.no_thinking,
+                reasoning_effort=args.reasoning_effort,
+            )
+        else:
+            cfg = Tier2Config(base_url=args.base_url, api_key=api_key, model=args.model)
+        tier2_adapter = Tier2Adapter(OpenAICompatibleJudgeClient(cfg))
+
+    if tier1_adapter is not None:
+        return CascadeAdapter(tier1_adapter, tier2=tier2_adapter)
+    if tier2_adapter is not None:
+        return tier2_adapter
+    raise RuntimeError(
+        "Configure --onnx-model (with optional --dry-run) or --provider deepseek|openai."
+    )
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="medjudge-audit",
+        description="MedJudge-S1 v0.3 modular clinical evaluation & stress-test CLI.",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+    for cmd in ("canary", "counterfactuals", "adversarial", "shortcuts", "calibration", "all"):
+        sp = sub.add_parser(cmd, help=f"Run the {cmd} audit suite.")
+        sp.add_argument("--provider", choices=("none", "deepseek", "openai"), default="none")
+        sp.add_argument("--api-key-env", default="DEEPSEEK_API_KEY")
+        sp.add_argument("--base-url", default="https://api.openai.com/v1")
+        sp.add_argument("--model", default="deepseek-flash")
+        sp.add_argument("--no-thinking", action="store_true")
+        sp.add_argument("--reasoning-effort", choices=("low", "high", "max"), default="high")
+        sp.add_argument("--onnx-model", type=Path, default=None)
+        sp.add_argument("--tokenizer", type=Path, default=None)
+        sp.add_argument("--temperature", type=float, default=1.312536)
+        sp.add_argument("--tau-pass", type=float, default=0.977)
+        sp.add_argument("--tau-fail", type=float, default=0.978)
+        sp.add_argument("--dry-run", action="store_true", help="Run Tier 1 without Tier 2 calls.")
+        sp.add_argument("--input", type=Path, default=None, help="Input AuditItem JSONL file.")
+        sp.add_argument("--cache-dir", type=Path, default=None)
+        sp.add_argument("--output", type=Path, default=None)
+        sp.add_argument("--skip-canary", action="store_true")
+        sp.add_argument("--split-by-source-tag", action="store_true")
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    adapter = _build_adapter(args)
+    items = _load_items_jsonl(args.input) if args.input else []
+    runner = AuditSuiteRunner(
+        adapter,
+        cache_dir=args.cache_dir,
+        run_canary_preflight=not args.skip_canary,
+    )
+    report: dict[str, Any] = runner.run(
+        [args.command],
+        items=items,
+        output_path=args.output,
+        split_by_source_tag=args.split_by_source_tag,
+    )
+    print(json.dumps(report, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

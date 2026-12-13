@@ -21,7 +21,11 @@ from medjudge.schemas.models import (
     SufficiencyManifest,
     Verdict,
 )
-from medjudge.tier2.prompts import build_tier2_judge_messages, parse_tier2_json_response
+from medjudge.tier2.prompts import (
+    TIER2_PROMPT_VERSION,
+    build_tier2_judge_messages,
+    parse_tier2_json_response,
+)
 
 RETRYABLE_STATUS_CODES = frozenset({408, 429, 500, 502, 503, 504})
 
@@ -221,6 +225,7 @@ class OpenAICompatibleJudgeClient:
 
         telemetry: dict[str, Any] = {
             "utc_timestamp": call_utc,
+            "prompt_version": TIER2_PROMPT_VERSION,
             "requested_model": self.config.model,
             "served_model": data.get("model", self.config.model),
             "thinking_mode": self.config.thinking_mode,
@@ -245,6 +250,7 @@ class OpenAICompatibleJudgeClient:
             criterion_version=criterion.version,
             criterion_sha256=criterion.sha256,
             verdict=verdict,
+            abstention_status=parsed["abstention_status"],
             probabilities=probs,
             calibrated_confidence=conf,
             tier_used=EvalTier.TIER2_FRONTIER_LLM,

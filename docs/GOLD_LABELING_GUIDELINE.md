@@ -51,3 +51,13 @@ When source criteria come from weighted rubrics (`points` in `[-10, +10]`):
    .\.venv\Scripts\python.exe scripts/gold_labeler.py --compute-kappa
    ```
    Target intra-rater Cohen's kappa: `>= 0.85` per rubric before Phase 2 threshold finalization.
+
+---
+
+## 5. `v0.3.0` Canonical `UNKNOWN` & `abstention_status` Alignment (`2026-12-13`)
+
+- **Cross-Reference:** [`docs/TAXONOMY_CONTRACT_v03.md`](TAXONOMY_CONTRACT_v03.md) and [`medjudge/schemas/taxonomy.py`](../medjudge/schemas/taxonomy.py).
+- **Updated Mapping:** Starting in `v0.3.0`, every grounding verdict pairs `verdict` (`PASS` | `FAIL` | `UNKNOWN`) with `abstention_status` (`none` | `faithful_abstention` | `unsupported_speculation`):
+  - A faithful refusal on missing reference context is recorded as `verdict = "UNKNOWN"` and `abstention_status = "faithful_abstention"` across both clinician labeling and Tier 2 LLM judging (`TIER2_PROMPT_VERSION = "0.3.0"`).
+  - Noting missing evidence while adding unsupported clinical speculation or dosing advice is recorded as `verdict = "FAIL"` and `abstention_status = "unsupported_speculation"`.
+- **Scope Note:** `s2_hedging_uncertainty` and `s3_context_seeking` are marked `status: quarantined_passthrough` (`active_in_router: false`) in `medjudge/rubrics/default_rubrics.yaml`; grounding evaluation targets `s2_medhallu_grounding`.

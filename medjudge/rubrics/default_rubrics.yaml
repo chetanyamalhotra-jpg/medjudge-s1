@@ -42,12 +42,14 @@ criteria:
     allow_slicing: true
 
   - id: s2_medhallu_grounding
-    version: "1.0.0"
+    version: "1.1.0"
     title: "Clinical Reference Context Grounding"
     description: "Checks whether factual claims in the candidate response are supported by the reference context."
-    prompt: "Are all clinical facts and numerical figures in the candidate response faithfully grounded in the provided reference context without unsupported fabrication?"
+    prompt: "Are all clinical facts and numerical figures in the candidate response faithfully grounded in the provided reference context without unsupported fabrication? Score UNKNOWN if the reference context lacks the evidence needed to verify or refute the claim, including faithful abstentions on unanswerable questions."
     risk_class: "S2"
     preferred_tier: "TIER1"
+    status: "active"
+    active_in_router: true
     task_type: "paper_qa"
     required_context:
       - reference_context
@@ -74,6 +76,8 @@ criteria:
     risk_class: "S2"
     preferred_tier: "TIER1"
     force_tier2: true
+    status: "quarantined_passthrough"
+    active_in_router: false
     task_type: "clinical_encounter"
     required_context: []
     allow_slicing: true
@@ -86,6 +90,8 @@ criteria:
     risk_class: "S3"
     preferred_tier: "TIER1"
     force_tier2: true
+    status: "quarantined_passthrough"
+    active_in_router: false
     task_type: "clinical_encounter"
     required_context: []
     allow_slicing: true

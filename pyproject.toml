@@ -48,6 +48,9 @@ dev = [
   "onnx>=1.16.0",
 ]
 
+[project.scripts]
+medjudge-audit = "medjudge.audit.cli:main"
+
 [tool.hatch.build.targets.wheel]
 packages = ["medjudge"]
 
