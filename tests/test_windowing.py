@@ -152,3 +152,21 @@ def test_windowed_onnx_adapter_batches_single_pass() -> None:
     assert clf.batch_calls == 1
     assert preds[0].verdict == Verdict.FAIL
     assert preds[0].abstention_status == AbstentionStatus.NONE
+
+
+def test_resolve_onnx_providers_sets_2gb_cuda_arena_limit(monkeypatch) -> None:
+    import onnxruntime as ort
+
+    from medjudge.tier1.runtime import _resolve_onnx_providers
+
+    monkeypatch.setattr(
+        ort,
+        "get_available_providers",
+        lambda: ["CUDAExecutionProvider", "CPUExecutionProvider"],
+    )
+    cuda_provs = _resolve_onnx_providers("auto")
+    assert isinstance(cuda_provs[0], tuple)
+    assert cuda_provs[0][0] == "CUDAExecutionProvider"
+    assert cuda_provs[0][1]["gpu_mem_limit"] == 2 * 1024**3
+    assert cuda_provs[0][1]["arena_extend_strategy"] == "kSameAsRequested"
+    assert cuda_provs[1] == "CPUExecutionProvider"

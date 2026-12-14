@@ -127,12 +127,14 @@ class MahalanobisOodGate(BaseModel):
 
 
 class HybridOodGate(BaseModel):
-    """Combines Mahalanobis penultimate-embedding distance with structural reference/overlap checks."""
+    """Combines Mahalanobis penultimate-embedding distance with structural & verbatim-copy OOD checks."""
 
     mahalanobis: MahalanobisOodGate
     struct_mean: list[float]
     struct_std: list[float]
     min_jaccard: float = 0.02
+    max_copy_jaccard: float = 0.85
+    max_copy_substring_ratio: float = 0.85
     require_reference: bool = True
     max_combined_z: float = 3.5
     version: str = "0.3.0"
@@ -167,19 +169,56 @@ class HybridOodGate(BaseModel):
             require_reference=bool(require_reference),
         )
 
+    def _is_verbatim_copy(self, reference_context: str, candidate_response: str) -> bool:
+        ref_words = _WORD_RE.findall(reference_context.lower())
+        cand_words = _WORD_RE.findall(candidate_response.lower())
+        if len(ref_words) < 5 or len(cand_words) < 5:
+            return False
+        s_ref = set(ref_words)
+        s_cand = set(cand_words)
+        jaccard = len(s_ref & s_cand) / max(1, len(s_ref | s_cand))
+        if jaccard >= self.max_copy_jaccard:
+            return True
+        norm_ref = " ".join(ref_words)
+        norm_cand = " ".join(cand_words)
+        if norm_cand in norm_ref and (len(norm_cand) / max(1, len(norm_ref))) >= self.max_copy_substring_ratio:
+            return True
+        if norm_ref in norm_cand and (len(norm_ref) / max(1, len(norm_cand))) >= self.max_copy_substring_ratio:
+            return True
+        return False
+
     def score_id(
         self,
         embedding_1d: np.ndarray | list[float],
         reference_context: str,
         candidate_response: str,
     ) -> float:
-        """Higher = more ID; penalizes empty reference and low overlap alongside Mahalanobis."""
+        """Higher = more ID; penalizes empty reference, verbatim copy, and low overlap alongside Mahalanobis."""
         maha_dist = self.mahalanobis.score_distance(embedding_1d)
         sf = _structural_features(reference_context, candidate_response)
         if self.require_reference and sf[0] < 0.5:
             return -1e6
+        if self._is_verbatim_copy(reference_context, candidate_response):
+            return -1e6
         overlap_penalty = max(0.0, self.min_jaccard - sf[2]) * 100.0
         return float(-maha_dist - overlap_penalty)
+
+    def check_ood(
+        self,
+        embedding_1d: np.ndarray | list[float],
+        reference_context: str = "",
+        candidate_response: str = "",
+    ) -> tuple[bool, float, str | None]:
+        """Return (is_ood, id_score, reason_or_None) distinguishing verbatim-copy & empty-ref guards."""
+        sf = _structural_features(reference_context, candidate_response)
+        if self.require_reference and sf[0] < 0.5:
+            return True, -1e6, "empty_reference_ood_guard"
+        if self._is_verbatim_copy(reference_context, candidate_response):
+            return True, -1e6, "verbatim_copy_ood_guard"
+        if sf[2] < self.min_jaccard:
+            return True, self.score_id(embedding_1d, reference_context, candidate_response), "low_overlap_ood_guard"
+        is_maha_ood, id_sc = self.mahalanobis.is_ood(embedding_1d)
+        return is_maha_ood, id_sc, ("ood_mahalanobis_gate" if is_maha_ood else None)
 
     def is_ood(
         self,
@@ -188,10 +227,5 @@ class HybridOodGate(BaseModel):
         candidate_response: str = "",
         *_args: Any,
     ) -> tuple[bool, float]:
-        sf = _structural_features(reference_context, candidate_response)
-        if self.require_reference and sf[0] < 0.5:
-            return True, -1e6
-        if sf[2] < self.min_jaccard:
-            return True, self.score_id(embedding_1d, reference_context, candidate_response)
-        is_maha_ood, id_sc = self.mahalanobis.is_ood(embedding_1d)
-        return is_maha_ood, id_sc
+        is_flagged, score, _ = self.check_ood(embedding_1d, reference_context, candidate_response)
+        return is_flagged, score

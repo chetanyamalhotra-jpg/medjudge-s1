@@ -86,5 +86,33 @@ def test_hybrid_ood_gate_with_dual_output_windowed_adapter() -> None:
         ]
     )
     assert preds[0].route_state == "escalated_ood"
-    assert preds[0].escalation_reason == "ood_energy_gate"
+    assert preds[0].escalation_reason == "empty_reference_ood_guard"
     assert preds[1].route_state == "local_accepted"
+
+
+def test_verbatim_copy_ood_guard_triggers_on_self_reference() -> None:
+    rng = np.random.default_rng(11)
+    embs = np.vstack(
+        [
+            rng.normal(loc=1.5, scale=0.2, size=(20, 8)),
+            rng.normal(loc=-1.5, scale=0.2, size=(20, 8)),
+        ]
+    )
+    labels = np.array([0] * 20 + [1] * 20, dtype=np.int64)
+    refs = ["In 400 adults, Drug A lowered 28-day mortality compared with Drug B."] * 40
+    cands = ["Drug A lowered mortality."] * 40
+    hybrid = HybridOodGate.fit(embs, labels, refs, cands, quantile=0.95, shrinkage=0.1)
+
+    note = "A 64-year-old male presents with acute chest pain radiating to the left arm and diaphoresis."
+    is_ood, _score, reason = hybrid.check_ood([1.5] * 8, note, note)
+    assert is_ood is True
+    assert reason == "verbatim_copy_ood_guard"
+
+    clf = _DualOutputClassifier([6.0, -2.0, -2.0], [1.5] * 8)
+    adapter = WindowedOnnxAdapter(clf, tau_pass=0.90, tau_fail=0.90, ood_gate=hybrid)
+    preds = adapter.predict_batch(
+        [AuditItem(item_id="medec_self", reference_context=note, candidate_response=note)]
+    )
+    assert preds[0].route_state == "escalated_ood"
+    assert preds[0].escalation_reason == "verbatim_copy_ood_guard"
+    assert preds[0].routed_verdict == "ESCALATE"

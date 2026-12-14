@@ -1,0 +1,150 @@
+{
+  "phase": "v0.3.0_phase3b_calibration_bundle",
+  "model_onnx_path": "artifacts\\v03_models\\model_v03_fp32.onnx",
+  "model_onnx_sha256": "e56dbefd0a9cf4675322117b83aa55e98e7c3b35a778369dd8a1e0b43339d375",
+  "hybrid_ood_gate_path": "artifacts\\v03_models\\hybrid_ood_gate.json",
+  "window_config": {
+    "max_pair_tokens": 384,
+    "top_k": 4
+  },
+  "d_t_v03_n": 1465,
+  "d_tau_v03_n": 2193,
+  "vector_calibrator": {
+    "weights": [
+      0.05,
+      0.9070932283319927,
+      0.5026799894315946
+    ],
+    "bias": [
+      1.6882577384728894,
+      -0.944241195310956,
+      -0.744016302686301
+    ],
+    "prior_shift_bias": null,
+    "l2_reg": 0.01,
+    "mode": "vector",
+    "version": "0.3.0",
+    "n_fit": 1465,
+    "fit_nll_before": 2.937239,
+    "fit_nll_after": 0.691638
+  },
+  "calibration_comparison_on_d_tau": {
+    "raw": {
+      "nll": 2.82756,
+      "ece": 0.3335
+    },
+    "scalar_T": {
+      "T": 12.182494,
+      "nll": 1.1023,
+      "ece": 0.16254
+    },
+    "vector_scaling": {
+      "nll": 0.73074,
+      "ece": 0.07057
+    }
+  },
+  "ltt_natural_d_tau": {
+    "alpha_0_05": {
+      "pass_gate": {
+        "tau": null,
+        "certified_abstention": true,
+        "reason": "insufficient_statistical_power_or_risk_exceeded",
+        "alpha_risk": 0.05,
+        "delta_conf": 0.05,
+        "min_accepted": 50,
+        "min_n_zero_error_required": 59,
+        "n_accepted": 55,
+        "n_errors": 0,
+        "empirical_error_rate": null,
+        "clopper_pearson_ucb": null,
+        "n_grid_tested": 1
+      },
+      "fail_gate": {
+        "tau": null,
+        "certified_abstention": true,
+        "reason": "insufficient_statistical_power_or_risk_exceeded",
+        "alpha_risk": 0.05,
+        "delta_conf": 0.05,
+        "min_accepted": 50,
+        "min_n_zero_error_required": 59,
+        "n_accepted": 53,
+        "n_errors": 0,
+        "empirical_error_rate": null,
+        "clopper_pearson_ucb": null,
+        "n_grid_tested": 1
+      },
+      "n_total": 2193,
+      "coverage": 0.0
+    },
+    "alpha_0_03": {
+      "pass_gate": {
+        "tau": null,
+        "certified_abstention": true,
+        "reason": "insufficient_statistical_power_or_risk_exceeded",
+        "alpha_risk": 0.03,
+        "delta_conf": 0.05,
+        "min_accepted": 50,
+        "min_n_zero_error_required": 99,
+        "n_accepted": 55,
+        "n_errors": 0,
+        "empirical_error_rate": null,
+        "clopper_pearson_ucb": null,
+        "n_grid_tested": 1
+      },
+      "fail_gate": {
+        "tau": null,
+        "certified_abstention": true,
+        "reason": "insufficient_statistical_power_or_risk_exceeded",
+        "alpha_risk": 0.03,
+        "delta_conf": 0.05,
+        "min_accepted": 50,
+        "min_n_zero_error_required": 99,
+        "n_accepted": 53,
+        "n_errors": 0,
+        "empirical_error_rate": null,
+        "clopper_pearson_ucb": null,
+        "n_grid_tested": 1
+      },
+      "n_total": 2193,
+      "coverage": 0.0
+    },
+    "alpha_0_02": {
+      "pass_gate": {
+        "tau": null,
+        "certified_abstention": true,
+        "reason": "insufficient_statistical_power_or_risk_exceeded",
+        "alpha_risk": 0.02,
+        "delta_conf": 0.05,
+        "min_accepted": 50,
+        "min_n_zero_error_required": 149,
+        "n_accepted": 55,
+        "n_errors": 0,
+        "empirical_error_rate": null,
+        "clopper_pearson_ucb": null,
+        "n_grid_tested": 1
+      },
+      "fail_gate": {
+        "tau": null,
+        "certified_abstention": true,
+        "reason": "insufficient_statistical_power_or_risk_exceeded",
+        "alpha_risk": 0.02,
+        "delta_conf": 0.05,
+        "min_accepted": 50,
+        "min_n_zero_error_required": 149,
+        "n_accepted": 53,
+        "n_errors": 0,
+        "empirical_error_rate": null,
+        "clopper_pearson_ucb": null,
+        "n_grid_tested": 1
+      },
+      "n_total": 2193,
+      "coverage": 0.0
+    }
+  },
+  "hybrid_ood_verification": {
+    "embedding_dim": 768,
+    "d_val_ei_false_positive_rate": 0.51,
+    "medec_empty_reference_detection_rate": 1.0,
+    "medec_self_reference_detection_rate": 1.0
+  }
+}

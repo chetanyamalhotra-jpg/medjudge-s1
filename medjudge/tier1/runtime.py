@@ -108,22 +108,30 @@ class HFTokenizerAdapter:
         return batch_ids, batch_mask
 
 
-def _resolve_onnx_providers(device: Literal["auto", "cpu", "cuda", "dml"]) -> list[str]:
+def _resolve_onnx_providers(device: Literal["auto", "cpu", "cuda", "dml"]) -> list[Any]:
     avail = set(ort.get_available_providers())
+    cuda_entry: tuple[str, dict[str, Any]] = (
+        "CUDAExecutionProvider",
+        {
+            "device_id": 0,
+            "gpu_mem_limit": 2 * 1024**3,
+            "arena_extend_strategy": "kSameAsRequested",
+        },
+    )
     if device == "cpu":
         return ["CPUExecutionProvider"]
     if device == "cuda":
         if "CUDAExecutionProvider" in avail:
-            return ["CUDAExecutionProvider", "CPUExecutionProvider"]
+            return [cuda_entry, "CPUExecutionProvider"]
         return ["CPUExecutionProvider"]
     if device == "dml":
         if "DmlExecutionProvider" in avail:
             return ["DmlExecutionProvider", "CPUExecutionProvider"]
         return ["CPUExecutionProvider"]
     # device == "auto"
-    order: list[str] = []
+    order: list[Any] = []
     if "CUDAExecutionProvider" in avail:
-        order.append("CUDAExecutionProvider")
+        order.append(cuda_entry)
     if "DmlExecutionProvider" in avail:
         order.append("DmlExecutionProvider")
     order.append("CPUExecutionProvider")
@@ -139,7 +147,8 @@ class Tier1ONNXClassifier:
         tokenizer: TokenizerProtocol | str | Path,
         calibration_manifest: CalibrationManifest | str | Path | None = None,
         max_length: int = 1024,
-        intra_op_num_threads: int = 0,
+        intra_op_num_threads: int = 4,
+        inter_op_num_threads: int = 1,
         device: Literal["auto", "cpu", "cuda", "dml"] = "cpu",
     ) -> None:
         self.onnx_model_path = Path(onnx_model_path)
@@ -150,9 +159,12 @@ class Tier1ONNXClassifier:
         sess_opts = ort.SessionOptions()
         if intra_op_num_threads > 0:
             sess_opts.intra_op_num_threads = intra_op_num_threads
+        if inter_op_num_threads > 0:
+            sess_opts.inter_op_num_threads = inter_op_num_threads
         sess_opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
 
         providers = _resolve_onnx_providers(device)
+        self.configured_providers = providers
         self.session = ort.InferenceSession(
             str(self.onnx_model_path),
             sess_options=sess_opts,

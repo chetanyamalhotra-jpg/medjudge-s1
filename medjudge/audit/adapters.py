@@ -407,8 +407,18 @@ class WindowedOnnxAdapter:
 
             agg = aggregate_claim_predictions(claim_preds)
             is_ood = False
+            ood_reason = "ood_energy_gate"
             if self.ood_gate is not None:
-                if hasattr(self.ood_gate, "mahalanobis") and claim_embs:
+                if hasattr(self.ood_gate, "check_ood") and claim_embs:
+                    mean_emb = np.mean(np.vstack(claim_embs), axis=0)
+                    is_ood, _, custom_reason = self.ood_gate.check_ood(
+                        mean_emb,
+                        item.reference_context,
+                        item.candidate_response or item.clinical_note,
+                    )
+                    if custom_reason:
+                        ood_reason = custom_reason
+                elif hasattr(self.ood_gate, "mahalanobis") and claim_embs:
                     mean_emb = np.mean(np.vstack(claim_embs), axis=0)
                     is_ood, _ = self.ood_gate.is_ood(
                         mean_emb,
@@ -431,7 +441,7 @@ class WindowedOnnxAdapter:
                     "dry_run_escalated",
                 ] = "escalated_ood"
                 accepted = False
-                esc_reason: str | None = "ood_energy_gate"
+                esc_reason: str | None = ood_reason
             elif agg.verdict == Verdict.UNKNOWN:
                 route_state = "escalated_confidence"
                 accepted = False

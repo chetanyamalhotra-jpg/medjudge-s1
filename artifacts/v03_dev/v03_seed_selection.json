@@ -1,0 +1,41 @@
+{
+  "phase": "v0.3.0_phase3b_seed_selection",
+  "independent_stage1_and_stage2": true,
+  "selection_formula": "0.45 * EI_AUROC + 0.30 * EI_MacroF1 + 0.25 * Real_Swap_Flip_Rate",
+  "best_seed": 42,
+  "best_adapter_dir": "artifacts\\v03_models\\seed_42\\best_stage2",
+  "aggregate": {
+    "ei_auroc_mean": 0.9221,
+    "ei_auroc_std": 0.0071,
+    "ei_macro_f1_mean": 0.8695,
+    "ei_macro_f1_std": 0.0093,
+    "ei_swap_flip_mean": 0.9813,
+    "ei_swap_flip_std": 0.0105
+  },
+  "per_seed": [
+    {
+      "seed": 42,
+      "ei_n200_auroc": 0.9292,
+      "ei_n200_macro_f1": 0.8788,
+      "ei_swaps_n_clean_pass": 137,
+      "ei_swaps_flip_rate": 0.9708,
+      "selection_score": 0.9245,
+      "stage1_peak_vram_gb": 0.4516,
+      "stage2_peak_vram_gb": 0.5902,
+      "peak_rss_gb": 0.702,
+      "wall_clock_seconds": 6733.23
+    },
+    {
+      "seed": 2026,
+      "ei_n200_auroc": 0.915,
+      "ei_n200_macro_f1": 0.8602,
+      "ei_swaps_n_clean_pass": 122,
+      "ei_swaps_flip_rate": 0.9918,
+      "selection_score": 0.9177,
+      "stage1_peak_vram_gb": 0.4517,
+      "stage2_peak_vram_gb": 0.5902,
+      "peak_rss_gb": 0.7053,
+      "wall_clock_seconds": 7733.3
+    }
+  ]
+}
