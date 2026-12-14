@@ -1,0 +1,482 @@
+{
+  "phase": "v0.3.0_phase2_shootout",
+  "non_confirmatory_only": true,
+  "seed": 20261214,
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "vram_ceiling_gb": 3.6,
+    "python": "3.11.16"
+  },
+  "eval_bundle": {
+    "d_val_ei_n": 200,
+    "medhallu_pqa_labeled_n": 212,
+    "counterfactuals_n": 20,
+    "medec_ood_n": 200
+  },
+  "candidates": [
+    {
+      "candidate": "v02_whole_doc_onnx_cpu",
+      "description": "CPUExecutionProvider whole-doc max_length=1024",
+      "peak_vram_gb": 0.0,
+      "rss_ram_gb": 0.7517,
+      "json_valid_rate": 1.0,
+      "d_val_ei_n200": {
+        "n_total": 200,
+        "n_covered": 100,
+        "coverage": 0.5,
+        "pass_fail_auroc": 0.9428,
+        "raw_fail_recall": 0.9388,
+        "raw_fail_precision": 0.8846,
+        "macro_f1_3class": 0.9366,
+        "accuracy": 0.91,
+        "majority_baseline": 0.49,
+        "ece": 0.03786,
+        "p50_latency_ms": 250.88,
+        "p95_latency_ms": 1462.56,
+        "throughput_items_per_sec": 1.85
+      },
+      "medhallu_pqa_labeled_n212": {
+        "n_total": 212,
+        "n_covered": 212,
+        "coverage": 1.0,
+        "pass_fail_auroc": 0.7494,
+        "raw_fail_recall": 0.4286,
+        "raw_fail_precision": 0.7925,
+        "macro_f1_3class": 0.6056,
+        "accuracy": 0.6415,
+        "majority_baseline": 0.4623,
+        "ece": 0.15033,
+        "p50_latency_ms": 429.06,
+        "p95_latency_ms": 717.19,
+        "throughput_items_per_sec": 2.31
+      },
+      "counterfactuals_n20": {
+        "expected_flip_rate": 0.8947,
+        "binary_verdict_flip_rate": 0.85,
+        "three_class_flip_rate": 0.9,
+        "false_pass_under_perturbation_rate": 0.05,
+        "by_type_expected_flip_rate": {
+          "intervention_comparator_swap": 0.8,
+          "numeric_dosage_ci_perturbation": 1.0,
+          "subgroup_broadening": 0.8,
+          "clinical_polarity_negation_flip": 1.0
+        }
+      }
+    },
+    {
+      "candidate": "v03_atomic_windowed_onnx_cpu",
+      "description": "CPUExecutionProvider batched atomic <=256 tokens",
+      "peak_vram_gb": 0.0,
+      "rss_ram_gb": 0.8272,
+      "json_valid_rate": 1.0,
+      "d_val_ei_n200": {
+        "n_total": 200,
+        "n_covered": 200,
+        "coverage": 1.0,
+        "pass_fail_auroc": 0.895,
+        "raw_fail_recall": 0.7209,
+        "raw_fail_precision": 0.7654,
+        "macro_f1_3class": 0.6598,
+        "accuracy": 0.715,
+        "majority_baseline": 0.505,
+        "ece": 0.15874,
+        "p50_latency_ms": 398.82,
+        "p95_latency_ms": 398.82,
+        "throughput_items_per_sec": 2.51
+      },
+      "medhallu_pqa_labeled_n212": {
+        "n_total": 212,
+        "n_covered": 212,
+        "coverage": 1.0,
+        "pass_fail_auroc": 0.6254,
+        "raw_fail_recall": 0.3163,
+        "raw_fail_precision": 0.5536,
+        "macro_f1_3class": 0.3742,
+        "accuracy": 0.3821,
+        "majority_baseline": 0.4623,
+        "ece": 0.37919,
+        "p50_latency_ms": 641.4,
+        "p95_latency_ms": 641.4,
+        "throughput_items_per_sec": 1.56
+      },
+      "counterfactuals_n20": {
+        "expected_flip_rate": 0.8947,
+        "binary_verdict_flip_rate": 0.85,
+        "three_class_flip_rate": 0.9,
+        "false_pass_under_perturbation_rate": 0.05,
+        "by_type_expected_flip_rate": {
+          "intervention_comparator_swap": 0.8,
+          "numeric_dosage_ci_perturbation": 1.0,
+          "subgroup_broadening": 0.8,
+          "clinical_polarity_negation_flip": 1.0
+        }
+      }
+    },
+    {
+      "candidate": "v03_atomic_windowed_gpu",
+      "description": "runtime_backend=pytorch_cuda_bf16 (ORT GPU unavailable in env)",
+      "peak_vram_gb": 0.2883,
+      "rss_ram_gb": 2.1309,
+      "json_valid_rate": 1.0,
+      "d_val_ei_n200": {
+        "n_total": 200,
+        "n_covered": 200,
+        "coverage": 1.0,
+        "pass_fail_auroc": 0.8941,
+        "raw_fail_recall": 0.7209,
+        "raw_fail_precision": 0.775,
+        "macro_f1_3class": 0.6598,
+        "accuracy": 0.715,
+        "majority_baseline": 0.505,
+        "ece": 0.15219,
+        "p50_latency_ms": 33.8,
+        "p95_latency_ms": 33.8,
+        "throughput_items_per_sec": 29.59
+      },
+      "medhallu_pqa_labeled_n212": {
+        "n_total": 212,
+        "n_covered": 212,
+        "coverage": 1.0,
+        "pass_fail_auroc": 0.6354,
+        "raw_fail_recall": 0.3163,
+        "raw_fail_precision": 0.5741,
+        "macro_f1_3class": 0.3703,
+        "accuracy": 0.3774,
+        "majority_baseline": 0.4623,
+        "ece": 0.38726,
+        "p50_latency_ms": 28.67,
+        "p95_latency_ms": 28.67,
+        "throughput_items_per_sec": 34.88
+      },
+      "counterfactuals_n20": {
+        "expected_flip_rate": 0.8947,
+        "binary_verdict_flip_rate": 0.85,
+        "three_class_flip_rate": 0.9,
+        "false_pass_under_perturbation_rate": 0.05,
+        "by_type_expected_flip_rate": {
+          "intervention_comparator_swap": 0.8,
+          "numeric_dosage_ci_perturbation": 1.0,
+          "subgroup_broadening": 0.8,
+          "clinical_polarity_negation_flip": 1.0
+        }
+      }
+    },
+    {
+      "candidate": "deberta_v3_large_nli_windowed",
+      "description": "model=MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli, bf16 CUDA windowed <=256 tok",
+      "peak_vram_gb": 1.1074,
+      "rss_ram_gb": 3.3037,
+      "json_valid_rate": 1.0,
+      "d_val_ei_n200": {
+        "n_total": 200,
+        "n_covered": 200,
+        "coverage": 1.0,
+        "pass_fail_auroc": 0.8825,
+        "raw_fail_recall": 0.6279,
+        "raw_fail_precision": 0.9,
+        "macro_f1_3class": 0.5823,
+        "accuracy": 0.63,
+        "majority_baseline": 0.505,
+        "ece": 0.35275,
+        "p50_latency_ms": 57.19,
+        "p95_latency_ms": 57.19,
+        "throughput_items_per_sec": 17.49
+      },
+      "medhallu_pqa_labeled_n212": {
+        "n_total": 212,
+        "n_covered": 212,
+        "coverage": 1.0,
+        "pass_fail_auroc": 0.76,
+        "raw_fail_recall": 0.2449,
+        "raw_fail_precision": 0.7273,
+        "macro_f1_3class": 0.2603,
+        "accuracy": 0.25,
+        "majority_baseline": 0.4623,
+        "ece": 0.71714,
+        "p50_latency_ms": 47.86,
+        "p95_latency_ms": 47.86,
+        "throughput_items_per_sec": 20.89
+      },
+      "counterfactuals_n20": {
+        "expected_flip_rate": 0.8947,
+        "binary_verdict_flip_rate": 0.85,
+        "three_class_flip_rate": 1.0,
+        "false_pass_under_perturbation_rate": 0.0,
+        "by_type_expected_flip_rate": {
+          "intervention_comparator_swap": 1.0,
+          "numeric_dosage_ci_perturbation": 0.75,
+          "subgroup_broadening": 0.8,
+          "clinical_polarity_negation_flip": 1.0
+        }
+      }
+    },
+    {
+      "candidate": "minicheck_flan_t5_large",
+      "description": "model=lytang/MiniCheck-Flan-T5-Large, bf16 CUDA windowed <=256 tok",
+      "peak_vram_gb": 2.6072,
+      "rss_ram_gb": 4.477,
+      "json_valid_rate": 1.0,
+      "d_val_ei_n200": {
+        "n_total": 200,
+        "n_covered": 200,
+        "coverage": 1.0,
+        "pass_fail_auroc": 0.8167,
+        "raw_fail_recall": 0.9302,
+        "raw_fail_precision": 0.5556,
+        "macro_f1_3class": 0.4442,
+        "accuracy": 0.65,
+        "majority_baseline": 0.505,
+        "ece": 0.1943,
+        "p50_latency_ms": 196.05,
+        "p95_latency_ms": 286.65,
+        "throughput_items_per_sec": 4.92
+      },
+      "medhallu_pqa_labeled_n212": {
+        "n_total": 212,
+        "n_covered": 212,
+        "coverage": 1.0,
+        "pass_fail_auroc": 0.5781,
+        "raw_fail_recall": 0.8776,
+        "raw_fail_precision": 0.4943,
+        "macro_f1_3class": 0.3244,
+        "accuracy": 0.5142,
+        "majority_baseline": 0.4623,
+        "ece": 0.29187,
+        "p50_latency_ms": 257.59,
+        "p95_latency_ms": 603.41,
+        "throughput_items_per_sec": 3.38
+      },
+      "counterfactuals_n20": {
+        "expected_flip_rate": 1.0,
+        "binary_verdict_flip_rate": 0.9,
+        "three_class_flip_rate": 0.9,
+        "false_pass_under_perturbation_rate": 0.0,
+        "by_type_expected_flip_rate": {
+          "intervention_comparator_swap": 1.0,
+          "numeric_dosage_ci_perturbation": 1.0,
+          "subgroup_broadening": 1.0,
+          "clinical_polarity_negation_flip": 1.0
+        }
+      }
+    },
+    {
+      "candidate": "qwen2_5_3b_4bit_nf4",
+      "description": "model=Qwen/Qwen2.5-3B-Instruct, 4-bit NF4, probe_n50_ei_n50_mh_full_cf20; note: Windows WDDM total GPU VRAM hit 3.86 GB (>3.6 GB ceiling) triggering PCIe paging at ~3-10s/item",
+      "peak_vram_gb": 4.5714,
+      "rss_ram_gb": 5.3322,
+      "json_valid_rate": 1.0,
+      "d_val_ei_n200": {
+        "n_total": 50,
+        "n_covered": 50,
+        "coverage": 1.0,
+        "pass_fail_auroc": 0.7273,
+        "raw_fail_recall": 0.6087,
+        "raw_fail_precision": 0.6364,
+        "macro_f1_3class": 0.4523,
+        "accuracy": 0.64,
+        "majority_baseline": 0.46,
+        "ece": 0.32307,
+        "p50_latency_ms": 4885.82,
+        "p95_latency_ms": 6106.33,
+        "throughput_items_per_sec": 0.2
+      },
+      "medhallu_pqa_labeled_n212": {
+        "n_total": 50,
+        "n_covered": 50,
+        "coverage": 1.0,
+        "pass_fail_auroc": 0.8592,
+        "raw_fail_recall": 0.6087,
+        "raw_fail_precision": 1.0,
+        "macro_f1_3class": 0.7767,
+        "accuracy": 0.8,
+        "majority_baseline": 0.46,
+        "ece": 0.18627,
+        "p50_latency_ms": 4718.1,
+        "p95_latency_ms": 5228.98,
+        "throughput_items_per_sec": 0.22
+      },
+      "counterfactuals_n20": {
+        "expected_flip_rate": 0.4667,
+        "binary_verdict_flip_rate": 0.35,
+        "three_class_flip_rate": 0.85,
+        "false_pass_under_perturbation_rate": 0.0,
+        "by_type_expected_flip_rate": {
+          "intervention_comparator_swap": 0.2,
+          "numeric_dosage_ci_perturbation": 0.6667,
+          "subgroup_broadening": 0.5,
+          "clinical_polarity_negation_flip": 0.6
+        }
+      }
+    }
+  ],
+  "ltt_and_energy_ood": {
+    "v02_whole_doc": {
+      "n_t_valid": 670,
+      "n_tau_valid": 592,
+      "scalar_T": 1.312536,
+      "d_tau_scalar_nll": 0.83896,
+      "d_tau_scalar_ece": 0.0405,
+      "d_tau_vector_nll": 0.59507,
+      "d_tau_vector_ece": 0.04731,
+      "d_tau_scalar_fail_recall": 0.5405,
+      "d_tau_vector_fail_recall": 0.2297,
+      "ltt_alpha_0_05": {
+        "pass_gate": {
+          "tau": null,
+          "certified_abstention": true,
+          "reason": "insufficient_statistical_power_or_risk_exceeded",
+          "alpha_risk": 0.05,
+          "delta_conf": 0.05,
+          "min_accepted": 50,
+          "min_n_zero_error_required": 59,
+          "n_accepted": 53,
+          "n_errors": 0,
+          "empirical_error_rate": null,
+          "clopper_pearson_ucb": null,
+          "n_grid_tested": 1
+        },
+        "fail_gate": {
+          "tau": null,
+          "certified_abstention": true,
+          "reason": "insufficient_statistical_power_or_risk_exceeded",
+          "alpha_risk": 0.05,
+          "delta_conf": 0.05,
+          "min_accepted": 50,
+          "min_n_zero_error_required": 59,
+          "n_accepted": 21,
+          "n_errors": 0,
+          "empirical_error_rate": null,
+          "clopper_pearson_ucb": null,
+          "n_grid_tested": 0
+        },
+        "n_total": 592,
+        "coverage": 0.0
+      },
+      "ltt_alpha_0_02": {
+        "pass_gate": {
+          "tau": null,
+          "certified_abstention": true,
+          "reason": "insufficient_statistical_power_or_risk_exceeded",
+          "alpha_risk": 0.02,
+          "delta_conf": 0.05,
+          "min_accepted": 50,
+          "min_n_zero_error_required": 149,
+          "n_accepted": 53,
+          "n_errors": 0,
+          "empirical_error_rate": null,
+          "clopper_pearson_ucb": null,
+          "n_grid_tested": 1
+        },
+        "fail_gate": {
+          "tau": null,
+          "certified_abstention": true,
+          "reason": "insufficient_statistical_power_or_risk_exceeded",
+          "alpha_risk": 0.02,
+          "delta_conf": 0.05,
+          "min_accepted": 50,
+          "min_n_zero_error_required": 149,
+          "n_accepted": 21,
+          "n_errors": 0,
+          "empirical_error_rate": null,
+          "clopper_pearson_ucb": null,
+          "n_grid_tested": 0
+        },
+        "n_total": 592,
+        "coverage": 0.0
+      },
+      "energy_ood_auroc_ei_vs_medec": {
+        "auroc": 0.9921,
+        "ci95_low": 0.9879,
+        "ci95_high": 0.9954
+      },
+      "energy_gate_cutoff_q05": 1.132252,
+      "medec_flagged_rate_at_q05": 0.2496
+    },
+    "v03_atomic_windowed": {
+      "scalar_T": 3.993192,
+      "d_tau_scalar_nll": 0.97806,
+      "d_tau_scalar_ece": 0.06194,
+      "d_tau_vector_nll": 0.67836,
+      "d_tau_vector_ece": 0.05933,
+      "d_tau_scalar_fail_recall": 0.6453,
+      "d_tau_vector_fail_recall": 0.4957,
+      "ltt_alpha_0_05": {
+        "pass_gate": {
+          "tau": null,
+          "certified_abstention": true,
+          "reason": "insufficient_statistical_power_or_risk_exceeded",
+          "alpha_risk": 0.05,
+          "delta_conf": 0.05,
+          "min_accepted": 50,
+          "min_n_zero_error_required": 59,
+          "n_accepted": 53,
+          "n_errors": 0,
+          "empirical_error_rate": null,
+          "clopper_pearson_ucb": null,
+          "n_grid_tested": 1
+        },
+        "fail_gate": {
+          "tau": null,
+          "certified_abstention": true,
+          "reason": "insufficient_statistical_power_or_risk_exceeded",
+          "alpha_risk": 0.05,
+          "delta_conf": 0.05,
+          "min_accepted": 50,
+          "min_n_zero_error_required": 59,
+          "n_accepted": 50,
+          "n_errors": 0,
+          "empirical_error_rate": null,
+          "clopper_pearson_ucb": null,
+          "n_grid_tested": 1
+        },
+        "n_total": 1000,
+        "coverage": 0.0
+      },
+      "ltt_alpha_0_02": {
+        "pass_gate": {
+          "tau": null,
+          "certified_abstention": true,
+          "reason": "insufficient_statistical_power_or_risk_exceeded",
+          "alpha_risk": 0.02,
+          "delta_conf": 0.05,
+          "min_accepted": 50,
+          "min_n_zero_error_required": 149,
+          "n_accepted": 53,
+          "n_errors": 0,
+          "empirical_error_rate": null,
+          "clopper_pearson_ucb": null,
+          "n_grid_tested": 1
+        },
+        "fail_gate": {
+          "tau": null,
+          "certified_abstention": true,
+          "reason": "insufficient_statistical_power_or_risk_exceeded",
+          "alpha_risk": 0.02,
+          "delta_conf": 0.05,
+          "min_accepted": 50,
+          "min_n_zero_error_required": 149,
+          "n_accepted": 50,
+          "n_errors": 0,
+          "empirical_error_rate": null,
+          "clopper_pearson_ucb": null,
+          "n_grid_tested": 1
+        },
+        "n_total": 1000,
+        "coverage": 0.0
+      },
+      "energy_ood_auroc_ei_vs_medec": {
+        "auroc": 0.2509,
+        "ci95_low": 0.1998,
+        "ci95_high": 0.3066
+      },
+      "energy_gate_cutoff_q05": 1.2723883455591163,
+      "medec_flagged_rate_at_q05": 0.045
+    }
+  },
+  "skipped_or_errors": [
+    {
+      "candidate": "vectara/hallucination_evaluation_model",
+      "error": "Couldn't instantiate the backend tokenizer from one of: \n(1) a `tokenizers` library serialization file, \n(2) a slow tokenizer instance to convert or \n(3) an equivalent slow tokenizer class to instantiate and convert. \nYou need to have sentencepiece or tiktoken installed to convert a slow tokenizer t"
+    }
+  ]
+}

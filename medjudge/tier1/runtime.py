@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import time
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 
 import numpy as np
 import onnxruntime as ort
@@ -57,6 +58,10 @@ class HFTokenizerAdapter:
 
         self._tok = Tokenizer.from_file(str(tokenizer_json_path))
         self._tok.no_padding()
+        pad_id = self._tok.token_to_id("[PAD]")
+        if pad_id is None:
+            pad_id = self._tok.token_to_id("<pad>")
+        self.pad_token_id: int = int(pad_id) if pad_id is not None else 0
 
     def encode_to_arrays(
         self, text: str, max_length: int
@@ -81,9 +86,52 @@ class HFTokenizerAdapter:
         enc = self._tok.encode(text, text_pair) if text_pair is not None else self._tok.encode(text)
         return len(enc.ids)
 
+    def encode_pairs_batch_to_arrays(
+        self, pairs: Sequence[tuple[str, str]], max_length: int
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """Batch-encode (premise, hypothesis) pairs with dynamic padding to max_seq_len <= max_length."""
+        if not pairs:
+            return (
+                np.zeros((0, 0), dtype=np.int64),
+                np.zeros((0, 0), dtype=np.int64),
+            )
+        self._tok.enable_truncation(max_length=max_length, strategy="only_first")
+        self._tok.no_padding()
+        encodings = [self._tok.encode(p, h) for p, h in pairs]
+        max_seq = max(len(e.ids) for e in encodings)
+        batch_ids = np.full((len(encodings), max_seq), self.pad_token_id, dtype=np.int64)
+        batch_mask = np.zeros((len(encodings), max_seq), dtype=np.int64)
+        for row_idx, enc in enumerate(encodings):
+            seq_len = len(enc.ids)
+            batch_ids[row_idx, :seq_len] = enc.ids
+            batch_mask[row_idx, :seq_len] = enc.attention_mask
+        return batch_ids, batch_mask
+
+
+def _resolve_onnx_providers(device: Literal["auto", "cpu", "cuda", "dml"]) -> list[str]:
+    avail = set(ort.get_available_providers())
+    if device == "cpu":
+        return ["CPUExecutionProvider"]
+    if device == "cuda":
+        if "CUDAExecutionProvider" in avail:
+            return ["CUDAExecutionProvider", "CPUExecutionProvider"]
+        return ["CPUExecutionProvider"]
+    if device == "dml":
+        if "DmlExecutionProvider" in avail:
+            return ["DmlExecutionProvider", "CPUExecutionProvider"]
+        return ["CPUExecutionProvider"]
+    # device == "auto"
+    order: list[str] = []
+    if "CUDAExecutionProvider" in avail:
+        order.append("CUDAExecutionProvider")
+    if "DmlExecutionProvider" in avail:
+        order.append("DmlExecutionProvider")
+    order.append("CPUExecutionProvider")
+    return order
+
 
 class Tier1ONNXClassifier:
-    """CPU-only ONNX Runtime classifier with post-quantization temperature scaling."""
+    """ONNX Runtime classifier with post-quantization temperature scaling."""
 
     def __init__(
         self,
@@ -92,21 +140,24 @@ class Tier1ONNXClassifier:
         calibration_manifest: CalibrationManifest | str | Path | None = None,
         max_length: int = 1024,
         intra_op_num_threads: int = 0,
+        device: Literal["auto", "cpu", "cuda", "dml"] = "cpu",
     ) -> None:
         self.onnx_model_path = Path(onnx_model_path)
         self.max_length = max_length
+        self.last_raw_logits: list[float] | None = None
 
         sess_opts = ort.SessionOptions()
         if intra_op_num_threads > 0:
             sess_opts.intra_op_num_threads = intra_op_num_threads
         sess_opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
 
-        # Hard requirement: universal CPU-only inference via CPUExecutionProvider.
+        providers = _resolve_onnx_providers(device)
         self.session = ort.InferenceSession(
             str(self.onnx_model_path),
             sess_options=sess_opts,
-            providers=["CPUExecutionProvider"],
+            providers=providers,
         )
+        self.active_providers: list[str] = list(self.session.get_providers())
         self.input_names = [inp.name for inp in self.session.get_inputs()]
 
         if isinstance(tokenizer, (str, Path)):
@@ -166,6 +217,50 @@ class Tier1ONNXClassifier:
             logits = logits[0]
         return logits
 
+    def predict_logits_batch(
+        self,
+        pairs: Sequence[tuple[str, str]],
+        *,
+        max_length: int | None = None,
+    ) -> np.ndarray:
+        """Run a single batched ONNX forward pass over (premise, hypothesis) pairs."""
+        if not pairs:
+            return np.zeros((0, 3), dtype=np.float64)
+        eff_max_len = int(max_length or self.max_length)
+        batch_fn = getattr(self.tokenizer, "encode_pairs_batch_to_arrays", None)
+        if callable(batch_fn):
+            input_ids, attention_mask = batch_fn(pairs, eff_max_len)
+        else:
+            # Fallback for stub tokenizers without batch helper
+            rows_ids: list[np.ndarray] = []
+            rows_mask: list[np.ndarray] = []
+            pair_fn = getattr(self.tokenizer, "encode_pair_to_arrays", None)
+            for p, h in pairs:
+                if callable(pair_fn):
+                    i_arr, m_arr = pair_fn(p, h, eff_max_len)
+                else:
+                    i_arr, m_arr = self.tokenizer.encode_to_arrays(f"{p}\n{h}", eff_max_len)
+                rows_ids.append(i_arr[0])
+                rows_mask.append(m_arr[0])
+            max_seq = max(r.shape[0] for r in rows_ids)
+            pad_id = int(getattr(self.tokenizer, "pad_token_id", 0))
+            input_ids = np.full((len(pairs), max_seq), pad_id, dtype=np.int64)
+            attention_mask = np.zeros((len(pairs), max_seq), dtype=np.int64)
+            for idx, (r_i, r_m) in enumerate(zip(rows_ids, rows_mask, strict=True)):
+                input_ids[idx, : r_i.shape[0]] = r_i
+                attention_mask[idx, : r_m.shape[0]] = r_m
+
+        feeds: dict[str, Any] = {}
+        if "input_ids" in self.input_names:
+            feeds["input_ids"] = input_ids
+        if "attention_mask" in self.input_names:
+            feeds["attention_mask"] = attention_mask
+        if not feeds and len(self.input_names) == 1:
+            feeds[self.input_names[0]] = input_ids
+
+        outputs = self.session.run(None, feeds)
+        return np.asarray(outputs[0], dtype=np.float64)
+
     def predict(
         self,
         criterion: RubricCriterion,
@@ -185,6 +280,7 @@ class Tier1ONNXClassifier:
             logits = self.predict_logits(artifact.reference_context, artifact.candidate_response)
         else:
             logits = self.predict_logits(sliced_input.formatted_text)
+        self.last_raw_logits = [float(x) for x in logits]
         probs_arr = apply_temperature(logits, self.manifest.temperature)
         probs = {
             "PASS": float(probs_arr[0]),

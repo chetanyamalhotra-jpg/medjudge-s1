@@ -5,6 +5,7 @@ from __future__ import annotations
 import warnings
 
 from medjudge.audit.logger import JSONLAuditLogger
+from medjudge.calibration.ood_energy import EnergyOodGate
 from medjudge.drift.monitor import DriftMonitor
 from medjudge.schemas.models import (
     ClinicalArtifact,
@@ -37,6 +38,7 @@ class EvaluationRouter:
         tier3: Tier3AgentJudge | None = None,
         audit_logger: JSONLAuditLogger | None = None,
         drift_monitor: DriftMonitor | None = None,
+        ood_gate: EnergyOodGate | None = None,
         strict_quarantine: bool = False,
     ) -> None:
         self.tier0 = tier0 or build_default_tier0_registry()
@@ -46,6 +48,7 @@ class EvaluationRouter:
         self.tier3 = tier3 or UnconfiguredTier3Stub()
         self.audit_logger = audit_logger
         self.drift_monitor = drift_monitor
+        self.ood_gate = ood_gate
         self.strict_quarantine = strict_quarantine
 
     def _compute_sufficiency(
@@ -286,6 +289,28 @@ class EvaluationRouter:
                 )
 
         t1_decision = self.tier1.predict(criterion, artifact, sliced_input)
+
+        # Energy-based OOD gate BEFORE asymmetric softmax thresholds
+        raw_logits = getattr(self.tier1, "last_raw_logits", None)
+        if self.ood_gate is not None and raw_logits is not None:
+            is_ood, _ = self.ood_gate.is_ood(raw_logits)
+            if is_ood:
+                if self.tier2 is not None:
+                    t2_decision = await self._eval_tier2(
+                        criterion,
+                        artifact,
+                        sliced_input.sufficiency,
+                        escalated_from=EvalTier.TIER1_LOCAL_ONNX,
+                        escalation_reason="ood_energy_gate",
+                    )
+                    return self._finish(artifact, t2_decision)
+                t1_decision.verdict = Verdict.UNKNOWN
+                t1_decision.calibrated_confidence = float(
+                    t1_decision.probabilities.get("UNKNOWN", 0.0)
+                )
+                t1_decision.escalation_reason = "ood_energy_gate"
+                return self._finish(artifact, t1_decision)
+
         accepted, reason = self._meets_asymmetric_gate(criterion, t1_decision)
 
         if accepted:

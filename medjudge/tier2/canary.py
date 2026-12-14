@@ -37,6 +37,16 @@ class CanaryReport(BaseModel):
     served_models: list[str]
     failing_sentinel_ids: list[str]
     failure_reasons: list[str]
+    prompt_tokens: int = 0
+    prompt_cache_hit_tokens: int = 0
+    prompt_cache_miss_tokens: int = 0
+    completion_tokens: int = 0
+    reasoning_tokens: int = 0
+    total_latency_ms: float = 0.0
+    p50_latency_ms: float = 0.0
+    p95_latency_ms: float = 0.0
+    off_peak_usd: float = 0.0
+    peak_usd: float = 0.0
 
 
 def _shannon_entropy_bits(verdicts: list[Verdict]) -> float:
@@ -68,10 +78,11 @@ async def _eval_client_sentinels(
     client: Tier2Protocol,
     criterion: RubricCriterion,
     sentinels: tuple[CanarySentinel, ...],
-) -> tuple[list[Verdict | None], list[bool], set[str]]:
+) -> tuple[list[Verdict | None], list[bool], set[str], list[dict[str, Any]]]:
     preds: list[Verdict | None] = []
     valid_flags: list[bool] = []
     served_models: set[str] = set()
+    telem_rows: list[dict[str, Any]] = []
 
     for sent in sentinels:
         art = ClinicalArtifact(
@@ -87,17 +98,27 @@ async def _eval_client_sentinels(
             telem = dec.tier2_telemetry or {}
             if telem.get("served_model"):
                 served_models.add(str(telem["served_model"]))
+            telem_rows.append(
+                {
+                    "prompt_tokens": int(telem.get("prompt_tokens") or 0),
+                    "prompt_cache_hit_tokens": int(telem.get("prompt_cache_hit_tokens") or 0),
+                    "prompt_cache_miss_tokens": int(telem.get("prompt_cache_miss_tokens") or 0),
+                    "completion_tokens": int(telem.get("completion_tokens") or 0),
+                    "reasoning_tokens": int(telem.get("reasoning_tokens") or 0),
+                    "latency_ms": float(telem.get("latency_ms") or dec.latency_ms or 0.0),
+                }
+            )
         except (Tier2ResponseError, ValueError, json.JSONDecodeError):
             preds.append(None)
             valid_flags.append(False)
 
-    return preds, valid_flags, served_models
+    return preds, valid_flags, served_models, telem_rows
 
 
 def _eval_adapter_sentinels(
     adapter: Any,
     sentinels: tuple[CanarySentinel, ...],
-) -> tuple[list[Verdict | None], list[bool], set[str]]:
+) -> tuple[list[Verdict | None], list[bool], set[str], list[dict[str, Any]]]:
     from medjudge.audit.adapters import AuditItem  # noqa: PLC0415
 
     items = [
@@ -115,6 +136,7 @@ def _eval_adapter_sentinels(
     preds: list[Verdict | None] = []
     valid_flags: list[bool] = []
     served_models: set[str] = set()
+    telem_rows: list[dict[str, Any]] = []
     for out in outputs:
         valid = bool(getattr(out, "json_valid", True))
         valid_flags.append(valid)
@@ -122,7 +144,20 @@ def _eval_adapter_sentinels(
         sm = getattr(out, "served_model", None)
         if sm:
             served_models.add(str(sm))
-    return preds, valid_flags, served_models
+        p_tok = int(getattr(out, "prompt_tokens", 0) or 0)
+        h_tok = int(getattr(out, "prompt_cache_hit_tokens", 0) or 0)
+        m_tok = int(getattr(out, "prompt_cache_miss_tokens", 0) or max(0, p_tok - h_tok))
+        telem_rows.append(
+            {
+                "prompt_tokens": p_tok,
+                "prompt_cache_hit_tokens": h_tok,
+                "prompt_cache_miss_tokens": m_tok,
+                "completion_tokens": int(getattr(out, "completion_tokens", 0) or 0),
+                "reasoning_tokens": int(getattr(out, "reasoning_tokens", 0) or 0),
+                "latency_ms": float(getattr(out, "latency_ms", 0.0) or 0.0),
+            }
+        )
+    return preds, valid_flags, served_models, telem_rows
 
 
 def run_tier2_canary(
@@ -141,7 +176,9 @@ def run_tier2_canary(
     sentinels = CANARY_SENTINELS
 
     if hasattr(adapter_or_client, "predict_batch"):
-        preds, valid_flags, served_models = _eval_adapter_sentinels(adapter_or_client, sentinels)
+        preds, valid_flags, served_models, telem_rows = _eval_adapter_sentinels(
+            adapter_or_client, sentinels
+        )
     elif hasattr(adapter_or_client, "evaluate"):
         try:
             asyncio.get_running_loop()
@@ -152,7 +189,7 @@ def run_tier2_canary(
                 "run_tier2_canary cannot be called from inside a running event loop; "
                 "call await run_tier2_canary_async(...) instead."
             )
-        preds, valid_flags, served_models = asyncio.run(
+        preds, valid_flags, served_models, telem_rows = asyncio.run(
             _eval_client_sentinels(adapter_or_client, crit, sentinels)
         )
     else:
@@ -163,6 +200,7 @@ def run_tier2_canary(
         preds=preds,
         valid_flags=valid_flags,
         served_models=served_models,
+        telem_rows=telem_rows,
         strict=strict,
         min_fail_recall=min_fail_recall,
         min_unknown_recall=min_unknown_recall,
@@ -185,7 +223,7 @@ async def run_tier2_canary_async(
 ) -> CanaryReport:
     """Async variant of run_tier2_canary for callers inside an active event loop."""
     crit = criterion or load_default_rubrics().get("s2_medhallu_grounding")
-    preds, valid_flags, served_models = await _eval_client_sentinels(
+    preds, valid_flags, served_models, telem_rows = await _eval_client_sentinels(
         client, crit, CANARY_SENTINELS
     )
     return _build_canary_report(
@@ -193,6 +231,7 @@ async def run_tier2_canary_async(
         preds=preds,
         valid_flags=valid_flags,
         served_models=served_models,
+        telem_rows=telem_rows,
         strict=strict,
         min_fail_recall=min_fail_recall,
         min_unknown_recall=min_unknown_recall,
@@ -202,12 +241,26 @@ async def run_tier2_canary_async(
     )
 
 
+def _percentile(sorted_vals: list[float], pct: float) -> float:
+    if not sorted_vals:
+        return 0.0
+    if len(sorted_vals) == 1:
+        return sorted_vals[0]
+    pos = (len(sorted_vals) - 1) * pct
+    lo = int(math.floor(pos))
+    hi = int(math.ceil(pos))
+    if lo == hi:
+        return sorted_vals[lo]
+    return sorted_vals[lo] + (sorted_vals[hi] - sorted_vals[lo]) * (pos - lo)
+
+
 def _build_canary_report(
     *,
     sentinels: tuple[CanarySentinel, ...],
     preds: list[Verdict | None],
     valid_flags: list[bool],
     served_models: set[str],
+    telem_rows: list[dict[str, Any]] | None = None,
     strict: bool,
     min_fail_recall: float,
     min_unknown_recall: float,
@@ -249,6 +302,19 @@ def _build_canary_report(
     if entropy_bits < min_entropy_bits:
         reasons.append(f"verdict_entropy_bits={entropy_bits:.3f} < {min_entropy_bits:.3f}")
 
+    rows = telem_rows or []
+    p_tok = sum(int(r.get("prompt_tokens", 0)) for r in rows)
+    h_tok = sum(int(r.get("prompt_cache_hit_tokens", 0)) for r in rows)
+    m_tok = sum(int(r.get("prompt_cache_miss_tokens", 0)) for r in rows)
+    c_tok = sum(int(r.get("completion_tokens", 0)) for r in rows)
+    r_tok = sum(int(r.get("reasoning_tokens", 0)) for r in rows)
+    latencies = sorted(float(r.get("latency_ms", 0.0)) for r in rows if r.get("latency_ms") is not None)
+    total_lat = sum(latencies)
+    p50_lat = _percentile(latencies, 0.50)
+    p95_lat = _percentile(latencies, 0.95)
+    off_peak_usd = (m_tok * 0.15 + h_tok * 0.003 + c_tok * 0.60) / 1_000_000.0
+    peak_usd = (m_tok * 0.30 + h_tok * 0.006 + c_tok * 1.20) / 1_000_000.0
+
     passed = len(reasons) == 0
     report = CanaryReport(
         passed=passed,
@@ -263,6 +329,16 @@ def _build_canary_report(
         served_models=sorted(served_models),
         failing_sentinel_ids=failing_ids,
         failure_reasons=reasons,
+        prompt_tokens=p_tok,
+        prompt_cache_hit_tokens=h_tok,
+        prompt_cache_miss_tokens=m_tok,
+        completion_tokens=c_tok,
+        reasoning_tokens=r_tok,
+        total_latency_ms=round(total_lat, 2),
+        p50_latency_ms=round(p50_lat, 2),
+        p95_latency_ms=round(p95_lat, 2),
+        off_peak_usd=round(off_peak_usd, 6),
+        peak_usd=round(peak_usd, 6),
     )
     if strict and not passed:
         raise Tier2CanaryError(

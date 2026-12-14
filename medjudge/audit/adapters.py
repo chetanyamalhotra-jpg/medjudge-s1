@@ -49,6 +49,7 @@ class AuditPrediction(BaseModel):
         "local_accepted",
         "escalated_confidence",
         "escalated_length",
+        "escalated_ood",
         "tier2_direct",
         "dry_run_escalated",
     ] = "local_accepted"
@@ -59,7 +60,10 @@ class AuditPrediction(BaseModel):
     latency_ms: float = 0.0
     served_model: str | None = None
     prompt_tokens: int = 0
+    prompt_cache_hit_tokens: int = 0
+    prompt_cache_miss_tokens: int = 0
     completion_tokens: int = 0
+    reasoning_tokens: int = 0
     estimated_cost_usd: float = 0.0
     json_valid: bool = True
 
@@ -99,18 +103,20 @@ class LocalOnnxAdapter:
         classifier: Any,
         *,
         name: str = "local_onnx_tier1",
-        tau_pass: float = 0.977,
-        tau_fail: float = 0.978,
+        tau_pass: float | None = 0.977,
+        tau_fail: float | None = 0.978,
         max_length: int = 1024,
         criterion: RubricCriterion | None = None,
+        ood_gate: Any = None,
     ) -> None:
         self.classifier = classifier
         self.name = name
-        self.tau_pass = float(tau_pass)
-        self.tau_fail = float(tau_fail)
+        self.tau_pass = float(tau_pass) if tau_pass is not None else None
+        self.tau_fail = float(tau_fail) if tau_fail is not None else None
         self.max_length = int(max_length)
         self.criterion = criterion or load_default_rubrics().get("s2_medhallu_grounding")
         self.slicer = PinnedHeaderSlicer()
+        self.ood_gate = ood_gate
 
     def fingerprint(self) -> str:
         model_path = getattr(self.classifier, "onnx_model_path", "custom_tier1")
@@ -158,23 +164,50 @@ class LocalOnnxAdapter:
             probs = dict(dec.probabilities)
             p_pass = float(probs.get("PASS", 0.0))
             p_fail = float(probs.get("FAIL", 0.0))
-            acc_pass = p_pass >= self.tau_pass and p_fail < self.tau_fail
-            acc_fail = p_fail >= self.tau_fail and p_pass < self.tau_pass
-            accepted = acc_pass or acc_fail
 
             raw_logits: list[float] | None = None
             raw_fn = getattr(self.classifier, "predict_logits", None)
             if callable(raw_fn) and hasattr(self.classifier, "last_raw_logits"):
                 raw_logits = list(self.classifier.last_raw_logits)
 
+            is_ood = False
+            if self.ood_gate is not None and raw_logits is not None:
+                is_ood, _ = self.ood_gate.is_ood(raw_logits)
+
+            if is_ood:
+                route_state: Literal[
+                    "local_accepted",
+                    "escalated_confidence",
+                    "escalated_length",
+                    "escalated_ood",
+                    "tier2_direct",
+                    "dry_run_escalated",
+                ] = "escalated_ood"
+                accepted = False
+                esc_reason: str | None = "ood_energy_gate"
+            else:
+                acc_pass = (
+                    self.tau_pass is not None
+                    and p_pass >= self.tau_pass
+                    and (self.tau_fail is None or p_fail < self.tau_fail)
+                )
+                acc_fail = (
+                    self.tau_fail is not None
+                    and p_fail >= self.tau_fail
+                    and (self.tau_pass is None or p_pass < self.tau_pass)
+                )
+                accepted = acc_pass or acc_fail
+                route_state = "local_accepted" if accepted else "escalated_confidence"
+                esc_reason = None if accepted else "below_asymmetric_threshold"
+
             preds.append(
                 AuditPrediction(
                     item_id=item.item_id,
                     verdict=dec.verdict,
                     abstention_status=dec.abstention_status,
-                    route_state="local_accepted" if accepted else "escalated_confidence",
+                    route_state=route_state,
                     accepted_local=accepted,
-                    escalation_reason=None if accepted else "below_asymmetric_threshold",
+                    escalation_reason=esc_reason,
                     raw_logits=raw_logits,
                     probabilities=probs,
                     latency_ms=round(tok_ms + float(dec.latency_ms), 3),
@@ -182,6 +215,213 @@ class LocalOnnxAdapter:
                 )
             )
         return preds
+
+
+class WindowedOnnxAdapter:
+    """Atomic-claim + <= 256-token windowed batched ONNX adapter."""
+
+    def __init__(
+        self,
+        classifier: Any,
+        *,
+        name: str = "windowed_onnx_tier1",
+        top_k: int = 3,
+        max_pair_tokens: int = 256,
+        max_claims: int = 6,
+        tau_pass: float | None = 0.977,
+        tau_fail: float | None = 0.978,
+        vector_calibrator: Any = None,
+        ood_gate: Any = None,
+    ) -> None:
+        self.classifier = classifier
+        self.name = name
+        self.top_k = int(top_k)
+        self.max_pair_tokens = int(max_pair_tokens)
+        self.max_claims = int(max_claims)
+        self.tau_pass = float(tau_pass) if tau_pass is not None else None
+        self.tau_fail = float(tau_fail) if tau_fail is not None else None
+        self.vector_calibrator = vector_calibrator
+        self.ood_gate = ood_gate
+
+    def fingerprint(self) -> str:
+        model_path = getattr(self.classifier, "onnx_model_path", "custom_tier1")
+        manifest = getattr(self.classifier, "manifest", None)
+        temp = getattr(manifest, "temperature", 1.0)
+        payload = json.dumps(
+            {
+                "name": self.name,
+                "model_path": str(model_path),
+                "top_k": self.top_k,
+                "max_pair_tokens": self.max_pair_tokens,
+                "max_claims": self.max_claims,
+                "tau_pass": self.tau_pass,
+                "tau_fail": self.tau_fail,
+                "temperature": float(temp),
+                "has_vector_cal": self.vector_calibrator is not None,
+                "has_ood_gate": self.ood_gate is not None,
+            },
+            sort_keys=True,
+        )
+        return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
+
+    def predict_batch(self, items: Sequence[AuditItem]) -> list[AuditPrediction]:
+        import numpy as np  # noqa: PLC0415
+
+        from medjudge.tier1.calibration import apply_temperature  # noqa: PLC0415
+        from medjudge.windowing.aggregator import (  # noqa: PLC0415
+            ClaimPrediction,
+            aggregate_claim_predictions,
+        )
+        from medjudge.windowing.decomposer import decompose_clinical_claims  # noqa: PLC0415
+        from medjudge.windowing.retriever import retrieve_evidence_window  # noqa: PLC0415
+
+        if not items:
+            return []
+
+        tok = self.classifier.tokenizer
+        temp = float(getattr(getattr(self.classifier, "manifest", None), "temperature", 1.0))
+
+        # 1. Decompose + retrieve <= max_pair_tokens windows for all items
+        t_prep0 = time.perf_counter()
+        item_claims: list[list[tuple[Any, Any]]] = []
+        all_pairs: list[tuple[str, str]] = []
+        for item in items:
+            cand = item.candidate_response or item.clinical_note
+            claims = decompose_clinical_claims(cand, max_claims=self.max_claims)
+            if not claims:
+                item_claims.append([])
+                continue
+            pairs_for_item: list[tuple[Any, Any]] = []
+            for claim in claims:
+                win = retrieve_evidence_window(
+                    item.reference_context,
+                    claim.text,
+                    tok,
+                    top_k=self.top_k,
+                    max_pair_tokens=self.max_pair_tokens,
+                    claim_id=claim.claim_id,
+                )
+                pairs_for_item.append((claim, win))
+                all_pairs.append((win.window_text, claim.text))
+            item_claims.append(pairs_for_item)
+        prep_ms = (time.perf_counter() - t_prep0) * 1000.0
+
+        # 2. Single batched forward pass across all claims
+        t_inf0 = time.perf_counter()
+        logits_mat = (
+            self.classifier.predict_logits_batch(all_pairs, max_length=self.max_pair_tokens)
+            if all_pairs
+            else np.zeros((0, 3), dtype=np.float64)
+        )
+        inf_ms = (time.perf_counter() - t_inf0) * 1000.0
+        per_item_ms = (prep_ms + inf_ms) / max(1, len(items))
+
+        # 3. Calibrate, aggregate, and apply OOD + asymmetric gates
+        out: list[AuditPrediction] = []
+        cursor = 0
+        for item, pairs_for_item in zip(items, item_claims, strict=True):
+            if not pairs_for_item:
+                out.append(
+                    AuditPrediction(
+                        item_id=item.item_id,
+                        verdict=Verdict.UNKNOWN,
+                        route_state="escalated_confidence",
+                        accepted_local=False,
+                        escalation_reason="empty_candidate_claims",
+                        probabilities={"PASS": 0.0, "FAIL": 0.0, "UNKNOWN": 1.0},
+                        latency_ms=round(per_item_ms, 3),
+                        served_model="local_onnx_windowed",
+                    )
+                )
+                continue
+
+            claim_preds: list[ClaimPrediction] = []
+            for claim, win in pairs_for_item:
+                raw_1d = np.asarray(logits_mat[cursor], dtype=np.float64)
+                cursor += 1
+                if self.vector_calibrator is not None:
+                    probs_1d = self.vector_calibrator.predict_proba(raw_1d)
+                else:
+                    probs_1d = apply_temperature(raw_1d, temp)
+                probs = {
+                    "PASS": float(probs_1d[0]),
+                    "FAIL": float(probs_1d[1]),
+                    "UNKNOWN": float(probs_1d[2]),
+                }
+                if claim.is_abstention:
+                    verdict = Verdict.UNKNOWN
+                    abst = AbstentionStatus.FAITHFUL_ABSTENTION
+                else:
+                    best_idx = int(np.argmax(probs_1d))
+                    verdict = (Verdict.PASS, Verdict.FAIL, Verdict.UNKNOWN)[best_idx]
+                    abst = AbstentionStatus.NONE
+                claim_preds.append(
+                    ClaimPrediction(
+                        claim_id=claim.claim_id,
+                        verdict=verdict,
+                        abstention_status=abst,
+                        is_abstention=claim.is_abstention,
+                        probabilities=probs,
+                        raw_logits=[float(x) for x in raw_1d],
+                        evidence_sentence_indices=list(win.sentence_indices),
+                        pair_token_count=win.pair_token_count,
+                    )
+                )
+
+            agg = aggregate_claim_predictions(claim_preds)
+            is_ood = False
+            if self.ood_gate is not None and agg.raw_logits is not None:
+                is_ood, _ = self.ood_gate.is_ood(agg.raw_logits)
+
+            if is_ood:
+                route_state: Literal[
+                    "local_accepted",
+                    "escalated_confidence",
+                    "escalated_length",
+                    "escalated_ood",
+                    "tier2_direct",
+                    "dry_run_escalated",
+                ] = "escalated_ood"
+                accepted = False
+                esc_reason: str | None = "ood_energy_gate"
+            elif agg.verdict == Verdict.UNKNOWN:
+                route_state = "escalated_confidence"
+                accepted = False
+                esc_reason = "windowed_verdict_unknown"
+            else:
+                p_pass = float(agg.probabilities.get("PASS", 0.0))
+                p_fail = float(agg.probabilities.get("FAIL", 0.0))
+                acc_pass = (
+                    agg.verdict == Verdict.PASS
+                    and self.tau_pass is not None
+                    and p_pass >= self.tau_pass
+                    and (self.tau_fail is None or p_fail < self.tau_fail)
+                )
+                acc_fail = (
+                    agg.verdict == Verdict.FAIL
+                    and self.tau_fail is not None
+                    and p_fail >= self.tau_fail
+                    and (self.tau_pass is None or p_pass < self.tau_pass)
+                )
+                accepted = acc_pass or acc_fail
+                route_state = "local_accepted" if accepted else "escalated_confidence"
+                esc_reason = None if accepted else "below_asymmetric_threshold"
+
+            out.append(
+                AuditPrediction(
+                    item_id=item.item_id,
+                    verdict=agg.verdict,
+                    abstention_status=agg.abstention_status,
+                    route_state=route_state,
+                    accepted_local=accepted,
+                    escalation_reason=esc_reason,
+                    raw_logits=agg.raw_logits,
+                    probabilities=agg.probabilities,
+                    latency_ms=round(per_item_ms, 3),
+                    served_model="local_onnx_windowed",
+                )
+            )
+        return out
 
 
 class Tier2Adapter:
@@ -240,6 +480,7 @@ class Tier2Adapter:
         h_tok = int(telem.get("prompt_cache_hit_tokens") or 0)
         m_tok = int(telem.get("prompt_cache_miss_tokens") or max(0, p_tok - h_tok))
         c_tok = int(telem.get("completion_tokens") or 0)
+        r_tok = int(telem.get("reasoning_tokens") or 0)
         cost = (
             m_tok * self.miss_usd_per_1m
             + h_tok * self.hit_usd_per_1m
@@ -255,7 +496,10 @@ class Tier2Adapter:
             latency_ms=round(float(dec.latency_ms), 3),
             served_model=str(telem.get("served_model") or getattr(getattr(self.client, "config", None), "model", "tier2")),
             prompt_tokens=p_tok,
+            prompt_cache_hit_tokens=h_tok,
+            prompt_cache_miss_tokens=m_tok,
             completion_tokens=c_tok,
+            reasoning_tokens=r_tok,
             estimated_cost_usd=round(cost, 8),
             json_valid=True,
         )
@@ -298,6 +542,7 @@ class CascadeAdapter:
             "local_accepted": 0,
             "escalated_confidence": 0,
             "escalated_length": 0,
+            "escalated_ood": 0,
             "total_escalated": 0,
         }
 
@@ -318,6 +563,9 @@ class CascadeAdapter:
             "escalated_length": sum(
                 1 for i in esc_indices if t1_preds[i].route_state == "escalated_length"
             ),
+            "escalated_ood": sum(
+                1 for i in esc_indices if t1_preds[i].route_state == "escalated_ood"
+            ),
             "total_escalated": len(esc_indices),
         }
         self.last_routing_counts = counts
@@ -334,7 +582,7 @@ class CascadeAdapter:
                         "verdict": Verdict.UNKNOWN,
                         "accepted_local": False,
                         "route_state": p.route_state
-                        if p.route_state in ("escalated_confidence", "escalated_length")
+                        if p.route_state in ("escalated_confidence", "escalated_length", "escalated_ood")
                         else "dry_run_escalated",
                         "escalation_reason": p.escalation_reason or "dry_run_tier2_unconfigured",
                     }

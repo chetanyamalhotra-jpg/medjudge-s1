@@ -127,6 +127,7 @@ def build_parser() -> argparse.ArgumentParser:
         sp.add_argument("--cache-dir", type=Path, default=None)
         sp.add_argument("--output", type=Path, default=None)
         sp.add_argument("--skip-canary", action="store_true")
+        sp.add_argument("--non-strict-canary", action="store_true")
         sp.add_argument("--split-by-source-tag", action="store_true")
     return parser
 
@@ -140,6 +141,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         adapter,
         cache_dir=args.cache_dir,
         run_canary_preflight=not args.skip_canary,
+        canary_strict=not args.non_strict_canary,
     )
     report: dict[str, Any] = runner.run(
         [args.command],

@@ -81,6 +81,7 @@ def test_cascade_adapter_dry_run_tracks_escalations_accurately() -> None:
         "local_accepted": 1,
         "escalated_confidence": 1,
         "escalated_length": 1,
+        "escalated_ood": 0,
         "total_escalated": 2,
     }
     assert preds[0].accepted_local is True and preds[0].verdict == Verdict.PASS

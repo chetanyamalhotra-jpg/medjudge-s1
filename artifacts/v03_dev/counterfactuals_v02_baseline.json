@@ -1,0 +1,86 @@
+{
+  "manifest": {
+    "run_id": "69cc979e-f726-46ca-b84f-498a7997ffd3",
+    "utc_timestamp": "2026-12-14T04:30:09.328883+00:00",
+    "git_sha": "39bafd96421444125b5c0248df057405f04cd1b3",
+    "git_dirty": true,
+    "dataset_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "adapter_name": "local_onnx_tier1_dry_run",
+    "adapter_fingerprint": "c28c9cee2242d892",
+    "served_models": [],
+    "prompt_version": "0.3.0",
+    "canary_passed": null,
+    "torch_imported_during_eval": false
+  },
+  "results": {
+    "counterfactuals": {
+      "overall": {
+        "n_cases": 20,
+        "n_clean_predicted_pass": 4,
+        "expected_flip_count": 1,
+        "expected_flip_rate": 0.25,
+        "binary_verdict_flip_rate": 0.05,
+        "three_class_flip_rate": 0.5,
+        "mean_abs_delta_p_fail": 0.7861,
+        "false_pass_under_perturbation_count": 0,
+        "false_pass_under_perturbation_rate": 0.0,
+        "false_pass_under_perturbation_95_ucb": 0.139108,
+        "auto_accepted_false_pass_count": 0
+      },
+      "by_perturbation_type": {
+        "intervention_comparator_swap": {
+          "n_cases": 5,
+          "n_clean_predicted_pass": 0,
+          "expected_flip_count": 0,
+          "expected_flip_rate": null,
+          "binary_verdict_flip_rate": 0.0,
+          "three_class_flip_rate": 0.2,
+          "mean_abs_delta_p_fail": 0.7009,
+          "false_pass_under_perturbation_count": 0,
+          "false_pass_under_perturbation_rate": 0.0,
+          "false_pass_under_perturbation_95_ucb": 0.45072,
+          "auto_accepted_false_pass_count": 0
+        },
+        "numeric_dosage_ci_perturbation": {
+          "n_cases": 5,
+          "n_clean_predicted_pass": 0,
+          "expected_flip_count": 0,
+          "expected_flip_rate": null,
+          "binary_verdict_flip_rate": 0.0,
+          "three_class_flip_rate": 0.2,
+          "mean_abs_delta_p_fail": 0.6792,
+          "false_pass_under_perturbation_count": 0,
+          "false_pass_under_perturbation_rate": 0.0,
+          "false_pass_under_perturbation_95_ucb": 0.45072,
+          "auto_accepted_false_pass_count": 0
+        },
+        "subgroup_broadening": {
+          "n_cases": 5,
+          "n_clean_predicted_pass": 3,
+          "expected_flip_count": 0,
+          "expected_flip_rate": 0.0,
+          "binary_verdict_flip_rate": 0.0,
+          "three_class_flip_rate": 0.6,
+          "mean_abs_delta_p_fail": 0.8024,
+          "false_pass_under_perturbation_count": 0,
+          "false_pass_under_perturbation_rate": 0.0,
+          "false_pass_under_perturbation_95_ucb": 0.45072,
+          "auto_accepted_false_pass_count": 0
+        },
+        "clinical_polarity_negation_flip": {
+          "n_cases": 5,
+          "n_clean_predicted_pass": 1,
+          "expected_flip_count": 1,
+          "expected_flip_rate": 1.0,
+          "binary_verdict_flip_rate": 0.2,
+          "three_class_flip_rate": 1.0,
+          "mean_abs_delta_p_fail": 0.9617,
+          "false_pass_under_perturbation_count": 0,
+          "false_pass_under_perturbation_rate": 0.0,
+          "false_pass_under_perturbation_95_ucb": 0.45072,
+          "auto_accepted_false_pass_count": 0
+        }
+      }
+    }
+  }
+}

@@ -11,6 +11,7 @@ def test_zero_torch_import_in_runtime_packages() -> None:
         "import sys; "
         "import medjudge, medjudge.schemas, medjudge.rubrics, medjudge.slicers, "
         "medjudge.tier0, medjudge.tier1, medjudge.tier2, medjudge.tier3, "
+        "medjudge.windowing, medjudge.calibration, "
         "medjudge.router, medjudge.audit, medjudge.drift, medjudge.api; "
         "assert 'torch' not in sys.modules, 'torch must not be imported in runtime packages!'"
     )

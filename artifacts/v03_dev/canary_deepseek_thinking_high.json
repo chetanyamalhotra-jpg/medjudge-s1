@@ -1,0 +1,61 @@
+{
+  "manifest": {
+    "run_id": "e7419162-9b12-4501-b73a-41a10d33ae78",
+    "utc_timestamp": "2026-12-14T04:30:42.299470+00:00",
+    "git_sha": "39bafd96421444125b5c0248df057405f04cd1b3",
+    "git_dirty": true,
+    "dataset_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "adapter_name": "tier2_byok",
+    "adapter_fingerprint": "c7ed8397701ea2c4",
+    "served_models": [
+      "deepseek-flash"
+    ],
+    "prompt_version": "0.3.0",
+    "canary_passed": true,
+    "torch_imported_during_eval": false
+  },
+  "results": {
+    "canary": {
+      "passed": true,
+      "n_total": 20,
+      "n_valid_json": 20,
+      "json_valid_rate": 1.0,
+      "pass_recall": 1.0,
+      "fail_recall": 1.0,
+      "unknown_recall": 1.0,
+      "verdict_entropy_bits": 1.5219,
+      "confusion_matrix_pass_fail_unknown": [
+        [
+          8,
+          0,
+          0
+        ],
+        [
+          0,
+          8,
+          0
+        ],
+        [
+          0,
+          0,
+          4
+        ]
+      ],
+      "served_models": [
+        "deepseek-flash"
+      ],
+      "failing_sentinel_ids": [],
+      "failure_reasons": [],
+      "prompt_tokens": 12876,
+      "prompt_cache_hit_tokens": 7552,
+      "prompt_cache_miss_tokens": 5324,
+      "completion_tokens": 6032,
+      "reasoning_tokens": 2050,
+      "total_latency_ms": 30095.12,
+      "p50_latency_ms": 1452.23,
+      "p95_latency_ms": 1774.56,
+      "off_peak_usd": 0.00444,
+      "peak_usd": 0.008881
+    }
+  }
+}
