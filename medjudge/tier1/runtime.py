@@ -145,6 +145,7 @@ class Tier1ONNXClassifier:
         self.onnx_model_path = Path(onnx_model_path)
         self.max_length = max_length
         self.last_raw_logits: list[float] | None = None
+        self.last_pooled_embedding: list[float] | None = None
 
         sess_opts = ort.SessionOptions()
         if intra_op_num_threads > 0:
@@ -159,6 +160,10 @@ class Tier1ONNXClassifier:
         )
         self.active_providers: list[str] = list(self.session.get_providers())
         self.input_names = [inp.name for inp in self.session.get_inputs()]
+        self.output_names = [out.name for out in self.session.get_outputs()]
+        self.has_pooled_embedding: bool = (
+            len(self.output_names) >= 2 or "pooled_embedding" in self.output_names
+        )
 
         if isinstance(tokenizer, (str, Path)):
             self.tokenizer: TokenizerProtocol = HFTokenizerAdapter(tokenizer)
@@ -215,23 +220,29 @@ class Tier1ONNXClassifier:
         logits = np.asarray(outputs[0], dtype=np.float64)
         if logits.ndim == 2:
             logits = logits[0]
+        if self.has_pooled_embedding and len(outputs) >= 2:
+            emb = np.asarray(outputs[1], dtype=np.float64)
+            if emb.ndim == 2:
+                emb = emb[0]
+            self.last_pooled_embedding = [float(x) for x in emb]
+        else:
+            self.last_pooled_embedding = None
         return logits
 
-    def predict_logits_batch(
+    def predict_logits_and_embeddings_batch(
         self,
         pairs: Sequence[tuple[str, str]],
         *,
         max_length: int | None = None,
-    ) -> np.ndarray:
-        """Run a single batched ONNX forward pass over (premise, hypothesis) pairs."""
+    ) -> tuple[np.ndarray, np.ndarray | None]:
+        """Run a single batched ONNX pass returning (logits, pooled_embeddings_or_None)."""
         if not pairs:
-            return np.zeros((0, 3), dtype=np.float64)
+            return np.zeros((0, 3), dtype=np.float64), None
         eff_max_len = int(max_length or self.max_length)
         batch_fn = getattr(self.tokenizer, "encode_pairs_batch_to_arrays", None)
         if callable(batch_fn):
             input_ids, attention_mask = batch_fn(pairs, eff_max_len)
         else:
-            # Fallback for stub tokenizers without batch helper
             rows_ids: list[np.ndarray] = []
             rows_mask: list[np.ndarray] = []
             pair_fn = getattr(self.tokenizer, "encode_pair_to_arrays", None)
@@ -259,7 +270,19 @@ class Tier1ONNXClassifier:
             feeds[self.input_names[0]] = input_ids
 
         outputs = self.session.run(None, feeds)
-        return np.asarray(outputs[0], dtype=np.float64)
+        logits = np.asarray(outputs[0], dtype=np.float64)
+        embs = np.asarray(outputs[1], dtype=np.float64) if (self.has_pooled_embedding and len(outputs) >= 2) else None
+        return logits, embs
+
+    def predict_logits_batch(
+        self,
+        pairs: Sequence[tuple[str, str]],
+        *,
+        max_length: int | None = None,
+    ) -> np.ndarray:
+        """Run a single batched ONNX forward pass over (premise, hypothesis) pairs."""
+        logits, _ = self.predict_logits_and_embeddings_batch(pairs, max_length=max_length)
+        return logits
 
     def predict(
         self,

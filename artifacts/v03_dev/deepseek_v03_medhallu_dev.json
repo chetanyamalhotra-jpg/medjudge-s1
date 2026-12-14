@@ -1,0 +1,155 @@
+{
+  "phase": "v0.3.0_phase3a_deepseek_medhallu_dev",
+  "non_confirmatory_only": true,
+  "prompt_version": "0.3.0",
+  "canary_preflight": {
+    "passed": true,
+    "n_total": 20,
+    "n_valid_json": 20,
+    "json_valid_rate": 1.0,
+    "pass_recall": 1.0,
+    "fail_recall": 1.0,
+    "unknown_recall": 1.0,
+    "verdict_entropy_bits": 1.5219,
+    "confusion_matrix_pass_fail_unknown": [
+      [
+        8,
+        0,
+        0
+      ],
+      [
+        0,
+        8,
+        0
+      ],
+      [
+        0,
+        0,
+        4
+      ]
+    ],
+    "served_models": [
+      "deepseek-flash"
+    ],
+    "failing_sentinel_ids": [],
+    "failure_reasons": [],
+    "prompt_tokens": 12876,
+    "prompt_cache_hit_tokens": 9080,
+    "prompt_cache_miss_tokens": 3796,
+    "completion_tokens": 6590,
+    "reasoning_tokens": 2200,
+    "total_latency_ms": 47085.58,
+    "p50_latency_ms": 2217.94,
+    "p95_latency_ms": 3496.58,
+    "off_peak_usd": 0.004551,
+    "peak_usd": 0.009101
+  },
+  "modes": {
+    "thinking_high": {
+      "mode": "thinking_high",
+      "served_models": [
+        "deepseek-flash"
+      ],
+      "n_total": 212,
+      "json_valid_rate": 1.0,
+      "confusion_matrix_pass_fail_unknown": [
+        [
+          32,
+          66,
+          0
+        ],
+        [
+          0,
+          98,
+          0
+        ],
+        [
+          2,
+          3,
+          11
+        ]
+      ],
+      "accuracy": 0.6651,
+      "majority_baseline": 0.4623,
+      "fail_recall": 1.0,
+      "fail_precision": 0.5868,
+      "unknown_pred_rate": 0.0519,
+      "n_predicted_pass": 34,
+      "false_pass_fail_only": {
+        "count": 0,
+        "rate": 0.0,
+        "ucb95": 0.08434
+      },
+      "false_pass_non_pass": {
+        "count": 2,
+        "rate": 0.0588,
+        "ucb95": 0.173811
+      },
+      "p50_latency_ms": 3776.89,
+      "p95_latency_ms": 14647.39,
+      "prompt_cache_hit_rate": 0.6586,
+      "tokens": {
+        "prompt": 182703,
+        "cache_hit": 120320,
+        "cache_miss": 62383,
+        "completion": 220916,
+        "reasoning": 174042
+      },
+      "off_peak_usd_per_1k": 0.6711,
+      "peak_usd_per_1k": 1.3422
+    },
+    "non_thinking": {
+      "mode": "non_thinking",
+      "served_models": [
+        "deepseek-flash"
+      ],
+      "n_total": 212,
+      "json_valid_rate": 1.0,
+      "confusion_matrix_pass_fail_unknown": [
+        [
+          62,
+          36,
+          0
+        ],
+        [
+          2,
+          96,
+          0
+        ],
+        [
+          0,
+          0,
+          16
+        ]
+      ],
+      "accuracy": 0.8208,
+      "majority_baseline": 0.4623,
+      "fail_recall": 0.9796,
+      "fail_precision": 0.7273,
+      "unknown_pred_rate": 0.0755,
+      "n_predicted_pass": 64,
+      "false_pass_fail_only": {
+        "count": 2,
+        "rate": 0.0312,
+        "ucb95": 0.095122
+      },
+      "false_pass_non_pass": {
+        "count": 2,
+        "rate": 0.0312,
+        "ucb95": 0.095122
+      },
+      "p50_latency_ms": 1722.55,
+      "p95_latency_ms": 2541.05,
+      "prompt_cache_hit_rate": 0.5202,
+      "tokens": {
+        "prompt": 177403,
+        "cache_hit": 92288,
+        "cache_miss": 85115,
+        "completion": 47580,
+        "reasoning": 0
+      },
+      "off_peak_usd_per_1k": 0.1962,
+      "peak_usd_per_1k": 0.3924
+    }
+  }
+}

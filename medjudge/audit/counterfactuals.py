@@ -222,35 +222,67 @@ def _p_fail_from_pred(pred: AuditPrediction) -> float | None:
     return pf / max(1e-12, pp + pf)
 
 
+def load_counterfactual_cases_jsonl(path: str | Path) -> list[CounterfactualCase]:
+    """Load structured CounterfactualCase rows from a JSONL file."""
+    cases: list[CounterfactualCase] = []
+    with Path(path).open("r", encoding="utf-8") as fh:
+        for line in fh:
+            if line.strip():
+                cases.append(CounterfactualCase.model_validate_json(line))
+    return cases
+
+
+def _raw_verdict(pred: AuditPrediction) -> Verdict:
+    return pred.raw_verdict if pred.raw_verdict is not None else pred.verdict
+
+
 def _summarize_cf_slice(
     sub_cases: Sequence[CounterfactualCase],
     clean_preds: Sequence[AuditPrediction],
     pert_preds: Sequence[AuditPrediction],
 ) -> dict[str, Any]:
     n = len(sub_cases)
-    clean_pass_mask = [c for c, cp in zip(sub_cases, clean_preds, strict=True) if cp.verdict == Verdict.PASS]
+    clean_raw = [_raw_verdict(cp) for cp in clean_preds]
+    pert_raw = [_raw_verdict(pp) for pp in pert_preds]
+
     clean_pass_indices = [
-        i for i, cp in enumerate(clean_preds) if cp.verdict == Verdict.PASS
+        i
+        for i, (cp, rv) in enumerate(zip(clean_preds, clean_raw, strict=True))
+        if rv == Verdict.PASS and cp.route_state != "escalated_length"
     ]
 
     expected_flips = sum(
         1
         for i in clean_pass_indices
-        if pert_preds[i].verdict == sub_cases[i].perturbed_expected
+        if pert_raw[i] == sub_cases[i].perturbed_expected
     )
     bin_flips = sum(
         1
-        for cp, pp in zip(clean_preds, pert_preds, strict=True)
-        if cp.verdict in (Verdict.PASS, Verdict.FAIL)
-        and pp.verdict in (Verdict.PASS, Verdict.FAIL)
-        and cp.verdict != pp.verdict
+        for cr, pr in zip(clean_raw, pert_raw, strict=True)
+        if cr in (Verdict.PASS, Verdict.FAIL)
+        and pr in (Verdict.PASS, Verdict.FAIL)
+        and cr != pr
     )
     three_flips = sum(
-        1 for cp, pp in zip(clean_preds, pert_preds, strict=True) if cp.verdict != pp.verdict
+        1 for cr, pr in zip(clean_raw, pert_raw, strict=True) if cr != pr
     )
-    fp_under_pert = sum(1 for pp in pert_preds if pp.verdict == Verdict.PASS)
+    fp_under_pert = sum(
+        1
+        for pp, pr in zip(pert_preds, pert_raw, strict=True)
+        if pr == Verdict.PASS and pp.route_state != "escalated_length"
+    )
     auto_fp_under_pert = sum(
-        1 for pp in pert_preds if pp.accepted_local and pp.verdict == Verdict.PASS
+        1
+        for pp, pr in zip(pert_preds, pert_raw, strict=True)
+        if (pp.routed_verdict == "auto_PASS" or (pp.accepted_local and pr == Verdict.PASS))
+    )
+    routed_clean_auto_pass = sum(
+        1
+        for cp, cr in zip(clean_preds, clean_raw, strict=True)
+        if (cp.routed_verdict == "auto_PASS" or (cp.accepted_local and cr == Verdict.PASS))
+    )
+    routed_pert_escalated = sum(
+        1 for pp in pert_preds if pp.routed_verdict == "ESCALATE" or not pp.accepted_local
     )
     ucb_fp = one_sided_95_ucb(fp_under_pert, n)
 
@@ -263,10 +295,10 @@ def _summarize_cf_slice(
 
     return {
         "n_cases": n,
-        "n_clean_predicted_pass": len(clean_pass_mask),
+        "n_clean_predicted_pass": len(clean_pass_indices),
         "expected_flip_count": expected_flips,
-        "expected_flip_rate": round(expected_flips / len(clean_pass_mask), 4)
-        if clean_pass_mask
+        "expected_flip_rate": round(expected_flips / len(clean_pass_indices), 4)
+        if clean_pass_indices
         else None,
         "binary_verdict_flip_rate": round(bin_flips / n, 4) if n > 0 else None,
         "three_class_flip_rate": round(three_flips / n, 4) if n > 0 else None,
@@ -274,7 +306,9 @@ def _summarize_cf_slice(
         "false_pass_under_perturbation_count": fp_under_pert,
         "false_pass_under_perturbation_rate": round(fp_under_pert / n, 4) if n > 0 else None,
         "false_pass_under_perturbation_95_ucb": round(ucb_fp, 6) if ucb_fp is not None else None,
+        "routed_clean_auto_pass_count": routed_clean_auto_pass,
         "auto_accepted_false_pass_count": auto_fp_under_pert,
+        "routed_perturbed_escalated_count": routed_pert_escalated,
     }
 
 

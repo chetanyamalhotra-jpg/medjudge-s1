@@ -1,84 +1,327 @@
 {
   "manifest": {
-    "run_id": "69cc979e-f726-46ca-b84f-498a7997ffd3",
-    "utc_timestamp": "2026-12-14T04:30:09.328883+00:00",
-    "git_sha": "39bafd96421444125b5c0248df057405f04cd1b3",
+    "run_id": "302f0611-8e39-4026-9ecb-8392ab73898c",
+    "utc_timestamp": "2026-12-14T07:25:37.052595+00:00",
+    "git_sha": "a4a7885dad0a8c1c3190611e12b79d245cd18aa7",
     "git_dirty": true,
-    "dataset_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "adapter_name": "local_onnx_tier1_dry_run",
-    "adapter_fingerprint": "c28c9cee2242d892",
-    "served_models": [],
+    "dataset_sha256": "non_confirmatory_d_val_g2_ei_swaps",
+    "adapter_name": "v02_fp32_onnx_parity_check",
+    "adapter_fingerprint": "c2e6e46e104da923",
+    "served_models": [
+      "local_onnx"
+    ],
     "prompt_version": "0.3.0",
     "canary_passed": null,
     "torch_imported_during_eval": false
   },
-  "results": {
-    "counterfactuals": {
+  "root_cause_fix_verified": true,
+  "real_ei_swaps_count": 194,
+  "real_ei_swaps_path": "data\\v03_dev\\d_val_g2_ei_swaps.jsonl",
+  "synthetic_n20": {
+    "whole_doc_direct": {
       "overall": {
         "n_cases": 20,
-        "n_clean_predicted_pass": 4,
-        "expected_flip_count": 1,
-        "expected_flip_rate": 0.25,
-        "binary_verdict_flip_rate": 0.05,
-        "three_class_flip_rate": 0.5,
+        "n_clean_predicted_pass": 19,
+        "expected_flip_count": 17,
+        "expected_flip_rate": 0.8947,
+        "binary_verdict_flip_rate": 0.85,
+        "three_class_flip_rate": 0.9,
         "mean_abs_delta_p_fail": 0.7861,
-        "false_pass_under_perturbation_count": 0,
-        "false_pass_under_perturbation_rate": 0.0,
-        "false_pass_under_perturbation_95_ucb": 0.139108,
-        "auto_accepted_false_pass_count": 0
+        "false_pass_under_perturbation_count": 1,
+        "false_pass_under_perturbation_rate": 0.05,
+        "false_pass_under_perturbation_95_ucb": 0.216106,
+        "routed_clean_auto_pass_count": 4,
+        "auto_accepted_false_pass_count": 0,
+        "routed_perturbed_escalated_count": 13
       },
       "by_perturbation_type": {
         "intervention_comparator_swap": {
           "n_cases": 5,
-          "n_clean_predicted_pass": 0,
-          "expected_flip_count": 0,
-          "expected_flip_rate": null,
-          "binary_verdict_flip_rate": 0.0,
-          "three_class_flip_rate": 0.2,
+          "n_clean_predicted_pass": 5,
+          "expected_flip_count": 4,
+          "expected_flip_rate": 0.8,
+          "binary_verdict_flip_rate": 0.8,
+          "three_class_flip_rate": 0.8,
           "mean_abs_delta_p_fail": 0.7009,
-          "false_pass_under_perturbation_count": 0,
-          "false_pass_under_perturbation_rate": 0.0,
-          "false_pass_under_perturbation_95_ucb": 0.45072,
-          "auto_accepted_false_pass_count": 0
+          "false_pass_under_perturbation_count": 1,
+          "false_pass_under_perturbation_rate": 0.2,
+          "false_pass_under_perturbation_95_ucb": 0.657408,
+          "routed_clean_auto_pass_count": 0,
+          "auto_accepted_false_pass_count": 0,
+          "routed_perturbed_escalated_count": 4
         },
         "numeric_dosage_ci_perturbation": {
           "n_cases": 5,
-          "n_clean_predicted_pass": 0,
-          "expected_flip_count": 0,
-          "expected_flip_rate": null,
-          "binary_verdict_flip_rate": 0.0,
-          "three_class_flip_rate": 0.2,
+          "n_clean_predicted_pass": 4,
+          "expected_flip_count": 4,
+          "expected_flip_rate": 1.0,
+          "binary_verdict_flip_rate": 0.8,
+          "three_class_flip_rate": 0.8,
           "mean_abs_delta_p_fail": 0.6792,
           "false_pass_under_perturbation_count": 0,
           "false_pass_under_perturbation_rate": 0.0,
           "false_pass_under_perturbation_95_ucb": 0.45072,
-          "auto_accepted_false_pass_count": 0
+          "routed_clean_auto_pass_count": 0,
+          "auto_accepted_false_pass_count": 0,
+          "routed_perturbed_escalated_count": 4
         },
         "subgroup_broadening": {
           "n_cases": 5,
-          "n_clean_predicted_pass": 3,
-          "expected_flip_count": 0,
-          "expected_flip_rate": 0.0,
-          "binary_verdict_flip_rate": 0.0,
-          "three_class_flip_rate": 0.6,
+          "n_clean_predicted_pass": 5,
+          "expected_flip_count": 4,
+          "expected_flip_rate": 0.8,
+          "binary_verdict_flip_rate": 0.8,
+          "three_class_flip_rate": 1.0,
           "mean_abs_delta_p_fail": 0.8024,
           "false_pass_under_perturbation_count": 0,
           "false_pass_under_perturbation_rate": 0.0,
           "false_pass_under_perturbation_95_ucb": 0.45072,
-          "auto_accepted_false_pass_count": 0
+          "routed_clean_auto_pass_count": 3,
+          "auto_accepted_false_pass_count": 0,
+          "routed_perturbed_escalated_count": 5
         },
         "clinical_polarity_negation_flip": {
           "n_cases": 5,
-          "n_clean_predicted_pass": 1,
-          "expected_flip_count": 1,
+          "n_clean_predicted_pass": 5,
+          "expected_flip_count": 5,
           "expected_flip_rate": 1.0,
-          "binary_verdict_flip_rate": 0.2,
+          "binary_verdict_flip_rate": 1.0,
           "three_class_flip_rate": 1.0,
           "mean_abs_delta_p_fail": 0.9617,
           "false_pass_under_perturbation_count": 0,
           "false_pass_under_perturbation_rate": 0.0,
           "false_pass_under_perturbation_95_ucb": 0.45072,
-          "auto_accepted_false_pass_count": 0
+          "routed_clean_auto_pass_count": 1,
+          "auto_accepted_false_pass_count": 0,
+          "routed_perturbed_escalated_count": 0
+        }
+      }
+    },
+    "whole_doc_cascade_dry_run": {
+      "overall": {
+        "n_cases": 20,
+        "n_clean_predicted_pass": 19,
+        "expected_flip_count": 17,
+        "expected_flip_rate": 0.8947,
+        "binary_verdict_flip_rate": 0.85,
+        "three_class_flip_rate": 0.9,
+        "mean_abs_delta_p_fail": 0.7861,
+        "false_pass_under_perturbation_count": 1,
+        "false_pass_under_perturbation_rate": 0.05,
+        "false_pass_under_perturbation_95_ucb": 0.216106,
+        "routed_clean_auto_pass_count": 4,
+        "auto_accepted_false_pass_count": 0,
+        "routed_perturbed_escalated_count": 13
+      },
+      "by_perturbation_type": {
+        "intervention_comparator_swap": {
+          "n_cases": 5,
+          "n_clean_predicted_pass": 5,
+          "expected_flip_count": 4,
+          "expected_flip_rate": 0.8,
+          "binary_verdict_flip_rate": 0.8,
+          "three_class_flip_rate": 0.8,
+          "mean_abs_delta_p_fail": 0.7009,
+          "false_pass_under_perturbation_count": 1,
+          "false_pass_under_perturbation_rate": 0.2,
+          "false_pass_under_perturbation_95_ucb": 0.657408,
+          "routed_clean_auto_pass_count": 0,
+          "auto_accepted_false_pass_count": 0,
+          "routed_perturbed_escalated_count": 4
+        },
+        "numeric_dosage_ci_perturbation": {
+          "n_cases": 5,
+          "n_clean_predicted_pass": 4,
+          "expected_flip_count": 4,
+          "expected_flip_rate": 1.0,
+          "binary_verdict_flip_rate": 0.8,
+          "three_class_flip_rate": 0.8,
+          "mean_abs_delta_p_fail": 0.6792,
+          "false_pass_under_perturbation_count": 0,
+          "false_pass_under_perturbation_rate": 0.0,
+          "false_pass_under_perturbation_95_ucb": 0.45072,
+          "routed_clean_auto_pass_count": 0,
+          "auto_accepted_false_pass_count": 0,
+          "routed_perturbed_escalated_count": 4
+        },
+        "subgroup_broadening": {
+          "n_cases": 5,
+          "n_clean_predicted_pass": 5,
+          "expected_flip_count": 4,
+          "expected_flip_rate": 0.8,
+          "binary_verdict_flip_rate": 0.8,
+          "three_class_flip_rate": 1.0,
+          "mean_abs_delta_p_fail": 0.8024,
+          "false_pass_under_perturbation_count": 0,
+          "false_pass_under_perturbation_rate": 0.0,
+          "false_pass_under_perturbation_95_ucb": 0.45072,
+          "routed_clean_auto_pass_count": 3,
+          "auto_accepted_false_pass_count": 0,
+          "routed_perturbed_escalated_count": 5
+        },
+        "clinical_polarity_negation_flip": {
+          "n_cases": 5,
+          "n_clean_predicted_pass": 5,
+          "expected_flip_count": 5,
+          "expected_flip_rate": 1.0,
+          "binary_verdict_flip_rate": 1.0,
+          "three_class_flip_rate": 1.0,
+          "mean_abs_delta_p_fail": 0.9617,
+          "false_pass_under_perturbation_count": 0,
+          "false_pass_under_perturbation_rate": 0.0,
+          "false_pass_under_perturbation_95_ucb": 0.45072,
+          "routed_clean_auto_pass_count": 1,
+          "auto_accepted_false_pass_count": 0,
+          "routed_perturbed_escalated_count": 0
+        }
+      }
+    },
+    "windowed_256_top3": {
+      "overall": {
+        "n_cases": 20,
+        "n_clean_predicted_pass": 19,
+        "expected_flip_count": 17,
+        "expected_flip_rate": 0.8947,
+        "binary_verdict_flip_rate": 0.85,
+        "three_class_flip_rate": 0.9,
+        "mean_abs_delta_p_fail": 0.7861,
+        "false_pass_under_perturbation_count": 1,
+        "false_pass_under_perturbation_rate": 0.05,
+        "false_pass_under_perturbation_95_ucb": 0.216106,
+        "routed_clean_auto_pass_count": 4,
+        "auto_accepted_false_pass_count": 0,
+        "routed_perturbed_escalated_count": 13
+      },
+      "by_perturbation_type": {
+        "intervention_comparator_swap": {
+          "n_cases": 5,
+          "n_clean_predicted_pass": 5,
+          "expected_flip_count": 4,
+          "expected_flip_rate": 0.8,
+          "binary_verdict_flip_rate": 0.8,
+          "three_class_flip_rate": 0.8,
+          "mean_abs_delta_p_fail": 0.7009,
+          "false_pass_under_perturbation_count": 1,
+          "false_pass_under_perturbation_rate": 0.2,
+          "false_pass_under_perturbation_95_ucb": 0.657408,
+          "routed_clean_auto_pass_count": 0,
+          "auto_accepted_false_pass_count": 0,
+          "routed_perturbed_escalated_count": 4
+        },
+        "numeric_dosage_ci_perturbation": {
+          "n_cases": 5,
+          "n_clean_predicted_pass": 4,
+          "expected_flip_count": 4,
+          "expected_flip_rate": 1.0,
+          "binary_verdict_flip_rate": 0.8,
+          "three_class_flip_rate": 0.8,
+          "mean_abs_delta_p_fail": 0.6792,
+          "false_pass_under_perturbation_count": 0,
+          "false_pass_under_perturbation_rate": 0.0,
+          "false_pass_under_perturbation_95_ucb": 0.45072,
+          "routed_clean_auto_pass_count": 0,
+          "auto_accepted_false_pass_count": 0,
+          "routed_perturbed_escalated_count": 4
+        },
+        "subgroup_broadening": {
+          "n_cases": 5,
+          "n_clean_predicted_pass": 5,
+          "expected_flip_count": 4,
+          "expected_flip_rate": 0.8,
+          "binary_verdict_flip_rate": 0.8,
+          "three_class_flip_rate": 1.0,
+          "mean_abs_delta_p_fail": 0.8024,
+          "false_pass_under_perturbation_count": 0,
+          "false_pass_under_perturbation_rate": 0.0,
+          "false_pass_under_perturbation_95_ucb": 0.45072,
+          "routed_clean_auto_pass_count": 3,
+          "auto_accepted_false_pass_count": 0,
+          "routed_perturbed_escalated_count": 5
+        },
+        "clinical_polarity_negation_flip": {
+          "n_cases": 5,
+          "n_clean_predicted_pass": 5,
+          "expected_flip_count": 5,
+          "expected_flip_rate": 1.0,
+          "binary_verdict_flip_rate": 1.0,
+          "three_class_flip_rate": 1.0,
+          "mean_abs_delta_p_fail": 0.9617,
+          "false_pass_under_perturbation_count": 0,
+          "false_pass_under_perturbation_rate": 0.0,
+          "false_pass_under_perturbation_95_ucb": 0.45072,
+          "routed_clean_auto_pass_count": 1,
+          "auto_accepted_false_pass_count": 0,
+          "routed_perturbed_escalated_count": 0
+        }
+      }
+    }
+  },
+  "real_d_val_g2_ei_swaps": {
+    "whole_doc_direct": {
+      "overall": {
+        "n_cases": 194,
+        "n_clean_predicted_pass": 31,
+        "expected_flip_count": 9,
+        "expected_flip_rate": 0.2903,
+        "binary_verdict_flip_rate": 0.0515,
+        "three_class_flip_rate": 0.0515,
+        "mean_abs_delta_p_fail": 0.0472,
+        "false_pass_under_perturbation_count": 23,
+        "false_pass_under_perturbation_rate": 0.1186,
+        "false_pass_under_perturbation_95_ucb": 0.163766,
+        "routed_clean_auto_pass_count": 9,
+        "auto_accepted_false_pass_count": 3,
+        "routed_perturbed_escalated_count": 190
+      },
+      "by_perturbation_type": {
+        "intervention_comparator_swap": {
+          "n_cases": 194,
+          "n_clean_predicted_pass": 31,
+          "expected_flip_count": 9,
+          "expected_flip_rate": 0.2903,
+          "binary_verdict_flip_rate": 0.0515,
+          "three_class_flip_rate": 0.0515,
+          "mean_abs_delta_p_fail": 0.0472,
+          "false_pass_under_perturbation_count": 23,
+          "false_pass_under_perturbation_rate": 0.1186,
+          "false_pass_under_perturbation_95_ucb": 0.163766,
+          "routed_clean_auto_pass_count": 9,
+          "auto_accepted_false_pass_count": 3,
+          "routed_perturbed_escalated_count": 190
+        }
+      }
+    },
+    "windowed_256_top3": {
+      "overall": {
+        "n_cases": 194,
+        "n_clean_predicted_pass": 118,
+        "expected_flip_count": 50,
+        "expected_flip_rate": 0.4237,
+        "binary_verdict_flip_rate": 0.3093,
+        "three_class_flip_rate": 0.4072,
+        "mean_abs_delta_p_fail": 0.3329,
+        "false_pass_under_perturbation_count": 74,
+        "false_pass_under_perturbation_rate": 0.3814,
+        "false_pass_under_perturbation_95_ucb": 0.442462,
+        "routed_clean_auto_pass_count": 33,
+        "auto_accepted_false_pass_count": 2,
+        "routed_perturbed_escalated_count": 188
+      },
+      "by_perturbation_type": {
+        "intervention_comparator_swap": {
+          "n_cases": 194,
+          "n_clean_predicted_pass": 118,
+          "expected_flip_count": 50,
+          "expected_flip_rate": 0.4237,
+          "binary_verdict_flip_rate": 0.3093,
+          "three_class_flip_rate": 0.4072,
+          "mean_abs_delta_p_fail": 0.3329,
+          "false_pass_under_perturbation_count": 74,
+          "false_pass_under_perturbation_rate": 0.3814,
+          "false_pass_under_perturbation_95_ucb": 0.442462,
+          "routed_clean_auto_pass_count": 33,
+          "auto_accepted_false_pass_count": 2,
+          "routed_perturbed_escalated_count": 188
         }
       }
     }

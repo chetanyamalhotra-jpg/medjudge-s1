@@ -1,0 +1,70 @@
+{
+  "phase": "v0.3.0_phase3a_ood_mahalanobis_dev",
+  "non_confirmatory_only": true,
+  "window_config": {
+    "max_pair_tokens": 384,
+    "top_k": 4
+  },
+  "embedding_dim": 768,
+  "n_fit_d_t_g2": 1002,
+  "comparisons": {
+    "medec_empty_reference": {
+      "ood_mode": "empty_reference",
+      "n_id": 200,
+      "n_ood": 200,
+      "energy_score": {
+        "auroc": {
+          "auroc": 0.5327,
+          "ci95_low": 0.4705,
+          "ci95_high": 0.5946
+        },
+        "flagged_rate_at_q05": 0.0
+      },
+      "mahalanobis": {
+        "auroc": {
+          "auroc": 0.7272,
+          "ci95_low": 0.6704,
+          "ci95_high": 0.7776
+        },
+        "flagged_rate_at_q05": 1.0
+      },
+      "hybrid": {
+        "auroc": {
+          "auroc": 1.0,
+          "ci95_low": 1.0,
+          "ci95_high": 1.0
+        },
+        "flagged_rate_at_q05": 1.0
+      }
+    },
+    "medec_self_reference": {
+      "ood_mode": "self_reference",
+      "n_id": 200,
+      "n_ood": 200,
+      "energy_score": {
+        "auroc": {
+          "auroc": 0.604,
+          "ci95_low": 0.5431,
+          "ci95_high": 0.6637
+        },
+        "flagged_rate_at_q05": 0.0
+      },
+      "mahalanobis": {
+        "auroc": {
+          "auroc": 0.119,
+          "ci95_low": 0.0883,
+          "ci95_high": 0.1525
+        },
+        "flagged_rate_at_q05": 0.535
+      },
+      "hybrid": {
+        "auroc": {
+          "auroc": 0.1187,
+          "ci95_low": 0.0881,
+          "ci95_high": 0.1522
+        },
+        "flagged_rate_at_q05": 0.535
+      }
+    }
+  }
+}

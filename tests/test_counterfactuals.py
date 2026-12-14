@@ -61,3 +61,52 @@ def test_counterfactual_audit_computes_exact_flip_rates_and_ucb() -> None:
     pol = report["by_perturbation_type"][CounterfactualType.CLINICAL_POLARITY_NEGATION_FLIP.value]
     assert pol["expected_flip_rate"] == 1.0
     assert pol["mean_abs_delta_p_fail"] > 0.8
+
+
+def test_local_onnx_and_dry_run_cascade_preserve_identical_raw_counterfactual_flip_rate() -> None:
+    from medjudge.audit.adapters import CascadeAdapter, LocalOnnxAdapter
+    from medjudge.schemas.models import EvalTier, GradeDecision
+
+    class _MockTier1:
+        max_length = 1024
+        last_raw_logits: list[float] | None = None
+
+        def count_input_tokens(self, _c, _a, _s) -> int:
+            return 80
+
+        def predict_logits(self, _t: str, _p: str | None = None):
+            return [2.0, 0.0, 0.0]
+
+        def predict(self, crit, art, sliced) -> GradeDecision:
+            is_pert = art.artifact_id.endswith(":perturbed")
+            verdict = Verdict.FAIL if is_pert else Verdict.PASS
+            # Below tau_pass=0.977 so CascadeAdapter(tier2=None) must escalate
+            probs = (
+                {"PASS": 0.10, "FAIL": 0.85, "UNKNOWN": 0.05}
+                if is_pert
+                else {"PASS": 0.85, "FAIL": 0.10, "UNKNOWN": 0.05}
+            )
+            self.last_raw_logits = [2.0, 0.0, 0.0]
+            return GradeDecision(
+                criterion_id=crit.id,
+                criterion_version=crit.version,
+                criterion_sha256=crit.sha256,
+                verdict=verdict,
+                probabilities=probs,
+                calibrated_confidence=0.85,
+                tier_used=EvalTier.TIER1_LOCAL_ONNX,
+                sufficiency=sliced.sufficiency,
+            )
+
+    local = LocalOnnxAdapter(_MockTier1(), tau_pass=0.977, tau_fail=0.978)
+    cascade = CascadeAdapter(local, tier2=None)
+
+    r_direct = run_counterfactual_audit(local)
+    r_dry = run_counterfactual_audit(cascade)
+
+    assert r_direct["overall"]["n_clean_predicted_pass"] == 20
+    assert r_dry["overall"]["n_clean_predicted_pass"] == 20
+    assert r_direct["overall"]["expected_flip_rate"] == 1.0
+    assert r_dry["overall"]["expected_flip_rate"] == 1.0
+    assert r_dry["overall"]["routed_clean_auto_pass_count"] == 0
+    assert r_dry["overall"]["routed_perturbed_escalated_count"] == 20

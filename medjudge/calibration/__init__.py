@@ -12,6 +12,7 @@ from medjudge.calibration.ood_energy import (
     compute_energy_score,
     compute_neg_entropy,
 )
+from medjudge.calibration.ood_mahalanobis import HybridOodGate, MahalanobisOodGate
 from medjudge.calibration.vector_scaling import (
     VectorCalibrator,
     fit_prior_shift_bias,
@@ -19,8 +20,10 @@ from medjudge.calibration.vector_scaling import (
 
 __all__ = [
     "EnergyOodGate",
+    "HybridOodGate",
     "LttCalibrationResult",
     "LttThresholdResult",
+    "MahalanobisOodGate",
     "VectorCalibrator",
     "compute_energy_score",
     "compute_neg_entropy",

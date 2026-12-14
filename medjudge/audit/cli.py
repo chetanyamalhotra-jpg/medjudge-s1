@@ -15,7 +15,9 @@ from medjudge.audit.adapters import (
     JudgeAdapter,
     LocalOnnxAdapter,
     Tier2Adapter,
+    WindowedOnnxAdapter,
 )
+from medjudge.audit.counterfactuals import load_counterfactual_cases_jsonl
 from medjudge.audit.runner import AuditSuiteRunner
 from medjudge.schemas.models import Verdict
 from medjudge.tier2.client import OpenAICompatibleJudgeClient, Tier2Config
@@ -72,9 +74,14 @@ def _build_adapter(args: argparse.Namespace) -> JudgeAdapter:
             tokenizer=args.tokenizer or Path(args.onnx_model).parent / "tokenizer.json",
             calibration_manifest=manifest,
         )
-        tier1_adapter = LocalOnnxAdapter(
-            clf, tau_pass=args.tau_pass, tau_fail=args.tau_fail
-        )
+        if args.windowed:
+            tier1_adapter = WindowedOnnxAdapter(
+                clf, tau_pass=args.tau_pass, tau_fail=args.tau_fail
+            )
+        else:
+            tier1_adapter = LocalOnnxAdapter(
+                clf, tau_pass=args.tau_pass, tau_fail=args.tau_fail
+            )
 
     tier2_adapter: Tier2Adapter | None = None
     if not args.dry_run and args.provider in ("deepseek", "openai"):
@@ -119,6 +126,8 @@ def build_parser() -> argparse.ArgumentParser:
         sp.add_argument("--reasoning-effort", choices=("low", "high", "max"), default="high")
         sp.add_argument("--onnx-model", type=Path, default=None)
         sp.add_argument("--tokenizer", type=Path, default=None)
+        sp.add_argument("--windowed", action="store_true")
+        sp.add_argument("--counterfactuals-file", type=Path, default=None)
         sp.add_argument("--temperature", type=float, default=1.312536)
         sp.add_argument("--tau-pass", type=float, default=0.977)
         sp.add_argument("--tau-fail", type=float, default=0.978)
@@ -137,6 +146,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     adapter = _build_adapter(args)
     items = _load_items_jsonl(args.input) if args.input else []
+    cf_cases = (
+        load_counterfactual_cases_jsonl(args.counterfactuals_file)
+        if args.counterfactuals_file
+        else None
+    )
     runner = AuditSuiteRunner(
         adapter,
         cache_dir=args.cache_dir,
@@ -146,6 +160,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     report: dict[str, Any] = runner.run(
         [args.command],
         items=items,
+        counterfactual_cases=cf_cases,
         output_path=args.output,
         split_by_source_tag=args.split_by_source_tag,
     )

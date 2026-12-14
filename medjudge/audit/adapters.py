@@ -44,6 +44,8 @@ class AuditPrediction(BaseModel):
 
     item_id: str
     verdict: Verdict
+    raw_verdict: Verdict | None = None
+    routed_verdict: Literal["auto_PASS", "auto_FAIL", "ESCALATE", "PASS", "FAIL", "UNKNOWN"] | None = None
     abstention_status: AbstentionStatus = AbstentionStatus.NONE
     route_state: Literal[
         "local_accepted",
@@ -150,6 +152,8 @@ class LocalOnnxAdapter:
                     AuditPrediction(
                         item_id=item.item_id,
                         verdict=Verdict.UNKNOWN,
+                        raw_verdict=None,
+                        routed_verdict="ESCALATE",
                         route_state="escalated_length",
                         accepted_local=False,
                         escalation_reason="context_exceeds_1024_tokens",
@@ -200,10 +204,20 @@ class LocalOnnxAdapter:
                 route_state = "local_accepted" if accepted else "escalated_confidence"
                 esc_reason = None if accepted else "below_asymmetric_threshold"
 
+            routed_v: Literal["auto_PASS", "auto_FAIL", "ESCALATE"]
+            if accepted and dec.verdict == Verdict.PASS:
+                routed_v = "auto_PASS"
+            elif accepted and dec.verdict == Verdict.FAIL:
+                routed_v = "auto_FAIL"
+            else:
+                routed_v = "ESCALATE"
+
             preds.append(
                 AuditPrediction(
                     item_id=item.item_id,
                     verdict=dec.verdict,
+                    raw_verdict=dec.verdict,
+                    routed_verdict=routed_v,
                     abstention_status=dec.abstention_status,
                     route_state=route_state,
                     accepted_local=accepted,
@@ -228,6 +242,7 @@ class WindowedOnnxAdapter:
         top_k: int = 3,
         max_pair_tokens: int = 256,
         max_claims: int = 6,
+        batch_size: int = 8,
         tau_pass: float | None = 0.977,
         tau_fail: float | None = 0.978,
         vector_calibrator: Any = None,
@@ -238,6 +253,7 @@ class WindowedOnnxAdapter:
         self.top_k = int(top_k)
         self.max_pair_tokens = int(max_pair_tokens)
         self.max_claims = int(max_claims)
+        self.batch_size = max(1, int(batch_size))
         self.tau_pass = float(tau_pass) if tau_pass is not None else None
         self.tau_fail = float(tau_fail) if tau_fail is not None else None
         self.vector_calibrator = vector_calibrator
@@ -306,13 +322,29 @@ class WindowedOnnxAdapter:
             item_claims.append(pairs_for_item)
         prep_ms = (time.perf_counter() - t_prep0) * 1000.0
 
-        # 2. Single batched forward pass across all claims
+        # 2. Chunked batched forward pass across all claims (bounds CPU/GPU memory)
         t_inf0 = time.perf_counter()
-        logits_mat = (
-            self.classifier.predict_logits_batch(all_pairs, max_length=self.max_pair_tokens)
-            if all_pairs
-            else np.zeros((0, 3), dtype=np.float64)
-        )
+        dual_fn = getattr(self.classifier, "predict_logits_and_embeddings_batch", None)
+        embs_mat: np.ndarray | None = None
+        if all_pairs:
+            logits_chunks: list[np.ndarray] = []
+            embs_chunks: list[np.ndarray] = []
+            for start in range(0, len(all_pairs), self.batch_size):
+                chunk = all_pairs[start : start + self.batch_size]
+                if callable(dual_fn):
+                    lg_c, emb_c = dual_fn(chunk, max_length=self.max_pair_tokens)
+                else:
+                    lg_c = self.classifier.predict_logits_batch(
+                        chunk, max_length=self.max_pair_tokens
+                    )
+                    emb_c = None
+                logits_chunks.append(lg_c)
+                if emb_c is not None:
+                    embs_chunks.append(emb_c)
+            logits_mat = np.vstack(logits_chunks)
+            embs_mat = np.vstack(embs_chunks) if len(embs_chunks) == len(logits_chunks) else None
+        else:
+            logits_mat = np.zeros((0, 3), dtype=np.float64)
         inf_ms = (time.perf_counter() - t_inf0) * 1000.0
         per_item_ms = (prep_ms + inf_ms) / max(1, len(items))
 
@@ -325,6 +357,8 @@ class WindowedOnnxAdapter:
                     AuditPrediction(
                         item_id=item.item_id,
                         verdict=Verdict.UNKNOWN,
+                        raw_verdict=Verdict.UNKNOWN,
+                        routed_verdict="ESCALATE",
                         route_state="escalated_confidence",
                         accepted_local=False,
                         escalation_reason="empty_candidate_claims",
@@ -336,8 +370,11 @@ class WindowedOnnxAdapter:
                 continue
 
             claim_preds: list[ClaimPrediction] = []
+            claim_embs: list[np.ndarray] = []
             for claim, win in pairs_for_item:
                 raw_1d = np.asarray(logits_mat[cursor], dtype=np.float64)
+                if embs_mat is not None:
+                    claim_embs.append(np.asarray(embs_mat[cursor], dtype=np.float64))
                 cursor += 1
                 if self.vector_calibrator is not None:
                     probs_1d = self.vector_calibrator.predict_proba(raw_1d)
@@ -370,8 +407,19 @@ class WindowedOnnxAdapter:
 
             agg = aggregate_claim_predictions(claim_preds)
             is_ood = False
-            if self.ood_gate is not None and agg.raw_logits is not None:
-                is_ood, _ = self.ood_gate.is_ood(agg.raw_logits)
+            if self.ood_gate is not None:
+                if hasattr(self.ood_gate, "mahalanobis") and claim_embs:
+                    mean_emb = np.mean(np.vstack(claim_embs), axis=0)
+                    is_ood, _ = self.ood_gate.is_ood(
+                        mean_emb,
+                        item.reference_context,
+                        item.candidate_response or item.clinical_note,
+                    )
+                elif hasattr(self.ood_gate, "centroids") and claim_embs:
+                    mean_emb = np.mean(np.vstack(claim_embs), axis=0)
+                    is_ood, _ = self.ood_gate.is_ood(mean_emb)
+                elif agg.raw_logits is not None and not hasattr(self.ood_gate, "centroids"):
+                    is_ood, _ = self.ood_gate.is_ood(agg.raw_logits)
 
             if is_ood:
                 route_state: Literal[
@@ -407,10 +455,20 @@ class WindowedOnnxAdapter:
                 route_state = "local_accepted" if accepted else "escalated_confidence"
                 esc_reason = None if accepted else "below_asymmetric_threshold"
 
+            win_routed: Literal["auto_PASS", "auto_FAIL", "ESCALATE"]
+            if accepted and agg.verdict == Verdict.PASS:
+                win_routed = "auto_PASS"
+            elif accepted and agg.verdict == Verdict.FAIL:
+                win_routed = "auto_FAIL"
+            else:
+                win_routed = "ESCALATE"
+
             out.append(
                 AuditPrediction(
                     item_id=item.item_id,
                     verdict=agg.verdict,
+                    raw_verdict=agg.verdict,
+                    routed_verdict=win_routed,
                     abstention_status=agg.abstention_status,
                     route_state=route_state,
                     accepted_local=accepted,
@@ -470,6 +528,8 @@ class Tier2Adapter:
             return AuditPrediction(
                 item_id=item.item_id,
                 verdict=Verdict.UNKNOWN,
+                raw_verdict=Verdict.UNKNOWN,
+                routed_verdict="UNKNOWN",
                 route_state="tier2_direct",
                 accepted_local=False,
                 json_valid=False,
@@ -489,6 +549,8 @@ class Tier2Adapter:
         return AuditPrediction(
             item_id=item.item_id,
             verdict=dec.verdict,
+            raw_verdict=dec.verdict,
+            routed_verdict=dec.verdict.value,
             abstention_status=dec.abstention_status,
             route_state="tier2_direct",
             accepted_local=False,
@@ -577,9 +639,16 @@ class CascadeAdapter:
             out = list(t1_preds)
             for idx in esc_indices:
                 p = out[idx]
+                preserved_raw = (
+                    p.raw_verdict
+                    if p.raw_verdict is not None
+                    else (None if p.route_state == "escalated_length" else p.verdict)
+                )
                 out[idx] = p.model_copy(
                     update={
                         "verdict": Verdict.UNKNOWN,
+                        "raw_verdict": preserved_raw,
+                        "routed_verdict": "ESCALATE",
                         "accepted_local": False,
                         "route_state": p.route_state
                         if p.route_state in ("escalated_confidence", "escalated_length", "escalated_ood")
@@ -596,6 +665,8 @@ class CascadeAdapter:
             t1_p = out[idx]
             out[idx] = t2_p.model_copy(
                 update={
+                    "raw_verdict": t2_p.raw_verdict or t2_p.verdict,
+                    "routed_verdict": t2_p.verdict.value,
                     "route_state": t1_p.route_state,
                     "accepted_local": False,
                     "escalation_reason": t1_p.escalation_reason,
