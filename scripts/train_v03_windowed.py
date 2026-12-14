@@ -77,7 +77,7 @@ def _setup_hw(seed: int) -> None:
     torch.cuda.manual_seed_all(seed)
 
 
-def _load_jsonl_ds(path: Path, tokenizer: Any, max_rows: int | None = None) -> Dataset:
+def _load_jsonl_ds(path: Path, tokenizer: Any, max_rows: int | None = None, max_length: int = MAX_LENGTH) -> Dataset:
     premises: list[str] = []
     hyps: list[str] = []
     labels: list[int] = []
@@ -99,7 +99,7 @@ def _load_jsonl_ds(path: Path, tokenizer: Any, max_rows: int | None = None) -> D
             batch["premise"],
             batch["hypothesis"],
             truncation=True,
-            max_length=MAX_LENGTH,
+            max_length=max_length,
         )
         enc["labels"] = batch["label"]
         return enc
@@ -523,6 +523,10 @@ def _eval_multidomain_dev(
     rt_labels: np.ndarray,
     swap_c_pairs: list[tuple[str, str]],
     swap_p_pairs: list[tuple[str, str]],
+    *,
+    max_length: int = MAX_LENGTH,
+    ei_w: float = 0.35,
+    rt_w: float = 0.35,
 ) -> dict[str, float]:
     was_training = model.training
     model.eval()
@@ -537,7 +541,7 @@ def _eval_multidomain_dev(
                     [p[1] for p in ch],
                     padding=True,
                     truncation=True,
-                    max_length=MAX_LENGTH,
+                    max_length=max_length,
                     return_tensors="pt",
                 ).to("cuda")
                 with torch.amp.autocast("cuda", dtype=torch.bfloat16):
@@ -578,7 +582,7 @@ def _eval_multidomain_dev(
     c_pass = [i for i, v in enumerate(c_pred) if v == 0]
     swap_flip = sum(1 for i in c_pass if p_pred[i] == 1) / len(c_pass) if c_pass else 0.0
 
-    dev_score = 0.35 * ei_auroc + 0.35 * rt_auroc + 0.15 * ei_f1 + 0.15 * swap_flip
+    dev_score = ei_w * ei_auroc + rt_w * rt_auroc + 0.15 * ei_f1 + 0.15 * swap_flip
     if was_training:
         model.train()
     return {
@@ -597,17 +601,26 @@ class _MultiDomainDevCallback(TrainerCallback):
         best_dir: Path,
         tokenizer: Any,
         dev_bundle: tuple[Any, ...],
+        *,
+        max_length: int = MAX_LENGTH,
+        ei_w: float = 0.35,
+        rt_w: float = 0.35,
     ) -> None:
         self.eval_every = eval_every
         self.best_dir = best_dir
         self.tokenizer = tokenizer
         self.dev_bundle = dev_bundle
+        self.max_length = max_length
+        self.ei_w = ei_w
+        self.rt_w = rt_w
         self.best_score = -1.0
         self.best_metrics: dict[str, float] = {}
         self.history: list[dict[str, Any]] = []
 
     def _run_eval(self, model: Any, step: int) -> None:
-        res = _eval_multidomain_dev(model, self.tokenizer, *self.dev_bundle)
+        res = _eval_multidomain_dev(
+            model, self.tokenizer, *self.dev_bundle, max_length=self.max_length, ei_w=self.ei_w, rt_w=self.rt_w
+        )
         res["step"] = step
         self.history.append(res)
         improved = res["dev_score"] > self.best_score
@@ -632,7 +645,7 @@ class _MultiDomainDevCallback(TrainerCallback):
         self._run_eval(model, int(state.global_step))
 
 
-def _prepare_dev_bundle() -> tuple[Any, ...]:
+def _prepare_dev_bundle(*, max_length: int = MAX_LENGTH, top_k: int = TOP_K) -> tuple[Any, ...]:
     from scripts.benchmark_v03_shootout import _load_g2_items, _load_stratified_val_ei  # noqa: PLC0415
 
     tok_cpu = HFTokenizerAdapter(TOKENIZER_PATH)
@@ -651,7 +664,7 @@ def _prepare_dev_bundle() -> tuple[Any, ...]:
             counts.append(len(claims))
             for cl in claims:
                 win = retrieve_evidence_window(
-                    it.reference_context, cl.text, tok_cpu, top_k=TOP_K, max_pair_tokens=MAX_LENGTH
+                    it.reference_context, cl.text, tok_cpu, top_k=top_k, max_pair_tokens=max_length
                 )
                 pairs.append((win.window_text, cl.text))
         yt = np.array([_LABEL_INT[it.label.value] for it in items if it.label is not None], dtype=np.int64)
@@ -661,14 +674,14 @@ def _prepare_dev_bundle() -> tuple[Any, ...]:
     rt_pairs, rt_counts, rt_labels = _win_items(val_rt)
     swap_c_pairs = [
         (
-            retrieve_evidence_window(c["reference_context"], c["clean_candidate"], tok_cpu, top_k=TOP_K, max_pair_tokens=MAX_LENGTH).window_text,
+            retrieve_evidence_window(c["reference_context"], c["clean_candidate"], tok_cpu, top_k=top_k, max_pair_tokens=max_length).window_text,
             c["clean_candidate"],
         )
         for c in swap_cases
     ]
     swap_p_pairs = [
         (
-            retrieve_evidence_window(c["reference_context"], c["perturbed_candidate"], tok_cpu, top_k=TOP_K, max_pair_tokens=MAX_LENGTH).window_text,
+            retrieve_evidence_window(c["reference_context"], c["perturbed_candidate"], tok_cpu, top_k=top_k, max_pair_tokens=max_length).window_text,
             c["perturbed_candidate"],
         )
         for c in swap_cases
@@ -831,12 +844,140 @@ def _train_seed_v031(seed: int) -> int:
     return 0
 
 
+def _train_seed_v032(seed: int, stage1_ckpt: Path) -> int:
+    if not stage1_ckpt.exists():
+        raise FileNotFoundError(f"Stage-1 checkpoint not found: {stage1_ckpt}")
+    _setup_hw(seed)
+    t_start = time.perf_counter()
+    seed_dir = MODELS_DIR / f"v032_seed_{seed}"
+    s2_tmp = seed_dir / "stage2_tmp"
+    s2_best = seed_dir / "best_stage2"
+    seed_dir.mkdir(parents=True, exist_ok=True)
+    s2_best.mkdir(parents=True, exist_ok=True)
+
+    tokenizer = AutoTokenizer.from_pretrained(str(stage1_ckpt))
+    base_mod = AutoModelForSequenceClassification.from_pretrained(
+        str(stage1_ckpt),
+        num_labels=3,
+        attn_implementation="sdpa",
+    )
+    base_mod.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+    lora_cfg = LoraConfig(
+        r=16,
+        lora_alpha=32,
+        lora_dropout=0.10,
+        task_type=TaskType.SEQ_CLS,
+        target_modules=["Wqkv", "Wo", "Wi"],
+        modules_to_save=["classifier", "head"],
+    )
+    model = get_peft_model(base_mod, lora_cfg)
+    model.enable_input_require_grads()
+
+    torch.cuda.reset_peak_memory_stats()
+    collator = DataCollatorWithPadding(tokenizer=tokenizer, pad_to_multiple_of=8)
+    train_ds = _load_jsonl_ds(TRAIN_DIR / "d_train_v03_2.jsonl", tokenizer, max_length=512)
+    dev_bundle = _prepare_dev_bundle(max_length=512, top_k=6)
+
+    raw_labels = np.array(train_ds["labels"], dtype=np.int64)
+    counts = np.bincount(raw_labels, minlength=3).astype(np.float64)
+    sqrt_inv = np.sqrt(np.sum(counts) / (3.0 * np.maximum(counts, 1.0)))
+    capped = np.clip(sqrt_inv, 0.7, 1.6)
+    cw_tensor = torch.tensor(capped, dtype=torch.float32)
+
+    total_s2_steps = max(1, (len(train_ds) * 2) // 32)
+    eval_every = max(25, total_s2_steps // 8)
+    cb = _MultiDomainDevCallback(eval_every, s2_best, tokenizer, dev_bundle, max_length=512, ei_w=0.45, rt_w=0.25)
+
+    s2_args = TrainingArguments(
+        output_dir=str(s2_tmp),
+        num_train_epochs=2,
+        per_device_train_batch_size=4,
+        gradient_accumulation_steps=8,
+        learning_rate=5e-5,
+        weight_decay=0.05,
+        lr_scheduler_type="cosine",
+        warmup_steps=max(10, int(0.08 * total_s2_steps)),
+        bf16=True,
+        logging_steps=50,
+        save_strategy="no",
+        dataloader_num_workers=0,
+        dataloader_pin_memory=False,
+        seed=seed,
+        report_to="none",
+    )
+    s2_trainer = _WeightedTrainer(
+        cw_tensor,
+        model=model,
+        args=s2_args,
+        train_dataset=train_ds,
+        data_collator=collator,
+        label_smoothing=0.05,
+        fp32_loss=True,
+        callbacks=[cb],
+    )
+    s2_trainer.train()
+    s2_vram = round(torch.cuda.max_memory_allocated() / 1e9, 4)
+    rss = _rss_gb()
+    print(
+        f"[v0.3.2 seed={seed}] Stage 2 peak VRAM={s2_vram:.4f} GB, RSS={rss:.2f} GB, "
+        f"best_dev_score={cb.best_score:.4f}",
+        flush=True,
+    )
+    if s2_vram > 2.2:
+        raise RuntimeError(f"v0.3.2 Stage 2 VRAM {s2_vram:.4f} GB exceeded 2.2 GB limit!")
+
+    metrics = {
+        "version": "v0.3.2",
+        "seed": seed,
+        "stage1_checkpoint": str(stage1_ckpt),
+        "max_length": 512,
+        "top_k": 6,
+        "stage2_peak_vram_gb": s2_vram,
+        "peak_rss_gb": rss,
+        "wall_clock_seconds": round(time.perf_counter() - t_start, 2),
+        "class_weights": [round(float(v), 4) for v in capped],
+        "best_dev_metrics": cb.best_metrics,
+        "dev_history": cb.history,
+    }
+    (seed_dir / f"seed_{seed}_metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
+    del s2_trainer, model, base_mod, train_ds
+    gc.collect()
+    torch.cuda.empty_cache()
+    return 0
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Train independent v0.3/v0.3.1 LoRA seeds")
+    parser = argparse.ArgumentParser(description="Train independent v0.3/v0.3.1/v0.3.2 LoRA seeds")
     parser.add_argument("--seed", type=int, default=None)
     parser.add_argument("--select-only", action="store_true")
-    parser.add_argument("--version", choices=("v030", "v031"), default="v030")
+    parser.add_argument("--version", choices=("v030", "v031", "v032"), default="v030")
+    parser.add_argument("--stage1-checkpoint", type=Path, default=V02_STAGE1_CKPT)
     args = parser.parse_args()
+    if args.version == "v032":
+        if args.select_only:
+            results = []
+            for s in (42, 2026):
+                p = MODELS_DIR / f"v032_seed_{s}" / f"seed_{s}_metrics.json"
+                if p.exists():
+                    m = json.loads(p.read_text(encoding="utf-8"))
+                    results.append({"seed": s, **m["best_dev_metrics"], "stage1_checkpoint": m["stage1_checkpoint"]})
+            best = max(results, key=lambda r: r["dev_score"])
+            summary = {
+                "phase": "v0.3.2_phase3d_seed_selection",
+                "selection_formula": "0.45 * EI_AUROC + 0.25 * RT_AUROC + 0.15 * EI_MacroF1 + 0.15 * Real_EI_Swap_Flip",
+                "best_seed": best["seed"],
+                "best_adapter_dir": str(MODELS_DIR / f"v032_seed_{best['seed']}" / "best_stage2"),
+                "per_seed": results,
+            }
+            assert_public_safe_report(summary)
+            out_sel = Path("artifacts/v03_dev/v03_2_seed_selection.json")
+            out_sel.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+            print(f"Best v0.3.2 seed={best['seed']} (dev_score={best['dev_score']})")
+            return 0
+        if args.seed is None:
+            raise ValueError("Pass --seed <int> or --select-only")
+        return _train_seed_v032(args.seed, args.stage1_checkpoint)
+
     if args.version == "v031":
         if args.select_only:
             results = []

@@ -155,6 +155,7 @@ def retrieve_evidence_window(
     top_k: int = 3,
     max_pair_tokens: int = 256,
     claim_id: str = "c0",
+    passthrough_if_fits: bool = True,
 ) -> EvidenceWindow:
     """Retrieve top-k reference sentences within max_pair_tokens in original document order."""
     sentences = [s[0] for s in split_clinical_sentences(reference_text)]
@@ -167,6 +168,17 @@ def retrieve_evidence_window(
             pair_token_count=tok_cnt,
             n_reference_sentences=0,
         )
+
+    if passthrough_if_fits:
+        full_toks = count_pair_tokens(tokenizer, reference_text, claim_text)
+        if full_toks <= max_pair_tokens:
+            return EvidenceWindow(
+                claim_id=claim_id,
+                window_text=reference_text,
+                sentence_indices=list(range(len(sentences))),
+                pair_token_count=full_toks,
+                n_reference_sentences=len(sentences),
+            )
 
     doc_tokens = [_tokenize_bm25(s) for s in sentences]
     q_tokens = _tokenize_bm25(claim_text)

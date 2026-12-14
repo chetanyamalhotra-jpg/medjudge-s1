@@ -1,0 +1,200 @@
+{
+  "phase": "v0.3.2_phase3d_training_and_calibration_report",
+  "non_confirmatory_only": true,
+  "model_dir": "artifacts\\v03_models\\v032_seed_42\\best_stage2",
+  "selected_calibrator": "scalar_T",
+  "chosen_ltt_alpha": "alpha_0_05",
+  "chosen_thresholds": {
+    "tau_pass": null,
+    "tau_fail": null
+  },
+  "onnx_parity_and_latency": {
+    "pending": true
+  },
+  "v03_dev_metrics": {
+    "d_val_ei_n200": {
+      "n_total": 200,
+      "n_covered": 200,
+      "coverage": 1.0,
+      "pass_fail_auroc": 0.9053,
+      "raw_fail_recall": 0.8953,
+      "raw_fail_precision": 0.7333,
+      "macro_f1_3class": 0.8076,
+      "accuracy": 0.8,
+      "majority_baseline": 0.505,
+      "ece": 0.04167,
+      "p50_latency_ms": 53.02,
+      "p95_latency_ms": 53.02,
+      "throughput_items_per_sec": 18.86,
+      "unknown_recall": 0.9231,
+      "hybrid_ood_fpr": 0.055,
+      "ltt_routing": {
+        "n_total": 200,
+        "n_accepted": 0,
+        "coverage": 0.0,
+        "accepted_accuracy": null,
+        "n_auto_pass": 0,
+        "false_pass_fail_only": 0,
+        "false_pass_non_pass": 0,
+        "false_pass_non_pass_ucb95": null
+      },
+      "cpu_onnx_n32_p50_ms": null
+    },
+    "medhallu_pqa_labeled_n212_zeroshot": {
+      "n_total": 212,
+      "n_covered": 212,
+      "coverage": 1.0,
+      "pass_fail_auroc": 0.7636,
+      "raw_fail_recall": 0.5612,
+      "raw_fail_precision": 0.6875,
+      "macro_f1_3class": 0.6362,
+      "accuracy": 0.6509,
+      "majority_baseline": 0.4623,
+      "ece": 0.04383,
+      "p50_latency_ms": 27.03,
+      "p95_latency_ms": 27.03,
+      "throughput_items_per_sec": 36.99,
+      "unknown_recall": 1.0,
+      "ltt_routing": {
+        "n_total": 212,
+        "n_accepted": 0,
+        "coverage": 0.0,
+        "accepted_accuracy": null,
+        "n_auto_pass": 0,
+        "false_pass_fail_only": 0,
+        "false_pass_non_pass": 0,
+        "false_pass_non_pass_ucb95": null
+      }
+    },
+    "counterfactuals_synthetic_n20": {
+      "n_cases": 20,
+      "n_clean_predicted_pass": 19,
+      "expected_flip_count": 18,
+      "expected_flip_rate": 0.9474,
+      "binary_verdict_flip_rate": 0.9,
+      "three_class_flip_rate": 0.95,
+      "mean_abs_delta_p_fail": 0.816,
+      "false_pass_under_perturbation_count": 0,
+      "false_pass_under_perturbation_rate": 0.0,
+      "false_pass_under_perturbation_95_ucb": 0.139108,
+      "routed_clean_auto_pass_count": 0,
+      "auto_accepted_false_pass_count": 0,
+      "routed_perturbed_escalated_count": 20
+    },
+    "counterfactuals_real_ei_swaps_n194": {
+      "n_cases": 194,
+      "n_clean_predicted_pass": 136,
+      "expected_flip_count": 129,
+      "expected_flip_rate": 0.9485,
+      "binary_verdict_flip_rate": 0.6753,
+      "three_class_flip_rate": 0.6907,
+      "mean_abs_delta_p_fail": 0.5596,
+      "false_pass_under_perturbation_count": 9,
+      "false_pass_under_perturbation_rate": 0.0464,
+      "false_pass_under_perturbation_95_ucb": 0.079557,
+      "routed_clean_auto_pass_count": 0,
+      "auto_accepted_false_pass_count": 0,
+      "routed_perturbed_escalated_count": 194
+    },
+    "medec_ms_ood_n200": {
+      "empty_reference_ood_flagged_rate": 1.0,
+      "empty_reference_auto_pass_count": 0,
+      "self_reference_ood_flagged_rate": 1.0,
+      "self_reference_auto_pass_count": 0
+    },
+    "d_val_ragtruth_n200": {
+      "n_total": 200,
+      "n_covered": 200,
+      "coverage": 1.0,
+      "pass_fail_auroc": 0.6175,
+      "raw_fail_recall": 0.1364,
+      "raw_fail_precision": 0.2143,
+      "macro_f1_3class": 0.4407,
+      "accuracy": 0.65,
+      "majority_baseline": 0.68,
+      "ece": 0.05388,
+      "p50_latency_ms": 86.92,
+      "p95_latency_ms": 86.92,
+      "throughput_items_per_sec": 11.51,
+      "ltt_routing": {
+        "n_total": 200,
+        "n_accepted": 0,
+        "coverage": 0.0,
+        "accepted_accuracy": null,
+        "n_auto_pass": 0,
+        "false_pass_fail_only": 0,
+        "false_pass_non_pass": 0,
+        "false_pass_non_pass_ucb95": null
+      }
+    }
+  },
+  "v02_reference_baselines": {
+    "d_val_ei_n200": {
+      "n_total": 200,
+      "n_covered": 100,
+      "coverage": 0.5,
+      "pass_fail_auroc": 0.9428,
+      "raw_fail_recall": 0.9388,
+      "raw_fail_precision": 0.8846,
+      "macro_f1_3class": 0.9366,
+      "accuracy": 0.91,
+      "majority_baseline": 0.49,
+      "ece": 0.03786,
+      "p50_latency_ms": 250.88,
+      "p95_latency_ms": 1462.56,
+      "throughput_items_per_sec": 1.85
+    },
+    "medhallu_pqa_labeled_n212": {
+      "n_total": 212,
+      "n_covered": 212,
+      "coverage": 1.0,
+      "pass_fail_auroc": 0.7494,
+      "raw_fail_recall": 0.4286,
+      "raw_fail_precision": 0.7925,
+      "macro_f1_3class": 0.6056,
+      "accuracy": 0.6415,
+      "majority_baseline": 0.4623,
+      "ece": 0.15033,
+      "p50_latency_ms": 429.06,
+      "p95_latency_ms": 717.19,
+      "throughput_items_per_sec": 2.31
+    },
+    "counterfactuals_synthetic_n20": {
+      "n_cases": 20,
+      "n_clean_predicted_pass": 19,
+      "expected_flip_count": 17,
+      "expected_flip_rate": 0.8947,
+      "binary_verdict_flip_rate": 0.85,
+      "three_class_flip_rate": 0.9,
+      "mean_abs_delta_p_fail": 0.7861,
+      "false_pass_under_perturbation_count": 1,
+      "false_pass_under_perturbation_rate": 0.05,
+      "false_pass_under_perturbation_95_ucb": 0.216106,
+      "routed_clean_auto_pass_count": 4,
+      "auto_accepted_false_pass_count": 0,
+      "routed_perturbed_escalated_count": 13
+    },
+    "counterfactuals_real_ei_swaps_n194": {
+      "n_cases": 194,
+      "n_clean_predicted_pass": 31,
+      "expected_flip_count": 9,
+      "expected_flip_rate": 0.2903,
+      "binary_verdict_flip_rate": 0.0515,
+      "three_class_flip_rate": 0.0515,
+      "mean_abs_delta_p_fail": 0.0472,
+      "false_pass_under_perturbation_count": 23,
+      "false_pass_under_perturbation_rate": 0.1186,
+      "false_pass_under_perturbation_95_ucb": 0.163766,
+      "routed_clean_auto_pass_count": 9,
+      "auto_accepted_false_pass_count": 3,
+      "routed_perturbed_escalated_count": 190
+    }
+  },
+  "pilot_dev_gate": {
+    "gate_1_ei": false,
+    "gate_2_counterfactuals": true,
+    "gate_3_medhallu": true,
+    "gate_4_ood": true,
+    "all_gates_passed": false
+  }
+}

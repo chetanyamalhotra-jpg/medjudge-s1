@@ -78,6 +78,7 @@ def _gpu_extract(
     hypotheses: list[str],
     *,
     batch_size: int = 16,
+    max_length: int = MAX_LENGTH,
 ) -> tuple[np.ndarray, np.ndarray]:
     captured: list[torch.Tensor] = []
 
@@ -96,7 +97,7 @@ def _gpu_extract(
                     hypotheses[i : i + batch_size],
                     padding=True,
                     truncation=True,
-                    max_length=MAX_LENGTH,
+                    max_length=max_length,
                     return_tensors="pt",
                 ).to(device)
                 captured.clear()
@@ -129,30 +130,49 @@ def _load_model_for_eval(model_dir: Path) -> tuple[Any, Any]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Fit HybridOodGate, calibrators, and LTT thresholds.")
-    parser.add_argument("--version", choices=("v030", "v031"), default="v030")
+    parser.add_argument("--version", choices=("v030", "v031", "v032"), default="v030")
     parser.add_argument("--model-dir", type=Path, default=None)
     args = parser.parse_args()
     is_v031 = args.version == "v031"
+    is_v032 = args.version == "v032"
+    is_v03x = is_v031 or is_v032
+    max_len = 512 if is_v032 else MAX_LENGTH
+    top_k = 6 if is_v032 else 4
 
     if not torch.cuda.is_available():
         raise RuntimeError("CUDA GPU required for Step 4 calibration extraction.")
     torch.set_num_threads(4)
     torch.set_float32_matmul_precision("high")
 
-    model_dir = args.model_dir or (
-        Path("artifacts/v03_1_models/seed_42/best_stage2") if is_v031 else MERGED_DIR
-    )
-    hybrid_gate_out = Path("artifacts/v03_1_models/hybrid_ood_gate.json") if is_v031 else HYBRID_GATE_OUT
-    bundle_out = Path("artifacts/v03_dev/v03_1_calibration_bundle.json") if is_v031 else BUNDLE_OUT
-    onnx_path = Path("artifacts/v03_1_models/model_v03_1_fp32.onnx") if is_v031 else ONNX_PATH
+    if is_v032:
+        model_dir = args.model_dir or Path("artifacts/v03_models/v032_seed_42/best_stage2")
+        hybrid_gate_out = Path("artifacts/v03_models/v032_hybrid_ood_gate.json")
+        bundle_out = Path("artifacts/v03_dev/v03_2_calibration_bundle.json")
+        onnx_path = Path("artifacts/v03_models/model_v032_fp32.onnx")
+        dt_path = Path("data/v03_train/d_t_v03_2.jsonl")
+        dtau_path = Path("data/v03_train/d_tau_v03_2.jsonl")
+    elif is_v031:
+        model_dir = args.model_dir or Path("artifacts/v03_1_models/seed_42/best_stage2")
+        hybrid_gate_out = Path("artifacts/v03_1_models/hybrid_ood_gate.json")
+        bundle_out = Path("artifacts/v03_dev/v03_1_calibration_bundle.json")
+        onnx_path = Path("artifacts/v03_1_models/model_v03_1_fp32.onnx")
+        dt_path = D_T_PATH
+        dtau_path = D_TAU_PATH
+    else:
+        model_dir = args.model_dir or MERGED_DIR
+        hybrid_gate_out = HYBRID_GATE_OUT
+        bundle_out = BUNDLE_OUT
+        onnx_path = ONNX_PATH
+        dt_path = D_T_PATH
+        dtau_path = D_TAU_PATH
 
     mod, tok = _load_model_for_eval(model_dir)
 
-    dt_p, dt_h, dt_y, _ = _load_windowed_split(D_T_PATH)
-    dtau_p, dtau_h, dtau_y, dtau_corpora = _load_windowed_split(D_TAU_PATH)
+    dt_p, dt_h, dt_y, _ = _load_windowed_split(dt_path)
+    dtau_p, dtau_h, dtau_y, dtau_corpora = _load_windowed_split(dtau_path)
 
-    dt_lg, dt_emb = _gpu_extract(mod, tok, dt_p, dt_h)
-    dtau_lg, _ = _gpu_extract(mod, tok, dtau_p, dtau_h)
+    dt_lg, dt_emb = _gpu_extract(mod, tok, dt_p, dt_h, max_length=max_len)
+    dtau_lg, _ = _gpu_extract(mod, tok, dtau_p, dtau_h, max_length=max_len)
 
     # OOD verification on d_val_g2 EI (n=200) vs MEDEC-MS (n=200)
     tok_path = model_dir / "tokenizer.json"
@@ -167,19 +187,19 @@ def main() -> int:
     ]
 
     ei_wins = [
-        retrieve_evidence_window(it.reference_context, it.candidate_response, tok_cpu, top_k=4, max_pair_tokens=MAX_LENGTH).window_text
+        retrieve_evidence_window(it.reference_context, it.candidate_response, tok_cpu, top_k=top_k, max_pair_tokens=max_len).window_text
         for it in val_ei
     ]
-    _, ei_emb = _gpu_extract(mod, tok, ei_wins, [it.candidate_response for it in val_ei])
-    _, med_e_emb = _gpu_extract(mod, tok, [it.reference_context for it in medec_empty], [it.candidate_response for it in medec_empty])
-    _, med_s_emb = _gpu_extract(mod, tok, [it.reference_context for it in medec_self], [it.candidate_response for it in medec_self])
+    _, ei_emb = _gpu_extract(mod, tok, ei_wins, [it.candidate_response for it in val_ei], max_length=max_len)
+    _, med_e_emb = _gpu_extract(mod, tok, [it.reference_context for it in medec_empty], [it.candidate_response for it in medec_empty], max_length=max_len)
+    _, med_s_emb = _gpu_extract(mod, tok, [it.reference_context for it in medec_self], [it.candidate_response for it in medec_self], max_length=max_len)
 
-    # Extract d_val_ei doc-level logits & CF logits for v031 calibrator selection guard
+    # Extract d_val_ei doc-level logits & CF logits for v031/v032 calibrator selection guard
     ei_doc_lgs: list[np.ndarray] = []
     ei_doc_y: list[int] = []
     cf_base_lgs: np.ndarray | None = None
     cf_pert_lgs: np.ndarray | None = None
-    if is_v031:
+    if is_v03x:
         ei_flat_pairs: list[tuple[str, str]] = []
         ei_counts: list[int] = []
         lbl_map = {"PASS": 0, "FAIL": 1, "UNKNOWN": 2}
@@ -188,9 +208,9 @@ def main() -> int:
             ei_counts.append(len(cls_it))
             ei_doc_y.append(lbl_map[it.label.value])
             for cl in cls_it:
-                w = retrieve_evidence_window(it.reference_context, cl.text, tok_cpu, top_k=4, max_pair_tokens=MAX_LENGTH)
+                w = retrieve_evidence_window(it.reference_context, cl.text, tok_cpu, top_k=top_k, max_pair_tokens=max_len)
                 ei_flat_pairs.append((w.window_text, cl.text))
-        ei_flat_lg, _ = _gpu_extract(mod, tok, [p[0] for p in ei_flat_pairs], [p[1] for p in ei_flat_pairs])
+        ei_flat_lg, _ = _gpu_extract(mod, tok, [p[0] for p in ei_flat_pairs], [p[1] for p in ei_flat_pairs], max_length=max_len)
         cur = 0
         for cnt in ei_counts:
             sub = ei_flat_lg[cur : cur + cnt]
@@ -201,22 +221,22 @@ def main() -> int:
             ei_doc_lgs.append(sub[best_j])
 
         cf_b_pairs = [
-            (retrieve_evidence_window(c.reference_context, c.clean_candidate, tok_cpu, top_k=4, max_pair_tokens=MAX_LENGTH).window_text, c.clean_candidate)
+            (retrieve_evidence_window(c.reference_context, c.clean_candidate, tok_cpu, top_k=top_k, max_pair_tokens=max_len).window_text, c.clean_candidate)
             for c in BUILTIN_COUNTERFACTUAL_BANK
         ]
         cf_p_pairs = [
-            (retrieve_evidence_window(c.reference_context, c.perturbed_candidate, tok_cpu, top_k=4, max_pair_tokens=MAX_LENGTH).window_text, c.perturbed_candidate)
+            (retrieve_evidence_window(c.reference_context, c.perturbed_candidate, tok_cpu, top_k=top_k, max_pair_tokens=max_len).window_text, c.perturbed_candidate)
             for c in BUILTIN_COUNTERFACTUAL_BANK
         ]
-        cf_base_lgs, _ = _gpu_extract(mod, tok, [p[0] for p in cf_b_pairs], [p[1] for p in cf_b_pairs])
-        cf_pert_lgs, _ = _gpu_extract(mod, tok, [p[0] for p in cf_p_pairs], [p[1] for p in cf_p_pairs])
+        cf_base_lgs, _ = _gpu_extract(mod, tok, [p[0] for p in cf_b_pairs], [p[1] for p in cf_b_pairs], max_length=max_len)
+        cf_pert_lgs, _ = _gpu_extract(mod, tok, [p[0] for p in cf_p_pairs], [p[1] for p in cf_p_pairs], max_length=max_len)
 
     del mod
     gc.collect()
     torch.cuda.empty_cache()
 
     # 1. Fit HybridOodGate on d_t_v03
-    if is_v031:
+    if is_v03x:
         hybrid_gate = HybridOodGate.fit(
             dt_emb, dt_y, dt_p, dt_h, quantile=0.98, shrinkage=0.25, min_jaccard=0.05, use_oof_cutoff=True
         )
@@ -244,11 +264,11 @@ def main() -> int:
     p_raw = softmax(dtau_lg)
     t_scalar = fit_temperature_scaling(dt_lg, dt_y)
     p_scalar = apply_temperature(dtau_lg, t_scalar)
-    l2_reg = 1.0 if is_v031 else 1e-2
+    l2_reg = 1.0 if is_v03x else 1e-2
     vec_cal = VectorCalibrator.fit(dt_lg, dt_y, l2_reg=l2_reg)
     p_vec = vec_cal.predict_proba(dtau_lg)
 
-    if not is_v031:
+    if not is_v03x:
         ltt_05 = fit_ltt_thresholds(p_vec, dtau_y, alpha_risk=0.05, delta_conf=0.05, min_accepted=50)
         ltt_03 = fit_ltt_thresholds(p_vec, dtau_y, alpha_risk=0.03, delta_conf=0.05, min_accepted=50)
         ltt_02 = fit_ltt_thresholds(p_vec, dtau_y, alpha_risk=0.02, delta_conf=0.05, min_accepted=50)
@@ -322,12 +342,12 @@ def main() -> int:
         ltt_05 = fit_ltt_thresholds(p_sel, dtau_y, alpha_risk=0.05, delta_conf=0.05, min_accepted=50)
         ltt_02 = fit_ltt_thresholds(p_sel, dtau_y, alpha_risk=0.02, delta_conf=0.05, min_accepted=50)
         bundle = {
-            "phase": "v0.3.1_phase3c_calibration_bundle",
+            "phase": "v0.3.2_phase3d_calibration_bundle" if is_v032 else "v0.3.1_phase3c_calibration_bundle",
             "model_dir": str(model_dir),
             "model_onnx_path": str(onnx_path),
             "model_onnx_sha256": _sha256_file(onnx_path) if onnx_path.exists() else "pending",
             "hybrid_ood_gate_path": str(hybrid_gate_out),
-            "window_config": {"max_pair_tokens": MAX_LENGTH, "top_k": 4},
+            "window_config": {"max_pair_tokens": max_len, "top_k": top_k},
             "d_t_v03_n": len(dt_y),
             "d_tau_v03_n": len(dtau_y),
             "selected_calibrator": selected_cal,

@@ -170,3 +170,23 @@ def test_resolve_onnx_providers_sets_2gb_cuda_arena_limit(monkeypatch) -> None:
     assert cuda_provs[0][1]["gpu_mem_limit"] == 2 * 1024**3
     assert cuda_provs[0][1]["arena_extend_strategy"] == "kSameAsRequested"
     assert cuda_provs[1] == "CPUExecutionProvider"
+
+
+def test_retrieve_evidence_window_passthrough_if_fits_keeps_all_sentences() -> None:
+    sents = [f"Sentence {i} reports clinical outcome details." for i in range(8)]
+    ref = " ".join(sents)
+    claim = "Sentence 3 reports clinical outcome details."
+    tok = _WhitespaceStubTokenizer()
+
+    win_pass = retrieve_evidence_window(ref, claim, tok, top_k=3, max_pair_tokens=256)
+    assert win_pass.window_text == ref
+    assert win_pass.sentence_indices == list(range(8))
+    assert win_pass.pair_token_count <= 256
+
+    # Oversized reference still packs <= top_k sentences within max_pair_tokens
+    long_sents = [f"Long filler sentence {i} with extra clinical words." for i in range(40)]
+    long_ref = " ".join(long_sents)
+    win_trunc = retrieve_evidence_window(long_ref, claim, tok, top_k=3, max_pair_tokens=256)
+    assert len(win_trunc.sentence_indices) <= 3
+    assert win_trunc.pair_token_count <= 256
+

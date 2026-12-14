@@ -74,6 +74,9 @@ class _V03GpuPipelineAdapter:
         tau_fail: float | None,
         *,
         scalar_t: float | None = None,
+        max_length: int = MAX_LENGTH,
+        top_k: int = TOP_K,
+        adaptive_passthrough: bool = False,
     ) -> None:
         self.name = "v03_windowed_gpu_calibrated"
         self.model = model
@@ -84,6 +87,9 @@ class _V03GpuPipelineAdapter:
         self.hybrid_gate = hybrid_gate
         self.tau_pass = tau_pass
         self.tau_fail = tau_fail
+        self.max_length = max_length
+        self.top_k = top_k
+        self.adaptive_passthrough = adaptive_passthrough
 
     def fingerprint(self) -> str:
         return self.name
@@ -94,6 +100,22 @@ class _V03GpuPipelineAdapter:
         all_pairs: list[tuple[str, str]] = []
         for it in items:
             cand = it.candidate_response or it.clinical_note
+            if self.adaptive_passthrough and self.tok_cpu.count_tokens(it.reference_context, cand) <= self.max_length:
+                from medjudge.windowing.decomposer import AtomicClaim  # noqa: PLC0415
+                from medjudge.windowing.retriever import EvidenceWindow  # noqa: PLC0415
+
+                cl0 = AtomicClaim(claim_id="c0", text=cand, start_char=0, end_char=len(cand), is_abstention=False)
+                win0 = EvidenceWindow(
+                    claim_id="c0",
+                    window_text=it.reference_context,
+                    sentence_indices=[],
+                    pair_token_count=self.tok_cpu.count_tokens(it.reference_context, cand),
+                    n_reference_sentences=1,
+                )
+                item_claims.append([(cl0, win0)])
+                all_pairs.append((it.reference_context, cand))
+                continue
+
             claims = decompose_clinical_claims(cand, max_claims=6)
             pairs_it: list[tuple[Any, Any]] = []
             for cl in claims:
@@ -101,8 +123,8 @@ class _V03GpuPipelineAdapter:
                     it.reference_context,
                     cl.text,
                     self.tok_cpu,
-                    top_k=TOP_K,
-                    max_pair_tokens=MAX_LENGTH,
+                    top_k=self.top_k,
+                    max_pair_tokens=self.max_length,
                     claim_id=cl.claim_id,
                 )
                 pairs_it.append((cl, win))
@@ -128,7 +150,7 @@ class _V03GpuPipelineAdapter:
                         [p[1] for p in ch],
                         padding=True,
                         truncation=True,
-                        max_length=MAX_LENGTH,
+                        max_length=self.max_length,
                         return_tensors="pt",
                     ).to(device)
                     captured.clear()
@@ -287,30 +309,37 @@ def _load_model_for_eval(model_dir: Path) -> tuple[Any, Any]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Evaluate v0.3 / v0.3.1 dev & zero-shot benchmark.")
-    parser.add_argument("--version", choices=("v030", "v031"), default="v030")
+    parser = argparse.ArgumentParser(description="Evaluate v0.3 / v0.3.1 / v0.3.2 dev & zero-shot benchmark.")
+    parser.add_argument("--version", choices=("v030", "v031", "v032"), default="v030")
     parser.add_argument("--model-dir", type=Path, default=None)
     parser.add_argument("--bundle", type=Path, default=None)
     parser.add_argument("--hybrid-gate", type=Path, default=None)
     parser.add_argument("--out", type=Path, default=None)
     args = parser.parse_args()
     is_v031 = args.version == "v031"
+    is_v032 = args.version == "v032"
+    is_v03x = is_v031 or is_v032
+    max_len = 512 if is_v032 else MAX_LENGTH
+    top_k = 6 if is_v032 else TOP_K
 
     if not torch.cuda.is_available():
         raise RuntimeError("CUDA GPU required for Step 5 benchmark.")
 
-    model_dir = args.model_dir or (
-        Path("artifacts/v03_1_models/seed_42/best_stage2") if is_v031 else MERGED_DIR
-    )
-    bundle_path = args.bundle or (
-        Path("artifacts/v03_dev/v03_1_calibration_bundle.json") if is_v031 else BUNDLE_PATH
-    )
-    hybrid_path = args.hybrid_gate or (
-        Path("artifacts/v03_1_models/hybrid_ood_gate.json") if is_v031 else HYBRID_GATE_PATH
-    )
-    out_path = args.out or (
-        Path("artifacts/v03_dev/v03_1_training_and_calibration_report.json") if is_v031 else OUT_PATH
-    )
+    if is_v032:
+        model_dir = args.model_dir or Path("artifacts/v03_models/v032_seed_42/best_stage2")
+        bundle_path = args.bundle or Path("artifacts/v03_dev/v03_2_calibration_bundle.json")
+        hybrid_path = args.hybrid_gate or Path("artifacts/v03_models/v032_hybrid_ood_gate.json")
+        out_path = args.out or Path("artifacts/v03_dev/v03_2_training_and_calibration_report.json")
+    elif is_v031:
+        model_dir = args.model_dir or Path("artifacts/v03_1_models/seed_42/best_stage2")
+        bundle_path = args.bundle or Path("artifacts/v03_dev/v03_1_calibration_bundle.json")
+        hybrid_path = args.hybrid_gate or Path("artifacts/v03_1_models/hybrid_ood_gate.json")
+        out_path = args.out or Path("artifacts/v03_dev/v03_1_training_and_calibration_report.json")
+    else:
+        model_dir = args.model_dir or MERGED_DIR
+        bundle_path = args.bundle or BUNDLE_PATH
+        hybrid_path = args.hybrid_gate or HYBRID_GATE_PATH
+        out_path = args.out or OUT_PATH
 
     bundle = json.loads(bundle_path.read_text(encoding="utf-8"))
     selected_cal = bundle.get("selected_calibrator", "vector_l2_1.0")
@@ -319,7 +348,7 @@ def main() -> int:
     hybrid_gate = HybridOodGate.model_validate_json(hybrid_path.read_text(encoding="utf-8"))
 
     # Pick strictest certified LTT gate (prefer 0.02 -> 0.03 -> 0.05)
-    ltt_map = bundle["ltt_pooled_d_tau"] if is_v031 else bundle["ltt_natural_d_tau"]
+    ltt_map = bundle["ltt_pooled_d_tau"] if is_v03x else bundle["ltt_natural_d_tau"]
     chosen_alpha = "alpha_0_05"
     for key in ("alpha_0_02", "alpha_0_03", "alpha_0_05"):
         if ltt_map[key]["pass_gate"]["tau"] is not None or ltt_map[key]["fail_gate"]["tau"] is not None:
@@ -334,7 +363,17 @@ def main() -> int:
         tok_path = Path("artifacts/v02_confirmatory/onnx/tokenizer.json")
     tok_cpu = HFTokenizerAdapter(tok_path)
     adapter = _V03GpuPipelineAdapter(
-        mod, tok, tok_cpu, vec_cal, hybrid_gate, tau_pass, tau_fail, scalar_t=scalar_t
+        mod,
+        tok,
+        tok_cpu,
+        vec_cal,
+        hybrid_gate,
+        tau_pass,
+        tau_fail,
+        scalar_t=scalar_t,
+        max_length=max_len,
+        top_k=top_k,
+        adaptive_passthrough=is_v032,
     )
 
     val_ei = _load_stratified_val_ei(tok_cpu, n_target=200)
@@ -348,7 +387,7 @@ def main() -> int:
     medec_self = [it.model_copy(update={"reference_context": it.candidate_response}) for it in medec_empty]
 
     ei_preds = adapter.predict_batch(val_ei)
-    rt_preds = adapter.predict_batch(val_rt) if is_v031 else []
+    rt_preds = adapter.predict_batch(val_rt) if is_v03x else []
     mh_preds = adapter.predict_batch(medhallu)
     cf_syn = run_counterfactual_audit(adapter, BUILTIN_COUNTERFACTUAL_BANK)
     cf_real = run_counterfactual_audit(adapter, ei_swaps)
@@ -360,7 +399,7 @@ def main() -> int:
     torch.cuda.empty_cache()
 
     ei_metrics = _score_predictions(val_ei, ei_preds)
-    rt_metrics = _score_predictions(val_rt, rt_preds) if is_v031 else None
+    rt_metrics = _score_predictions(val_rt, rt_preds) if is_v03x else None
     mh_metrics = _score_predictions(medhallu, mh_preds)
     ei_unk_mask = np.array([it.label == Verdict.UNKNOWN for it in val_ei], dtype=bool)
     mh_unk_mask = np.array([it.label == Verdict.UNKNOWN for it in medhallu], dtype=bool)
@@ -373,11 +412,15 @@ def main() -> int:
 
     shootout_v02 = json.loads(SHOOTOUT_PATH.read_text(encoding="utf-8"))["candidates"][0]
     v02_cf = json.loads(V02_CF_PATH.read_text(encoding="utf-8"))
-    v031_parity_path = Path("artifacts/v03_dev/v03_1_onnx_parity.json")
+    parity_path = (
+        Path("artifacts/v03_dev/v03_2_onnx_parity.json")
+        if is_v032
+        else (Path("artifacts/v03_dev/v03_1_onnx_parity.json") if is_v031 else PARITY_PATH)
+    )
     parity = (
-        json.loads(v031_parity_path.read_text(encoding="utf-8"))
-        if (is_v031 and v031_parity_path.exists())
-        else ({"pending": True} if is_v031 else json.loads(PARITY_PATH.read_text(encoding="utf-8")))
+        json.loads(parity_path.read_text(encoding="utf-8"))
+        if parity_path.exists()
+        else {"pending": True}
     )
 
     gate_1 = bool(ei_metrics["pass_fail_auroc"] >= 0.92 and ei_metrics["raw_fail_recall"] >= 0.85)
@@ -415,7 +458,11 @@ def main() -> int:
         }
 
     report: dict[str, Any] = {
-        "phase": "v0.3.1_phase3c_training_and_calibration_report" if is_v031 else "v0.3.0_phase3b_training_and_calibration_report",
+        "phase": (
+            "v0.3.2_phase3d_training_and_calibration_report"
+            if is_v032
+            else ("v0.3.1_phase3c_training_and_calibration_report" if is_v031 else "v0.3.0_phase3b_training_and_calibration_report")
+        ),
         "non_confirmatory_only": True,
         "model_dir": str(model_dir),
         "selected_calibrator": selected_cal,
@@ -430,7 +477,7 @@ def main() -> int:
             "counterfactuals_real_ei_swaps_n194": v02_cf["real_d_val_g2_ei_swaps"]["whole_doc_direct"]["overall"],
         },
     }
-    if is_v031:
+    if is_v03x:
         report["pilot_dev_gate"] = {
             "gate_1_ei": gate_1,
             "gate_2_counterfactuals": gate_2,
