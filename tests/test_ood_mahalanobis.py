@@ -116,3 +116,41 @@ def test_verbatim_copy_ood_guard_triggers_on_self_reference() -> None:
     assert preds[0].route_state == "escalated_ood"
     assert preds[0].escalation_reason == "verbatim_copy_ood_guard"
     assert preds[0].routed_verdict == "ESCALATE"
+
+
+def test_long_reference_short_claim_id_pair_passes_and_oof_cutoff_controls_fpr() -> None:
+    rng = np.random.default_rng(123)
+    n_per_class = 35
+    embs = np.vstack(
+        [
+            rng.normal(loc=2.0, scale=0.35, size=(n_per_class, 16)),
+            rng.normal(loc=-2.0, scale=0.35, size=(n_per_class, 16)),
+        ]
+    )
+    labels = np.array([0] * n_per_class + [1] * n_per_class, dtype=np.int64)
+    long_ref = (" ".join(f"token{i}" for i in range(2500))) + " Drug A reduced 28-day mortality compared with Drug B."
+    short_claim = "Drug A reduced mortality compared with Drug B."
+    hybrid = HybridOodGate.fit(
+        embs,
+        labels,
+        [long_ref] * (2 * n_per_class),
+        [short_claim] * (2 * n_per_class),
+        quantile=0.95,
+        shrinkage=0.25,
+        use_oof_cutoff=True,
+    )
+    # Candidate-coverage overlap must NOT false-trigger low_overlap_ood_guard on 2,500+ word RCT references
+    is_ood, _, reason = hybrid.check_ood([2.0] * 16, long_ref, short_claim)
+    assert is_ood is False
+    assert reason is None
+
+    # Distant OOD embedding must still be flagged
+    is_ood_far, _, reason_far = hybrid.check_ood([10.0] * 16, long_ref, short_claim)
+    assert is_ood_far is True
+    assert reason_far == "ood_mahalanobis_gate"
+
+    # Unseen ID test batch should have controlled FPR (<= 0.15)
+    unseen_id = rng.normal(loc=2.0, scale=0.35, size=(100, 16))
+    fpr = sum(1 for v in unseen_id if hybrid.check_ood(v, long_ref, short_claim)[0]) / len(unseen_id)
+    assert fpr <= 0.15
+

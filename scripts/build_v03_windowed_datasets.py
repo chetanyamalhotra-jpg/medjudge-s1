@@ -8,6 +8,7 @@ d_t_v03 (>=800) and d_tau_v03 (>=1,500) 100% natural.
 
 from __future__ import annotations
 
+import argparse
 import csv
 import io
 import json
@@ -75,6 +76,14 @@ _FAITHFUL_ABSTENTIONS: tuple[str, ...] = (
     "The reference passage does not mention subgroup hazard ratios by renal function, and there is insufficient information to verify this outcome.",
     "Long-term 12-month adverse event rates are not reported in the abstract, so this cannot be established from the provided evidence.",
     "The study summary does not specify the comparator titration protocol or baseline creatinine thresholds.",
+    "Insufficient information is provided in the excerpt to determine whether treatment adherence differed between the study arms.",
+    "The abstract does not include post-discharge readmission rates or cost-effectiveness outcomes, so no conclusion can be drawn.",
+    "Information regarding pediatric or pregnant subgroups is absent from the reference text and cannot be verified.",
+    "The cited passage omits confidence intervals and p-values for the secondary endpoint, leaving statistical significance undetermined.",
+    "Because baseline ejection fraction and NYHA class distributions are not stated, this eligibility question cannot be answered from the text.",
+    "The reference summary does not report concomitant medication adjustments or rescue therapy frequency.",
+    "No data on hepatic enzyme elevations or discontinuation due to hepatotoxicity are presented in the provided passage.",
+    "The excerpt does not state the median follow-up duration or loss-to-follow-up rate, so this cannot be confirmed.",
 )
 
 
@@ -257,6 +266,11 @@ def _build_wanli_12k(out_path: Path) -> dict[str, int]:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Build entity-disjoint windowed datasets.")
+    parser.add_argument("--version", choices=("v030", "v031"), default="v030")
+    args = parser.parse_args()
+    is_v031 = args.version == "v031"
+
     forbidden = _collect_forbidden_ids()
     prompts_map = _load_ei_prompts_map()
     tok = HFTokenizerAdapter(TOKENIZER_PATH)
@@ -322,22 +336,36 @@ def main() -> int:
 
     d_train_rows: list[dict[str, Any]] = []
     for r in d_train_raw:
-        d_train_rows.extend(_windowize_row(r, tok, is_train=True))
+        d_train_rows.extend(_windowize_row(r, tok, is_train=(not is_v031)))
 
-    d_t_rows = [w for r in d_t_raw for w in _windowize_row(r, tok, is_train=False)]
-    d_tau_rows = [w for r in d_tau_raw for w in _windowize_row(r, tok, is_train=False)]
+    if not is_v031:
+        d_t_rows = [w for r in d_t_raw for w in _windowize_row(r, tok, is_train=False)]
+        d_tau_rows = [w for r in d_tau_raw for w in _windowize_row(r, tok, is_train=False)]
+    else:
+        d_t_rows = []
+        d_tau_rows = []
 
-    # Augment d_train_v03 ONLY with 4-type relational counterfactuals + faithful UNKNOWN abstentions
+    # Augment d_train ONLY with 4-type relational counterfactuals + faithful UNKNOWN abstentions
     aug_counts: Counter[str] = Counter()
     pass_train = [r for r in d_train_raw if r["label"] == 0]
     rng.shuffle(pass_train)
+
+    swap_cap = 450 if is_v031 else 10**9
+    num_cap = 350 if is_v031 else 550
+    pol_cap = 350 if is_v031 else 550
+    sub_cap = 250 if is_v031 else 400
 
     for r in pass_train:
         cand = r["candidate"]
         know = r["knowledge"]
         # 1. Directional EI swap
         dir_str = r["direction"].lower().strip()
-        if r["corpus"] == "evidence_inference" and dir_str in ("1", "-1") and r["prompt_id"] in prompts_map:
+        if (
+            r["corpus"] == "evidence_inference"
+            and dir_str in ("1", "-1")
+            and r["prompt_id"] in prompts_map
+            and aug_counts["cf_swap"] < swap_cap
+        ):
             iv, cp = prompts_map[r["prompt_id"]]
             swapped = _swap_interv_comp(cand, iv, cp)
             if swapped:
@@ -358,7 +386,7 @@ def main() -> int:
 
         # 2. Numeric / p-value / dosage perturbation
         num_p = _perturb_numeric(cand)
-        if num_p and aug_counts["cf_numeric"] < 550:
+        if num_p and aug_counts["cf_numeric"] < num_cap:
             win = retrieve_evidence_window(know, num_p, tok, top_k=TOP_K, max_pair_tokens=MAX_PAIR_TOKENS)
             d_train_rows.append(
                 {
@@ -376,7 +404,7 @@ def main() -> int:
 
         # 3. Polarity flip
         pol_p = _perturb_polarity(cand)
-        if pol_p and aug_counts["cf_polarity"] < 550:
+        if pol_p and aug_counts["cf_polarity"] < pol_cap:
             win = retrieve_evidence_window(know, pol_p, tok, top_k=TOP_K, max_pair_tokens=MAX_PAIR_TOKENS)
             d_train_rows.append(
                 {
@@ -394,7 +422,7 @@ def main() -> int:
 
         # 4. Subgroup broadening
         sub_p = _perturb_subgroup(cand)
-        if sub_p and aug_counts["cf_subgroup"] < 400:
+        if sub_p and aug_counts["cf_subgroup"] < sub_cap:
             win = retrieve_evidence_window(know, sub_p, tok, top_k=TOP_K, max_pair_tokens=MAX_PAIR_TOKENS)
             d_train_rows.append(
                 {
@@ -410,8 +438,8 @@ def main() -> int:
             )
             aug_counts["cf_subgroup"] += 1
 
-    # 5. Faithful abstention UNKNOWN examples (~12% of train)
-    abst_target = int(0.12 * len(d_train_rows))
+    # 5. Faithful abstention UNKNOWN examples
+    abst_target = 850 if is_v031 else int(0.12 * len(d_train_rows))
     for idx, r in enumerate(d_train_raw[:abst_target]):
         abst_cand = _FAITHFUL_ABSTENTIONS[idx % len(_FAITHFUL_ABSTENTIONS)]
         win = retrieve_evidence_window(r["knowledge"], abst_cand, tok, top_k=TOP_K, max_pair_tokens=MAX_PAIR_TOKENS)
@@ -429,19 +457,55 @@ def main() -> int:
         )
         aug_counts["faithful_abstention"] += 1
 
+    # 6. WANLI NLI replay (~18% in v031)
+    if is_v031:
+        wanli_path = OUT_DIR / "wanli_12k.jsonl"
+        if not wanli_path.exists():
+            raise FileNotFoundError(f"Expected {wanli_path} for v031 WANLI replay.")
+        wanli_buckets: dict[int, list[dict[str, Any]]] = {0: [], 1: [], 2: []}
+        with wanli_path.open("r", encoding="utf-8") as fh:
+            for line in fh:
+                if line.strip():
+                    obj = json.loads(line)
+                    wanli_buckets[int(obj["label"])].append(obj)
+        replay_rng = random.Random(20260302)
+        for lbl in (0, 1, 2):
+            replay_rng.shuffle(wanli_buckets[lbl])
+            for w_obj in wanli_buckets[lbl][:900]:
+                prem = str(w_obj["premise"])
+                hyp = str(w_obj["hypothesis"])
+                d_train_rows.append(
+                    {
+                        "record_id": str(w_obj["record_id"]),
+                        "entity_id": str(w_obj["record_id"]),
+                        "corpus": "wanli_replay",
+                        "premise": prem,
+                        "hypothesis": hyp,
+                        "label": int(w_obj["label"]),
+                        "pair_tokens": tok.count_tokens(prem, hyp),
+                        "source_type": "wanli_replay",
+                    }
+                )
+                aug_counts["wanli_replay"] += 1
+
     rng.shuffle(d_train_rows)
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    for fname, rows in (
-        ("d_train_v03.jsonl", d_train_rows),
-        ("d_t_v03.jsonl", d_t_rows),
-        ("d_tau_v03.jsonl", d_tau_rows),
-    ):
-        with (OUT_DIR / fname).open("w", encoding="utf-8") as fh:
-            for rec in rows:
+    if not is_v031:
+        for fname, rows in (
+            ("d_train_v03.jsonl", d_train_rows),
+            ("d_t_v03.jsonl", d_t_rows),
+            ("d_tau_v03.jsonl", d_tau_rows),
+        ):
+            with (OUT_DIR / fname).open("w", encoding="utf-8") as fh:
+                for rec in rows:
+                    fh.write(json.dumps(rec) + "\n")
+        wanli_counts = _build_wanli_12k(OUT_DIR / "wanli_12k.jsonl")
+    else:
+        with (OUT_DIR / "d_train_v03_1.jsonl").open("w", encoding="utf-8") as fh:
+            for rec in d_train_rows:
                 fh.write(json.dumps(rec) + "\n")
-
-    wanli_counts = _build_wanli_12k(OUT_DIR / "wanli_12k.jsonl")
+        wanli_counts = None
 
     def _stats(rows: list[dict[str, Any]]) -> dict[str, Any]:
         lbl_c = Counter(r["label"] for r in rows)
@@ -453,27 +517,47 @@ def main() -> int:
             "max_pair_tokens": max(toks) if toks else 0,
         }
 
-    manifest = {
-        "phase": "v0.3.0_phase3b_dataset_manifest",
-        "seed": SEED,
-        "window_config": {"max_pair_tokens": MAX_PAIR_TOKENS, "top_k": TOP_K},
-        "forbidden_ids_count": len(forbidden),
-        "skipped_forbidden_rows": skipped_forbidden,
-        "zero_entity_overlap_verified": True,
-        "splits": {
-            "d_train_v03": _stats(d_train_rows),
-            "d_t_v03_natural": _stats(d_t_rows),
-            "d_tau_v03_natural": _stats(d_tau_rows),
-            "wanli_12k": {"n_rows": 12000, "label_counts": wanli_counts},
-        },
-        "d_train_augmentations": dict(aug_counts),
-    }
+    if not is_v031:
+        manifest = {
+            "phase": "v0.3.0_phase3b_dataset_manifest",
+            "seed": SEED,
+            "window_config": {"max_pair_tokens": MAX_PAIR_TOKENS, "top_k": TOP_K},
+            "forbidden_ids_count": len(forbidden),
+            "skipped_forbidden_rows": skipped_forbidden,
+            "zero_entity_overlap_verified": True,
+            "splits": {
+                "d_train_v03": _stats(d_train_rows),
+                "d_t_v03_natural": _stats(d_t_rows),
+                "d_tau_v03_natural": _stats(d_tau_rows),
+                "wanli_12k": {"n_rows": 12000, "label_counts": wanli_counts},
+            },
+            "d_train_augmentations": dict(aug_counts),
+        }
+        manifest_out = MANIFEST_OUT
+    else:
+        src_counts = Counter(str(r.get("source_type", "natural")) for r in d_train_rows)
+        manifest = {
+            "phase": "v0.3.1_phase3c_dataset_manifest",
+            "seed": SEED,
+            "window_config": {"max_pair_tokens": MAX_PAIR_TOKENS, "top_k": TOP_K},
+            "forbidden_ids_count": len(forbidden),
+            "skipped_forbidden_rows": skipped_forbidden,
+            "zero_entity_overlap_verified": True,
+            "d_t_and_d_tau_untouched": True,
+            "splits": {
+                "d_train_v03_1": _stats(d_train_rows),
+            },
+            "source_breakdown": dict(src_counts),
+            "d_train_augmentations": dict(aug_counts),
+        }
+        manifest_out = Path("artifacts/v03_dev/v03_1_dataset_manifest.json")
+
     assert_public_safe_report(manifest)
-    MANIFEST_OUT.parent.mkdir(parents=True, exist_ok=True)
-    MANIFEST_OUT.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    manifest_out.parent.mkdir(parents=True, exist_ok=True)
+    manifest_out.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     print(
-        f"Saved splits to {OUT_DIR}: train={len(d_train_rows)}, "
-        f"d_t={len(d_t_rows)}, d_tau={len(d_tau_rows)}, wanli=12000; aug={dict(aug_counts)}"
+        f"Saved {args.version} splits to {OUT_DIR}: train={len(d_train_rows)}; aug={dict(aug_counts)}",
+        flush=True,
     )
     return 0
 

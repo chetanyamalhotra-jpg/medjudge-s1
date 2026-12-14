@@ -8,8 +8,10 @@ os.environ["TOKENIZERS_PARALLELISM"] = "false"
 os.environ["OMP_NUM_THREADS"] = "4"
 os.environ["MKL_NUM_THREADS"] = "4"
 
+import argparse
 import gc
 import json
+import random
 import time
 from collections.abc import Sequence
 from pathlib import Path
@@ -17,6 +19,7 @@ from typing import Any
 
 import numpy as np
 import torch
+from peft import PeftModel
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 from medjudge.audit.adapters import AuditItem, AuditPrediction
@@ -30,11 +33,14 @@ from medjudge.audit.manifest import assert_public_safe_report
 from medjudge.calibration.ood_mahalanobis import HybridOodGate
 from medjudge.calibration.vector_scaling import VectorCalibrator
 from medjudge.schemas.models import AbstentionStatus, Verdict
+from medjudge.tier1.calibration import apply_temperature
 from medjudge.tier1.runtime import HFTokenizerAdapter
 from medjudge.windowing.aggregator import ClaimPrediction, aggregate_claim_predictions
 from medjudge.windowing.decomposer import decompose_clinical_claims
 from medjudge.windowing.retriever import retrieve_evidence_window
 from scripts.benchmark_v03_shootout import (
+    D_VAL_G2_PATH,
+    _load_g2_items,
     _load_medec_subset,
     _load_medhallu_pqa,
     _load_stratified_val_ei,
@@ -62,16 +68,19 @@ class _V03GpuPipelineAdapter:
         model: Any,
         tokenizer: Any,
         tok_cpu: HFTokenizerAdapter,
-        vec_cal: VectorCalibrator,
+        vec_cal: VectorCalibrator | None,
         hybrid_gate: HybridOodGate,
         tau_pass: float | None,
         tau_fail: float | None,
+        *,
+        scalar_t: float | None = None,
     ) -> None:
         self.name = "v03_windowed_gpu_calibrated"
         self.model = model
         self.tokenizer = tokenizer
         self.tok_cpu = tok_cpu
         self.vec_cal = vec_cal
+        self.scalar_t = scalar_t
         self.hybrid_gate = hybrid_gate
         self.tau_pass = tau_pass
         self.tau_fail = tau_fail
@@ -105,7 +114,8 @@ class _V03GpuPipelineAdapter:
         def _hook(_m: Any, inp: tuple[torch.Tensor, ...]) -> None:
             captured.append(inp[0].detach())
 
-        handle = self.model.classifier.register_forward_pre_hook(_hook)
+        clf = self.model.classifier if hasattr(self.model, "classifier") else self.model.base_model.model.classifier
+        handle = clf.register_forward_pre_hook(_hook)
         device = next(self.model.parameters()).device
         lgs_list: list[np.ndarray] = []
         embs_list: list[np.ndarray] = []
@@ -159,7 +169,12 @@ class _V03GpuPipelineAdapter:
                 raw_lg = logits_mat[cur]
                 c_embs.append(embs_mat[cur])
                 cur += 1
-                pr = self.vec_cal.predict_proba(raw_lg)
+                if self.scalar_t is not None:
+                    pr = apply_temperature(raw_lg[None, :], self.scalar_t)[0]
+                elif self.vec_cal is not None:
+                    pr = self.vec_cal.predict_proba(raw_lg)
+                else:
+                    raise ValueError("Either scalar_t or vec_cal must be provided")
                 probs = {"PASS": float(pr[0]), "FAIL": float(pr[1]), "UNKNOWN": float(pr[2])}
                 if cl.is_abstention:
                     v = Verdict.UNKNOWN
@@ -253,15 +268,58 @@ def _ltt_routing_stats(items: Sequence[AuditItem], preds: Sequence[AuditPredicti
     }
 
 
+def _load_model_for_eval(model_dir: Path) -> tuple[Any, Any]:
+    tok = AutoTokenizer.from_pretrained(str(model_dir))
+    adapter_cfg = model_dir / "adapter_config.json"
+    if adapter_cfg.exists():
+        cfg = json.loads(adapter_cfg.read_text(encoding="utf-8"))
+        base_id = str(cfg.get("base_model_name_or_path", "artifacts/v02_modernbert_wanli_nli"))
+        base = AutoModelForSequenceClassification.from_pretrained(
+            base_id, num_labels=3, dtype=torch.bfloat16, attn_implementation="sdpa"
+        )
+        mod = PeftModel.from_pretrained(base, str(model_dir)).merge_and_unload().to("cuda")
+    else:
+        mod = AutoModelForSequenceClassification.from_pretrained(
+            str(model_dir), dtype=torch.bfloat16, attn_implementation="sdpa"
+        ).to("cuda")
+    mod.eval()
+    return mod, tok
+
+
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Evaluate v0.3 / v0.3.1 dev & zero-shot benchmark.")
+    parser.add_argument("--version", choices=("v030", "v031"), default="v030")
+    parser.add_argument("--model-dir", type=Path, default=None)
+    parser.add_argument("--bundle", type=Path, default=None)
+    parser.add_argument("--hybrid-gate", type=Path, default=None)
+    parser.add_argument("--out", type=Path, default=None)
+    args = parser.parse_args()
+    is_v031 = args.version == "v031"
+
     if not torch.cuda.is_available():
         raise RuntimeError("CUDA GPU required for Step 5 benchmark.")
-    bundle = json.loads(BUNDLE_PATH.read_text(encoding="utf-8"))
-    vec_cal = VectorCalibrator.model_validate(bundle["vector_calibrator"])
-    hybrid_gate = HybridOodGate.model_validate_json(HYBRID_GATE_PATH.read_text(encoding="utf-8"))
+
+    model_dir = args.model_dir or (
+        Path("artifacts/v03_1_models/seed_42/best_stage2") if is_v031 else MERGED_DIR
+    )
+    bundle_path = args.bundle or (
+        Path("artifacts/v03_dev/v03_1_calibration_bundle.json") if is_v031 else BUNDLE_PATH
+    )
+    hybrid_path = args.hybrid_gate or (
+        Path("artifacts/v03_1_models/hybrid_ood_gate.json") if is_v031 else HYBRID_GATE_PATH
+    )
+    out_path = args.out or (
+        Path("artifacts/v03_dev/v03_1_training_and_calibration_report.json") if is_v031 else OUT_PATH
+    )
+
+    bundle = json.loads(bundle_path.read_text(encoding="utf-8"))
+    selected_cal = bundle.get("selected_calibrator", "vector_l2_1.0")
+    vec_cal = VectorCalibrator.model_validate(bundle["vector_calibrator"]) if selected_cal != "scalar_T" else None
+    scalar_t = float(bundle["scalar_T"]) if selected_cal == "scalar_T" else None
+    hybrid_gate = HybridOodGate.model_validate_json(hybrid_path.read_text(encoding="utf-8"))
 
     # Pick strictest certified LTT gate (prefer 0.02 -> 0.03 -> 0.05)
-    ltt_map = bundle["ltt_natural_d_tau"]
+    ltt_map = bundle["ltt_pooled_d_tau"] if is_v031 else bundle["ltt_natural_d_tau"]
     chosen_alpha = "alpha_0_05"
     for key in ("alpha_0_02", "alpha_0_03", "alpha_0_05"):
         if ltt_map[key]["pass_gate"]["tau"] is not None or ltt_map[key]["fail_gate"]["tau"] is not None:
@@ -270,21 +328,27 @@ def main() -> int:
     tau_pass = ltt_map[chosen_alpha]["pass_gate"]["tau"]
     tau_fail = ltt_map[chosen_alpha]["fail_gate"]["tau"]
 
-    tok = AutoTokenizer.from_pretrained(str(MERGED_DIR))
-    mod = AutoModelForSequenceClassification.from_pretrained(
-        str(MERGED_DIR), dtype=torch.bfloat16, attn_implementation="sdpa"
-    ).to("cuda")
-    mod.eval()
-    tok_cpu = HFTokenizerAdapter(MERGED_DIR / "tokenizer.json")
-    adapter = _V03GpuPipelineAdapter(mod, tok, tok_cpu, vec_cal, hybrid_gate, tau_pass, tau_fail)
+    mod, tok = _load_model_for_eval(model_dir)
+    tok_path = model_dir / "tokenizer.json"
+    if not tok_path.exists():
+        tok_path = Path("artifacts/v02_confirmatory/onnx/tokenizer.json")
+    tok_cpu = HFTokenizerAdapter(tok_path)
+    adapter = _V03GpuPipelineAdapter(
+        mod, tok, tok_cpu, vec_cal, hybrid_gate, tau_pass, tau_fail, scalar_t=scalar_t
+    )
 
     val_ei = _load_stratified_val_ei(tok_cpu, n_target=200)
+    all_rt = _load_g2_items(D_VAL_G2_PATH, corpus_filter="ragtruth")
+    rt_rng = random.Random(20260301)
+    rt_rng.shuffle(all_rt)
+    val_rt = all_rt[:200]
     medhallu = _load_medhallu_pqa()
     ei_swaps = load_counterfactual_cases_jsonl(EI_SWAPS_PATH)
     medec_empty = _load_medec_subset(n_target=200)
     medec_self = [it.model_copy(update={"reference_context": it.candidate_response}) for it in medec_empty]
 
     ei_preds = adapter.predict_batch(val_ei)
+    rt_preds = adapter.predict_batch(val_rt) if is_v031 else []
     mh_preds = adapter.predict_batch(medhallu)
     cf_syn = run_counterfactual_audit(adapter, BUILTIN_COUNTERFACTUAL_BANK)
     cf_real = run_counterfactual_audit(adapter, ei_swaps)
@@ -296,43 +360,69 @@ def main() -> int:
     torch.cuda.empty_cache()
 
     ei_metrics = _score_predictions(val_ei, ei_preds)
+    rt_metrics = _score_predictions(val_rt, rt_preds) if is_v031 else None
     mh_metrics = _score_predictions(medhallu, mh_preds)
     ei_unk_mask = np.array([it.label == Verdict.UNKNOWN for it in val_ei], dtype=bool)
     mh_unk_mask = np.array([it.label == Verdict.UNKNOWN for it in medhallu], dtype=bool)
     ei_unk_rec = round(float(np.mean([ei_preds[i].verdict == Verdict.UNKNOWN for i in np.where(ei_unk_mask)[0]])), 4) if np.any(ei_unk_mask) else None
     mh_unk_rec = round(float(np.mean([mh_preds[i].verdict == Verdict.UNKNOWN for i in np.where(mh_unk_mask)[0]])), 4) if np.any(mh_unk_mask) else None
 
+    ei_ood_fpr = round(sum(1 for p in ei_preds if p.route_state == "escalated_ood") / len(ei_preds), 4)
+    med_e_rate = round(sum(1 for p in med_e_preds if p.route_state == "escalated_ood") / len(med_e_preds), 4)
+    med_s_rate = round(sum(1 for p in med_s_preds if p.route_state == "escalated_ood") / len(med_s_preds), 4)
+
     shootout_v02 = json.loads(SHOOTOUT_PATH.read_text(encoding="utf-8"))["candidates"][0]
     v02_cf = json.loads(V02_CF_PATH.read_text(encoding="utf-8"))
-    parity = json.loads(PARITY_PATH.read_text(encoding="utf-8"))
+    v031_parity_path = Path("artifacts/v03_dev/v03_1_onnx_parity.json")
+    parity = (
+        json.loads(v031_parity_path.read_text(encoding="utf-8"))
+        if (is_v031 and v031_parity_path.exists())
+        else ({"pending": True} if is_v031 else json.loads(PARITY_PATH.read_text(encoding="utf-8")))
+    )
 
-    report = {
-        "phase": "v0.3.0_phase3b_training_and_calibration_report",
+    gate_1 = bool(ei_metrics["pass_fail_auroc"] >= 0.92 and ei_metrics["raw_fail_recall"] >= 0.85)
+    gate_2 = bool(cf_real["overall"]["expected_flip_rate"] >= 0.85 and cf_syn["overall"]["expected_flip_rate"] >= 0.80)
+    gate_3 = bool(mh_metrics["pass_fail_auroc"] >= 0.75 and mh_metrics["raw_fail_recall"] >= 0.45)
+    gate_4 = bool(ei_ood_fpr <= 0.10 and med_e_rate >= 0.95 and med_s_rate >= 0.95)
+    all_gates_passed = gate_1 and gate_2 and gate_3 and gate_4
+
+    dev_block: dict[str, Any] = {
+        "d_val_ei_n200": {
+            **ei_metrics,
+            "unknown_recall": ei_unk_rec,
+            "hybrid_ood_fpr": ei_ood_fpr,
+            "ltt_routing": _ltt_routing_stats(val_ei, ei_preds),
+            "cpu_onnx_n32_p50_ms": parity.get("cpu_onnx_p50_ms_per_item"),
+        },
+        "medhallu_pqa_labeled_n212_zeroshot": {
+            **mh_metrics,
+            "unknown_recall": mh_unk_rec,
+            "ltt_routing": _ltt_routing_stats(medhallu, mh_preds),
+        },
+        "counterfactuals_synthetic_n20": cf_syn["overall"],
+        "counterfactuals_real_ei_swaps_n194": cf_real["overall"],
+        "medec_ms_ood_n200": {
+            "empty_reference_ood_flagged_rate": med_e_rate,
+            "empty_reference_auto_pass_count": sum(1 for p in med_e_preds if p.routed_verdict == "auto_PASS"),
+            "self_reference_ood_flagged_rate": med_s_rate,
+            "self_reference_auto_pass_count": sum(1 for p in med_s_preds if p.routed_verdict == "auto_PASS"),
+        },
+    }
+    if rt_metrics is not None:
+        dev_block["d_val_ragtruth_n200"] = {
+            **rt_metrics,
+            "ltt_routing": _ltt_routing_stats(val_rt, rt_preds),
+        }
+
+    report: dict[str, Any] = {
+        "phase": "v0.3.1_phase3c_training_and_calibration_report" if is_v031 else "v0.3.0_phase3b_training_and_calibration_report",
         "non_confirmatory_only": True,
+        "model_dir": str(model_dir),
+        "selected_calibrator": selected_cal,
         "chosen_ltt_alpha": chosen_alpha,
         "chosen_thresholds": {"tau_pass": tau_pass, "tau_fail": tau_fail},
         "onnx_parity_and_latency": parity,
-        "v03_dev_metrics": {
-            "d_val_ei_n200": {
-                **ei_metrics,
-                "unknown_recall": ei_unk_rec,
-                "ltt_routing": _ltt_routing_stats(val_ei, ei_preds),
-                "cpu_onnx_n32_p50_ms": parity["cpu_onnx_p50_ms_per_item"],
-            },
-            "medhallu_pqa_labeled_n212_zeroshot": {
-                **mh_metrics,
-                "unknown_recall": mh_unk_rec,
-                "ltt_routing": _ltt_routing_stats(medhallu, mh_preds),
-            },
-            "counterfactuals_synthetic_n20": cf_syn["overall"],
-            "counterfactuals_real_ei_swaps_n194": cf_real["overall"],
-            "medec_ms_ood_n200": {
-                "empty_reference_ood_flagged_rate": round(sum(1 for p in med_e_preds if p.route_state == "escalated_ood") / len(med_e_preds), 4),
-                "empty_reference_auto_pass_count": sum(1 for p in med_e_preds if p.routed_verdict == "auto_PASS"),
-                "self_reference_ood_flagged_rate": round(sum(1 for p in med_s_preds if p.route_state == "escalated_ood") / len(med_s_preds), 4),
-                "self_reference_auto_pass_count": sum(1 for p in med_s_preds if p.routed_verdict == "auto_PASS"),
-            },
-        },
+        "v03_dev_metrics": dev_block,
         "v02_reference_baselines": {
             "d_val_ei_n200": shootout_v02["d_val_ei_n200"],
             "medhallu_pqa_labeled_n212": shootout_v02["medhallu_pqa_labeled_n212"],
@@ -340,13 +430,23 @@ def main() -> int:
             "counterfactuals_real_ei_swaps_n194": v02_cf["real_d_val_g2_ei_swaps"]["whole_doc_direct"]["overall"],
         },
     }
+    if is_v031:
+        report["pilot_dev_gate"] = {
+            "gate_1_ei": gate_1,
+            "gate_2_counterfactuals": gate_2,
+            "gate_3_medhallu": gate_3,
+            "gate_4_ood": gate_4,
+            "all_gates_passed": all_gates_passed,
+        }
     assert_public_safe_report(report)
-    OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUT_PATH.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(
-        f"Saved {OUT_PATH}; EI AUROC={ei_metrics['pass_fail_auroc']} (v0.2={shootout_v02['d_val_ei_n200']['pass_fail_auroc']}), "
+        f"Saved {out_path}; EI AUROC={ei_metrics['pass_fail_auroc']} (v0.2={shootout_v02['d_val_ei_n200']['pass_fail_auroc']}), "
         f"MH AUROC={mh_metrics['pass_fail_auroc']} FAIL_rec={mh_metrics['raw_fail_recall']}, "
-        f"RealSwap={cf_real['overall']['expected_flip_rate']} (v0.2={v02_cf['real_d_val_g2_ei_swaps']['whole_doc_direct']['overall']['expected_flip_rate']})"
+        f"RealSwap={cf_real['overall']['expected_flip_rate']} SynCF={cf_syn['overall']['expected_flip_rate']} "
+        f"OOD_FPR={ei_ood_fpr} GATES={all_gates_passed}",
+        flush=True,
     )
     return 0
 

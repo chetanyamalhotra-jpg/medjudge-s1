@@ -72,11 +72,12 @@ def _select_ltt_single_class(
     # Sort descending from strictest threshold so fixed-sequence testing avoids Bonferroni loss
     sorted_grid = sorted((float(g) for g in grid), reverse=True)
 
-    # Label-free covariate filter: only test thresholds with n_accepted(X) >= min_accepted
+    # Label-free covariate filter: only test thresholds with n_accepted(X) >= max(min_accepted, min_zero_n)
+    effective_min_n = max(int(min_accepted), int(min_zero_n))
     eligible_grid: list[float] = []
     for tau in sorted_grid:
         sel = (class_probs >= tau) & (other_class_probs < tau)
-        if int(np.sum(sel)) >= min_accepted:
+        if int(np.sum(sel)) >= effective_min_n:
             eligible_grid.append(tau)
 
     if not eligible_grid:
@@ -118,6 +119,7 @@ def _select_ltt_single_class(
             break
 
     if best_tau is None:
+        first_sel = (class_probs >= eligible_grid[0]) & (other_class_probs < eligible_grid[0])
         return LttThresholdResult(
             tau=None,
             certified_abstention=True,
@@ -126,9 +128,8 @@ def _select_ltt_single_class(
             delta_conf=delta_conf,
             min_accepted=min_accepted,
             min_n_zero_error_required=min_zero_n,
-            n_accepted=int(
-                np.sum((class_probs >= eligible_grid[0]) & (other_class_probs < eligible_grid[0]))
-            ),
+            n_accepted=int(np.sum(first_sel)),
+            n_errors=int(np.sum(errors_mask[first_sel])),
             n_grid_tested=tested,
         )
 

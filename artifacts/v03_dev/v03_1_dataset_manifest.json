@@ -1,0 +1,41 @@
+{
+  "phase": "v0.3.1_phase3c_dataset_manifest",
+  "seed": 20260301,
+  "window_config": {
+    "max_pair_tokens": 384,
+    "top_k": 4
+  },
+  "forbidden_ids_count": 4432,
+  "skipped_forbidden_rows": 0,
+  "zero_entity_overlap_verified": true,
+  "d_t_and_d_tau_untouched": true,
+  "splits": {
+    "d_train_v03_1": {
+      "n_rows": 15759,
+      "label_counts": {
+        "0": 7679,
+        "1": 4662,
+        "2": 3418
+      },
+      "mean_pair_tokens": 204.8,
+      "max_pair_tokens": 482
+    }
+  },
+  "source_breakdown": {
+    "natural": 11100,
+    "faithful_abstention": 850,
+    "wanli_replay": 2700,
+    "cf_polarity": 350,
+    "cf_swap": 450,
+    "cf_numeric": 305,
+    "cf_subgroup": 4
+  },
+  "d_train_augmentations": {
+    "cf_numeric": 305,
+    "cf_swap": 450,
+    "cf_polarity": 350,
+    "cf_subgroup": 4,
+    "faithful_abstention": 850,
+    "wanli_replay": 2700
+  }
+}

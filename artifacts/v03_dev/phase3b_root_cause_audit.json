@@ -1,0 +1,267 @@
+{
+  "audit": "phase3b_root_cause_audit",
+  "elapsed_sec": 60.77,
+  "calibration_bundle_params": {
+    "scalar_T": 12.1825,
+    "vector_weights": [
+      0.05,
+      0.9071,
+      0.5027
+    ],
+    "vector_bias": [
+      1.6883,
+      -0.9442,
+      -0.744
+    ]
+  },
+  "merged_v03_audit": {
+    "d_val_ei_windowed": {
+      "raw": {
+        "n": 200,
+        "accuracy": 0.835,
+        "pass_fail_auroc": 0.9301,
+        "pass_recall": 0.7426,
+        "fail_recall": 0.9186,
+        "unknown_recall": 1.0,
+        "pred_counts": {
+          "PASS": 82,
+          "FAIL": 105,
+          "UNKNOWN": 13
+        }
+      },
+      "scalar_T": {
+        "n": 200,
+        "accuracy": 0.835,
+        "pass_fail_auroc": 0.9305,
+        "pass_recall": 0.7426,
+        "fail_recall": 0.9186,
+        "unknown_recall": 1.0,
+        "pred_counts": {
+          "PASS": 82,
+          "FAIL": 105,
+          "UNKNOWN": 13
+        }
+      },
+      "vector_cal": {
+        "n": 200,
+        "accuracy": 0.8,
+        "pass_fail_auroc": 0.9268,
+        "pass_recall": 0.8812,
+        "fail_recall": 0.7442,
+        "unknown_recall": 0.5385,
+        "pred_counts": {
+          "PASS": 117,
+          "FAIL": 76,
+          "UNKNOWN": 7
+        }
+      }
+    },
+    "medhallu_windowed": {
+      "raw": {
+        "n": 212,
+        "accuracy": 0.5142,
+        "pass_fail_auroc": 0.5432,
+        "pass_recall": 0.8061,
+        "fail_recall": 0.2347,
+        "unknown_recall": 0.4375,
+        "pred_counts": {
+          "PASS": 162,
+          "FAIL": 42,
+          "UNKNOWN": 8
+        }
+      },
+      "scalar_T": {
+        "n": 212,
+        "accuracy": 0.5142,
+        "pass_fail_auroc": 0.5479,
+        "pass_recall": 0.8061,
+        "fail_recall": 0.2347,
+        "unknown_recall": 0.4375,
+        "pred_counts": {
+          "PASS": 162,
+          "FAIL": 42,
+          "UNKNOWN": 8
+        }
+      },
+      "vector_cal": {
+        "n": 212,
+        "accuracy": 0.5094,
+        "pass_fail_auroc": 0.4983,
+        "pass_recall": 0.9898,
+        "fail_recall": 0.102,
+        "unknown_recall": 0.0625,
+        "pred_counts": {
+          "PASS": 200,
+          "FAIL": 11,
+          "UNKNOWN": 1
+        }
+      }
+    },
+    "medhallu_direct": {
+      "raw": {
+        "n": 212,
+        "accuracy": 0.4575,
+        "pass_fail_auroc": 0.5098,
+        "pass_recall": 0.5204,
+        "fail_recall": 0.3776,
+        "unknown_recall": 0.5625,
+        "pred_counts": {
+          "PASS": 106,
+          "FAIL": 61,
+          "UNKNOWN": 45
+        }
+      },
+      "scalar_T": {
+        "n": 212,
+        "accuracy": 0.4575,
+        "pass_fail_auroc": 0.5181,
+        "pass_recall": 0.5204,
+        "fail_recall": 0.3776,
+        "unknown_recall": 0.5625,
+        "pred_counts": {
+          "PASS": 106,
+          "FAIL": 61,
+          "UNKNOWN": 45
+        }
+      },
+      "vector_cal": {
+        "n": 212,
+        "accuracy": 0.5236,
+        "pass_fail_auroc": 0.6001,
+        "pass_recall": 1.0,
+        "fail_recall": 0.1122,
+        "unknown_recall": 0.125,
+        "pred_counts": {
+          "PASS": 199,
+          "FAIL": 11,
+          "UNKNOWN": 2
+        }
+      }
+    },
+    "synthetic_cf": {
+      "raw": {
+        "n_cases": 20,
+        "base_predicted_pass": 20,
+        "expected_flip_rate": 0.8,
+        "cf_predicted_fail": 16,
+        "cf_predicted_pass": 4
+      },
+      "scalar_T": {
+        "n_cases": 20,
+        "base_predicted_pass": 20,
+        "expected_flip_rate": 0.8,
+        "cf_predicted_fail": 16,
+        "cf_predicted_pass": 4
+      },
+      "vector_cal": {
+        "n_cases": 20,
+        "base_predicted_pass": 20,
+        "expected_flip_rate": 0.45,
+        "cf_predicted_fail": 9,
+        "cf_predicted_pass": 11
+      }
+    }
+  },
+  "stage1_wanli_audit": {
+    "present": true,
+    "medhallu_windowed_raw": {
+      "n": 212,
+      "accuracy": 0.5236,
+      "pass_fail_auroc": 0.493,
+      "pass_recall": 0.398,
+      "fail_recall": 0.6224,
+      "unknown_recall": 0.6875,
+      "pred_counts": {
+        "PASS": 78,
+        "FAIL": 120,
+        "UNKNOWN": 14
+      }
+    },
+    "medhallu_direct_raw": {
+      "n": 212,
+      "accuracy": 0.5142,
+      "pass_fail_auroc": 0.5338,
+      "pass_recall": 0.2959,
+      "fail_recall": 0.7347,
+      "unknown_recall": 0.5,
+      "pred_counts": {
+        "PASS": 61,
+        "FAIL": 142,
+        "UNKNOWN": 9
+      }
+    },
+    "d_val_ei_windowed_raw": {
+      "n": 200,
+      "accuracy": 0.54,
+      "pass_fail_auroc": 0.6346,
+      "pass_recall": 0.396,
+      "fail_recall": 0.7907,
+      "unknown_recall": 0.0,
+      "pred_counts": {
+        "PASS": 61,
+        "FAIL": 139,
+        "UNKNOWN": 0
+      }
+    }
+  },
+  "ood_gate_decomposition": {
+    "d_val_ei": {
+      "n": 200,
+      "full_ref_reasons": {
+        "low_overlap_ood_guard": 76,
+        "in_distribution": 97,
+        "ood_mahalanobis_gate": 27
+      },
+      "full_ref_ood_rate": 0.515,
+      "window_ref_reasons": {
+        "in_distribution": 136,
+        "ood_mahalanobis_gate": 64
+      },
+      "window_ref_ood_rate": 0.32,
+      "full_ref_jaccard_p10_p50": [
+        0.0096,
+        0.0411
+      ],
+      "window_ref_jaccard_p10_p50": [
+        0.0811,
+        0.1901
+      ],
+      "mahalanobis_p50_p90_p95": [
+        390.5761,
+        647.2461,
+        768.5648
+      ],
+      "mahalanobis_threshold": 0.0
+    },
+    "medec_ms": {
+      "n": 200,
+      "full_ref_reasons": {
+        "empty_reference_ood_guard": 200
+      },
+      "full_ref_ood_rate": 1.0,
+      "window_ref_reasons": {
+        "empty_reference_ood_guard": 200
+      },
+      "window_ref_ood_rate": 1.0,
+      "full_ref_jaccard_p10_p50": [
+        0.0,
+        0.0
+      ],
+      "window_ref_jaccard_p10_p50": [
+        0.0,
+        0.0
+      ],
+      "mahalanobis_p50_p90_p95": [
+        1309.4188,
+        1581.5695,
+        1730.2559
+      ],
+      "mahalanobis_threshold": 0.0
+    }
+  },
+  "diagnosis_summary": {
+    "medhallu_collapse": "Phase 3B seed_42/stage1_wanli (12k rows, 1 epoch, bf16 weights) reached only 0.4930 windowed / 0.5338 direct MedHallu AUROC vs 0.6731 for full-103k v02_modernbert_wanli_nli, compounded by Stage-2 overfitting (scalar_T=12.18) and VectorCalibrator distortion (0.5432 -> 0.4983).",
+    "cf_and_fail_recall_drop": "Unregularized VectorCalibrator (weights=[0.05, 0.9071, 0.5027], bias=[+1.6883, -0.9442, -0.7440]) crushed Synthetic CF (0.8000 raw/scalar_T -> 0.4500) and EI FAIL recall (0.9186 -> 0.7442).",
+    "ood_fpr_source": "51.5% d_val_ei FPR decomposed into 38.0% (76/200) low_overlap_ood_guard from symmetric Jaccard on long RCT references (0/200 on windowed refs) + 13.5% (27/200; 32.0% on windowed refs) from in-sample Mahalanobis cutoff."
+  }
+}

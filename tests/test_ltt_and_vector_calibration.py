@@ -60,3 +60,37 @@ def test_ltt_clopper_pearson_ucb_and_certified_abstention() -> None:
     assert res_clean.pass_gate.tau is not None
     assert res_clean.pass_gate.clopper_pearson_ucb is not None
     assert res_clean.pass_gate.clopper_pearson_ucb <= 0.02
+
+
+def test_vector_scaling_l2_regularization_prevents_weight_collapse() -> None:
+    rng = np.random.default_rng(19)
+    n = 300
+    labels = np.array([0] * 100 + [1] * 100 + [2] * 100, dtype=np.int64)
+    logits = np.zeros((n, 3), dtype=np.float64)
+    for i, y in enumerate(labels):
+        logits[i, y] = 2.0
+        logits[i] += rng.normal(0.0, 0.4, size=3)
+
+    cal = VectorCalibrator.fit(logits, labels, l2_reg=1.0)
+    assert min(cal.weights) >= 0.4
+    assert max(abs(b) for b in cal.bias) <= 1.0
+
+
+def test_ltt_skips_uncertifiable_high_thresholds_under_label_free_power_filter() -> None:
+    # 55 items at 0.99 (< min_zero_n=149 at alpha=0.02) + 150 items at 0.95 (PASS) + 10 items at 0.90 (FAIL)
+    probs = np.vstack(
+        [
+            np.tile(np.array([[0.99, 0.005, 0.005]]), (55, 1)),
+            np.tile(np.array([[0.95, 0.03, 0.02]]), (150, 1)),
+            np.tile(np.array([[0.90, 0.06, 0.04]]), (10, 1)),
+        ]
+    )
+    labels = np.array([0] * 205 + [1] * 10, dtype=np.int64)
+    res = fit_ltt_thresholds(probs, labels, alpha_risk=0.02, delta_conf=0.05, min_accepted=50)
+    assert res.pass_gate.certified_abstention is False
+    assert res.pass_gate.tau == 0.905
+    assert res.pass_gate.n_accepted == 205
+    assert res.pass_gate.clopper_pearson_ucb is not None
+    assert res.pass_gate.clopper_pearson_ucb <= 0.02
+
+
