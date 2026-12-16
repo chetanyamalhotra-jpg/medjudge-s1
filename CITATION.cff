@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use MedJudge-S1 in your research, please cite it using this metadata."
+title: "MedJudge-S1: Calibrated Local System One Medical AI Evaluation Classifier"
+type: software
+authors:
+  - family-names: Malhotra
+    given-names: Chetanya
+repository-code: "https://github.com/chetanyamalhotra-jpg/medjudge-s1"
+url: "https://doi.org/10.17605/OSF.IO/JZDVN"
+license: MIT
+version: "0.3.2"

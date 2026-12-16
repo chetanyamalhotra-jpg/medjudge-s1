@@ -1,6 +1,20 @@
 # MedJudge-S1 (`medjudge`)
 
-**MedJudge-S1 (v0.1.0)** is an open-source, locally runnable **calibrated paper-QA grounding classifier inside a 4-tier BYOK (Bring Your Own Key) medical evaluation harness**.
+[![CI](https://github.com/chetanyamalhotra-jpg/medjudge-s1/actions/workflows/ci.yml/badge.svg)](https://github.com/chetanyamalhotra-jpg/medjudge-s1/actions/workflows/ci.yml)
+[![OSF Preregistration](https://img.shields.io/badge/OSF-10.17605%2FOSF.IO%2FJZDVN-blue)](https://doi.org/10.17605/OSF.IO/JZDVN)
+
+**MedJudge-S1** (`v0.2.0` confirmatory release; `v0.3.2` active development) is an open-source, locally runnable **calibrated paper-QA grounding classifier inside a 4-tier BYOK (Bring Your Own Key) medical evaluation harness**.
+
+## v0.2.0 Confirmatory Results Summary
+
+Across the locked post-OSF confirmatory suite (H1a–H4, [OSF preregistration](https://doi.org/10.17605/OSF.IO/JZDVN)), `MedJudge-S1 v0.2.0` acts as a **narrow, conservative escalation router**:
+
+- **Biomedical Direction Verification (`Evidence Inference 2.0`, `n = 534`):** `PASS/FAIL` AUROC `0.9370`, Anti-Prior AUROC `0.8861`, Evidence-Shuffle drop `0.3854` (3-class Macro-F1 `0.8645`).
+- **General-Domain Transfer (`RAGTruth`, `n = 957`):** Weak transfer (`PASS/FAIL` AUROC `0.6920`, `0.00%` local automation under primary global thresholds).
+- **OOD & Adversarial Gating (`MEDEC-MS`, `n = 597`):** `0/597` false passes (`energy_score` AUROC `0.9960` vs. `Evidence Inference`), and `0/132` strict confirmatory (`0/298` pooled) attack-induced auto-PASS verdicts under prompt injection.
+- **Prospective Blinded Clinician Gold (`n = 60`):** `8.33%` local coverage (`5/5` accurate, `0/5` false pass) with `0.00` pp accuracy delta vs. always-Tier-2 (`70.00%`).
+
+See [docs/CONFIRMATORY_RESULTS_v02.md](docs/CONFIRMATORY_RESULTS_v02.md) for full tables, caveats, and protocol deviations.
 
 Instead of asking a 150M-parameter model to judge an entire clinical consultation, MedJudge-S1 evaluates **atomic clinical propositions** and emits a **Tri-State verdict (`PASS` | `FAIL` | `UNKNOWN`)**, calibrated probabilities, a `SufficiencyManifest`, and evidence spans—paired with deterministic Tier 0 verifiers, a `GlobalContextCapsule` pinned-header slicer, and asymmetric confidence-gated escalation (plus `force_tier2` safety overrides) to a Tier 2 frontier LLM-as-a-Judge.
 
@@ -31,16 +45,32 @@ See [MODEL_CARD.md](MODEL_CARD.md) and [DATASETS.md](DATASETS.md) for full canon
 
 ### Inference & `/v1/systemone` API (Zero PyTorch)
 
-```powershell
+#### POSIX (macOS / Linux) or `uv`
+
+```bash
 uv venv --python 3.11
-.\.venv\Scripts\python.exe -m pip --version
-uv pip install --python .\.venv\Scripts\python.exe -e ".[dev]"
+source .venv/bin/activate
+uv pip install -e ".[dev]"
 
 # Verify calibrated INT8 ONNX via /v1/systemone (zero PyTorch)
-.\.venv\Scripts\python.exe scripts/serve_systemone.py --smoke-test
+python scripts/serve_systemone.py --smoke-test
 
 # Start FastAPI server
-.\.venv\Scripts\python.exe scripts/serve_systemone.py --host 127.0.0.1 --port 8000
+python scripts/serve_systemone.py --host 127.0.0.1 --port 8000
+```
+
+#### Windows (PowerShell)
+
+```powershell
+uv venv --python 3.11
+.\.venv\Scripts\Activate.ps1
+uv pip install -e ".[dev]"
+
+# Verify calibrated INT8 ONNX via /v1/systemone (zero PyTorch)
+python scripts/serve_systemone.py --smoke-test
+
+# Start FastAPI server
+python scripts/serve_systemone.py --host 127.0.0.1 --port 8000
 ```
 
 ### Optional Training & Export Stack (Windows 11, RTX 3050 4 GB)
@@ -56,7 +86,7 @@ uv pip install --python .\.venv\Scripts\python.exe "transformers>=4.48.0" "peft>
 
 ## Running Tests & Lint
 
-```powershell
-.\.venv\Scripts\pytest.exe -v
-.\.venv\Scripts\ruff.exe check medjudge tests scripts
+```bash
+pytest -q
+ruff check medjudge tests
 ```

@@ -4,13 +4,13 @@ build-backend = "hatchling.build"
 
 [project]
 name = "medjudge"
-version = "0.1.0"
+version = "0.3.2"
 description = "MedJudge-S1: Calibrated local System One medical AI evaluation classifier and 4-tier BYOK evaluation harness"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11,<3.14"
 authors = [
-  { name = "MedJudge-S1 Contributors" },
+  { name = "Chetanya Malhotra" },
 ]
 keywords = ["medical-ai", "evaluation", "system-one", "onnx", "calibration", "clinical-nlp"]
 dependencies = [
@@ -24,6 +24,11 @@ dependencies = [
   "uvicorn>=0.30.0",
   "scipy>=1.13.0",
 ]
+
+[project.urls]
+Homepage = "https://doi.org/10.17605/OSF.IO/JZDVN"
+Repository = "https://github.com/chetanyamalhotra-jpg/medjudge-s1"
+Issues = "https://github.com/chetanyamalhotra-jpg/medjudge-s1/issues"
 
 [project.optional-dependencies]
 training = [
