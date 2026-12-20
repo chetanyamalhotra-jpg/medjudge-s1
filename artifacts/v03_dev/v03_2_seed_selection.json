@@ -1,0 +1,40 @@
+{
+  "phase": "v0.3.2_phase3d_seed_selection",
+  "selection_formula": "0.45 * EI_AUROC + 0.25 * RT_AUROC + 0.15 * EI_MacroF1 + 0.15 * Real_EI_Swap_Flip",
+  "best_seed": 2026,
+  "best_adapter_dir": "artifacts\\v03_models\\v032_seed_2026\\best_stage2",
+  "per_seed": [
+    {
+      "seed": 42,
+      "ei_auroc": 0.9049,
+      "rt_auroc": 0.637,
+      "ei_macro_f1": 0.8124,
+      "swap_flip": 0.9568,
+      "dev_score": 0.8318,
+      "step": 615,
+      "stage1_checkpoint": "artifacts\\v02_modernbert_wanli_nli"
+    },
+    {
+      "seed": 2026,
+      "ei_auroc": 0.913,
+      "rt_auroc": 0.6688,
+      "ei_macro_f1": 0.8269,
+      "swap_flip": 0.9408,
+      "dev_score": 0.8432,
+      "step": 861,
+      "stage1_checkpoint": "artifacts\\v02_modernbert_wanli_nli"
+    }
+  ],
+  "aggregate": {
+    "ei_auroc_mean": 0.909,
+    "ei_auroc_std": 0.004,
+    "rt_auroc_mean": 0.6529,
+    "rt_auroc_std": 0.0159,
+    "ei_macro_f1_mean": 0.8196,
+    "ei_macro_f1_std": 0.0072,
+    "swap_flip_mean": 0.9488,
+    "swap_flip_std": 0.008,
+    "dev_score_mean": 0.8375,
+    "dev_score_std": 0.0057
+  }
+}

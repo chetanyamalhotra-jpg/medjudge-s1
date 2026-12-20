@@ -429,6 +429,20 @@ def main() -> int:
     gate_4 = bool(ei_ood_fpr <= 0.10 and med_e_rate >= 0.95 and med_s_rate >= 0.95)
     all_gates_passed = gate_1 and gate_2 and gate_3 and gate_4
 
+    # Stratified d_val_g2 EI breakdown (<= 1,024 vs > 1,024 vs All)
+    le_idx = [i for i, it in enumerate(val_ei) if not it.metadata.get("gt_1024", False)]
+    gt_idx = [i for i, it in enumerate(val_ei) if bool(it.metadata.get("gt_1024", False))]
+    ei_le_metrics = (
+        _score_predictions([val_ei[i] for i in le_idx], [ei_preds[i] for i in le_idx])
+        if le_idx
+        else None
+    )
+    ei_gt_metrics = (
+        _score_predictions([val_ei[i] for i in gt_idx], [ei_preds[i] for i in gt_idx])
+        if gt_idx
+        else None
+    )
+
     dev_block: dict[str, Any] = {
         "d_val_ei_n200": {
             **ei_metrics,
@@ -436,6 +450,11 @@ def main() -> int:
             "hybrid_ood_fpr": ei_ood_fpr,
             "ltt_routing": _ltt_routing_stats(val_ei, ei_preds),
             "cpu_onnx_n32_p50_ms": parity.get("cpu_onnx_p50_ms_per_item"),
+        },
+        "d_val_ei_length_breakdown": {
+            "le_1024": ei_le_metrics,
+            "gt_1024": ei_gt_metrics,
+            "all": ei_metrics,
         },
         "medhallu_pqa_labeled_n212_zeroshot": {
             **mh_metrics,

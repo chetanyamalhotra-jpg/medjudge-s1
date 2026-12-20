@@ -1,0 +1,27 @@
+{
+  "phase": "v0.3.2_phase3e_onnx_parity",
+  "best_seed": 2026,
+  "base_model_id": "artifacts\\v02_modernbert_wanli_nli",
+  "onnx_path": "artifacts\\v03_models\\model_v032_fp32.onnx",
+  "onnx_sha256": "3ce6596a96dbcc630b02d7e5386779fa12940b83a16ae8285e730fa6b501710e",
+  "onnx_size_mb": 571.34,
+  "max_length": 512,
+  "top_k": 6,
+  "onnx_outputs": [
+    "logits",
+    "pooled_embedding"
+  ],
+  "opset_version": 17,
+  "n_parity_items": 32,
+  "max_abs_logit_diff": 6.44e-06,
+  "max_abs_embedding_diff": 7.87e-06,
+  "argmax_agreement": 1.0,
+  "parity_passed": true,
+  "cpu_onnx_p50_ms_per_item": 650.93,
+  "gpu_backend": "pytorch_cuda_bf16",
+  "gpu_p50_ms_per_item": 46.87,
+  "ort_available_providers": [
+    "AzureExecutionProvider",
+    "CPUExecutionProvider"
+  ]
+}

@@ -8,6 +8,8 @@ os.environ["TOKENIZERS_PARALLELISM"] = "false"
 os.environ["OMP_NUM_THREADS"] = "4"
 os.environ["MKL_NUM_THREADS"] = "4"
 
+import argparse
+import hashlib
 import inspect
 import json
 import re
@@ -61,7 +63,15 @@ class _DualOutputModernBert(nn.Module):
         return out.logits, self._captured_emb
 
 
-def _load_32_val_windows(tok: HFTokenizerAdapter) -> list[tuple[str, str]]:
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _load_32_val_windows(tok: HFTokenizerAdapter, *, max_length: int = 384, top_k: int = 4) -> list[tuple[str, str]]:
     pairs: list[tuple[str, str]] = []
     with D_VAL_G2_PATH.open("r", encoding="utf-8") as fh:
         for line in fh:
@@ -72,7 +82,7 @@ def _load_32_val_windows(tok: HFTokenizerAdapter) -> list[tuple[str, str]]:
             if not m:
                 continue
             win = retrieve_evidence_window(
-                m.group(1).strip(), m.group(2).strip(), tok, top_k=4, max_pair_tokens=384
+                m.group(1).strip(), m.group(2).strip(), tok, top_k=top_k, max_pair_tokens=max_length
             )
             pairs.append((win.window_text, m.group(2).strip()))
             if len(pairs) >= 32:
@@ -81,26 +91,45 @@ def _load_32_val_windows(tok: HFTokenizerAdapter) -> list[tuple[str, str]]:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Merge best LoRA seed and export dual-output FP32 ONNX.")
+    parser.add_argument("--version", choices=("v030", "v032"), default="v030")
+    args = parser.parse_args()
+    is_v032 = args.version == "v032"
+
+    max_len = 512 if is_v032 else 384
+    top_k = 6 if is_v032 else 4
+    selection_path = Path("artifacts/v03_dev/v03_2_seed_selection.json") if is_v032 else SELECTION_PATH
+    merged_dir = Path("artifacts/v03_models/v032_best_merged_fp32") if is_v032 else MERGED_DIR
+    onnx_out_path = Path("artifacts/v03_models/model_v032_fp32.onnx") if is_v032 else ONNX_OUT_PATH
+    parity_out = Path("artifacts/v03_dev/v03_2_onnx_parity.json") if is_v032 else PARITY_OUT
+    base_model_id = "artifacts/v02_modernbert_wanli_nli" if is_v032 else BASE_MODEL_ID
+
     torch.set_num_threads(4)
-    sel = json.loads(SELECTION_PATH.read_text(encoding="utf-8"))
+    sel = json.loads(selection_path.read_text(encoding="utf-8"))
     best_adapter_dir = Path(sel["best_adapter_dir"])
+    if is_v032:
+        adapter_cfg = best_adapter_dir / "adapter_config.json"
+        if adapter_cfg.exists():
+            cfg = json.loads(adapter_cfg.read_text(encoding="utf-8"))
+            if cfg.get("base_model_name_or_path"):
+                base_model_id = str(cfg["base_model_name_or_path"])
 
     # 1. Merge on CPU in FP32
     tok = AutoTokenizer.from_pretrained(str(best_adapter_dir))
     base = AutoModelForSequenceClassification.from_pretrained(
-        BASE_MODEL_ID, num_labels=3, dtype=torch.float32
+        base_model_id, num_labels=3, dtype=torch.float32
     )
     merged = PeftModel.from_pretrained(base, str(best_adapter_dir)).merge_and_unload()
-    MERGED_DIR.mkdir(parents=True, exist_ok=True)
-    merged.save_pretrained(str(MERGED_DIR))
-    tok.save_pretrained(str(MERGED_DIR))
+    merged_dir.mkdir(parents=True, exist_ok=True)
+    merged.save_pretrained(str(merged_dir))
+    tok.save_pretrained(str(merged_dir))
     del merged, base
 
     # 2. Reload on CPU with eager attention & reference_compile=False for clean ONNX trace
     reload_kwargs: dict[str, Any] = {"attn_implementation": "eager", "dtype": torch.float32}
     if "reference_compile" in inspect.signature(AutoModelForSequenceClassification.from_pretrained).parameters:
         reload_kwargs["reference_compile"] = False
-    clean_mod = AutoModelForSequenceClassification.from_pretrained(str(MERGED_DIR), **reload_kwargs)
+    clean_mod = AutoModelForSequenceClassification.from_pretrained(str(merged_dir), **reload_kwargs)
     if hasattr(clean_mod.config, "reference_compile"):
         clean_mod.config.reference_compile = False
     clean_mod.config.use_cache = False
@@ -114,7 +143,7 @@ def main() -> int:
         "Drug A reduced mortality.",
         return_tensors="pt",
         truncation=True,
-        max_length=384,
+        max_length=max_len,
     )
     with torch.inference_mode():
         ref_logits_1 = clean_mod(
@@ -123,7 +152,7 @@ def main() -> int:
         d_logits_1, _ = dual_mod(sample["input_ids"], sample["attention_mask"])
         assert float(torch.max(torch.abs(ref_logits_1 - d_logits_1)).item()) < 1e-6
 
-    ONNX_OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    onnx_out_path.parent.mkdir(parents=True, exist_ok=True)
     export_kwargs: dict[str, Any] = {
         "input_names": ["input_ids", "attention_mask"],
         "output_names": ["logits", "pooled_embedding"],
@@ -142,13 +171,13 @@ def main() -> int:
     torch.onnx.export(
         dual_mod,
         (sample["input_ids"], sample["attention_mask"]),
-        str(ONNX_OUT_PATH),
+        str(onnx_out_path),
         **export_kwargs,
     )
 
     # 3. Verify 32-item parity against PyTorch FP32 (CPU ONNX batch_size=8, intra=4, inter=1)
-    tok_cpu = HFTokenizerAdapter(MERGED_DIR / "tokenizer.json")
-    pairs_32 = _load_32_val_windows(tok_cpu)
+    tok_cpu = HFTokenizerAdapter(merged_dir / "tokenizer.json")
+    pairs_32 = _load_32_val_windows(tok_cpu, max_length=max_len, top_k=top_k)
 
     pt_logits_all: list[np.ndarray] = []
     pt_embs_all: list[np.ndarray] = []
@@ -160,7 +189,7 @@ def main() -> int:
                 [p[1] for p in ch],
                 padding=True,
                 truncation=True,
-                max_length=384,
+                max_length=max_len,
                 return_tensors="pt",
             )
             lg, emb = dual_mod(enc["input_ids"], enc["attention_mask"])
@@ -170,9 +199,9 @@ def main() -> int:
     pt_emb = np.vstack(pt_embs_all)
 
     clf_cpu = Tier1ONNXClassifier(
-        ONNX_OUT_PATH,
-        MERGED_DIR / "tokenizer.json",
-        max_length=384,
+        onnx_out_path,
+        merged_dir / "tokenizer.json",
+        max_length=max_len,
         intra_op_num_threads=4,
         inter_op_num_threads=1,
         device="cpu",
@@ -185,7 +214,7 @@ def main() -> int:
     for i in range(0, len(pairs_32), 8):
         ch = pairs_32[i : i + 8]
         t0 = time.perf_counter()
-        o_lg, o_emb = clf_cpu.predict_logits_and_embeddings_batch(ch, max_length=384)
+        o_lg, o_emb = clf_cpu.predict_logits_and_embeddings_batch(ch, max_length=max_len)
         cpu_batch_ms.append(((time.perf_counter() - t0) * 1000.0) / len(ch))
         onnx_lg_all.append(o_lg)
         assert o_emb is not None
@@ -218,7 +247,7 @@ def main() -> int:
                     [p[1] for p in ch],
                     padding=True,
                     truncation=True,
-                    max_length=384,
+                    max_length=max_len,
                     return_tensors="pt",
                 ).to("cuda")
                 with torch.amp.autocast("cuda", dtype=torch.bfloat16):
@@ -226,9 +255,18 @@ def main() -> int:
                 torch.cuda.synchronize()
                 gpu_batch_ms.append(((time.perf_counter() - t0) * 1000.0) / len(ch))
 
+    onnx_sha256 = _sha256_file(onnx_out_path)
+    onnx_size_mb = round(onnx_out_path.stat().st_size / (1024**2), 2)
+
     report = {
-        "phase": "v0.3.0_phase3b_onnx_parity",
+        "phase": "v0.3.2_phase3e_onnx_parity" if is_v032 else "v0.3.0_phase3b_onnx_parity",
         "best_seed": int(sel["best_seed"]),
+        "base_model_id": base_model_id,
+        "onnx_path": str(onnx_out_path),
+        "onnx_sha256": onnx_sha256,
+        "onnx_size_mb": onnx_size_mb,
+        "max_length": max_len,
+        "top_k": top_k,
         "onnx_outputs": clf_cpu.output_names,
         "opset_version": 17,
         "n_parity_items": len(pairs_32),
@@ -242,10 +280,11 @@ def main() -> int:
         "ort_available_providers": avail_providers,
     }
     assert_public_safe_report(report)
-    PARITY_OUT.parent.mkdir(parents=True, exist_ok=True)
-    PARITY_OUT.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    parity_out.parent.mkdir(parents=True, exist_ok=True)
+    parity_out.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(
-        f"ONNX parity PASSED: lg_diff={max_lg_diff:.2e}, emb_diff={max_emb_diff:.2e}, "
+        f"ONNX parity PASSED ({onnx_out_path}): sha256={onnx_sha256[:12]}... "
+        f"lg_diff={max_lg_diff:.2e}, emb_diff={max_emb_diff:.2e}, "
         f"cpu_p50={report['cpu_onnx_p50_ms_per_item']}ms, gpu_p50={report['gpu_p50_ms_per_item']}ms"
     )
     return 0

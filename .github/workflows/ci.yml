@@ -1,37 +1,37 @@
-name: ci
+name: CI
 
 on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
 
-permissions:
-  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  test:
+  offline-ci:
+    name: Offline CI (Py ${{ matrix.python-version }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12", "3.13"]
-
+        python-version: ["3.11", "3.12"]
     steps:
       - uses: actions/checkout@v7
-
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
-
-      - name: Install package and dev dependencies
+      - name: Install lightweight package with dev extras (zero torch)
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
-
       - name: Lint with ruff
-        run: ruff check medjudge tests
-
-      - name: Run offline CPU test suite
+        run: ruff check medjudge tests scripts
+      - name: Verify zero torch import in core runtime
+        run: pytest tests/test_zero_torch_import.py -q
+      - name: Run offline test suite
         run: pytest -q
+      - name: CLI smoke test
+        run: python -m medjudge.audit --help
