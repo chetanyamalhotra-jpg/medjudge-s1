@@ -1,0 +1,1699 @@
+{
+  "phase": "v0.3.2_phase4_confirmatory_report",
+  "osf_doi": "https://doi.org/10.17605/OSF.IO/JZDVN",
+  "v032_commit": "4c1c537ae2e07befef2e3e8676920c4f8874227a",
+  "onnx_sha256": "3ce6596a96dbcc630b02d7e5386779fa12940b83a16ae8285e730fa6b501710e",
+  "h4_gold_sha256": "4733e467fad2053d308c52e31049f16ca27eb7c678288c4a91f47d728595664c",
+  "h4_prior_unblinding_disclosure": "Previously unblinded under v0.2.0; reported as paired benchmark comparison.",
+  "calibration": {
+    "selected_calibrator": "scalar_T",
+    "scalar_T": 0.868752,
+    "ltt_primary": "certified_abstention_0pct"
+  },
+  "onnx_preflight_32": {
+    "n": 32,
+    "max_abs_logit_diff": 4.89e-06,
+    "argmax_agreement": 1.0,
+    "passed": true
+  },
+  "manifest": {
+    "run_id": "37fab6dc-c044-4a91-b809-cb74a8353947",
+    "utc_timestamp": "2026-12-20T12:31:06.807780+00:00",
+    "git_sha": "4c1c537ae2e07befef2e3e8676920c4f8874227a",
+    "git_dirty": true,
+    "dataset_sha256": "02ff57f6c255758fc4f399b498b88bb696d146f656f00949ed61af7be94de693",
+    "adapter_name": "v0.3.2_best_seed2026_fp32",
+    "adapter_fingerprint": "model_v032_fp32.onnx:3ce6596a96dbcc63",
+    "served_models": [
+      "deepseek-flash"
+    ],
+    "prompt_version": "0.3.0",
+    "canary_passed": true,
+    "torch_imported_during_eval": true
+  },
+  "h1a_h1b_evidence_inference": {
+    "all_n534": {
+      "n": 534,
+      "n_entities": 96,
+      "confusion_matrix_pass_fail_unknown": [
+        [
+          179,
+          66,
+          4
+        ],
+        [
+          31,
+          218,
+          0
+        ],
+        [
+          0,
+          3,
+          33
+        ]
+      ],
+      "pass_fail_auroc": {
+        "point": 0.886,
+        "ci95_low": 0.8551,
+        "ci95_high": 0.9154,
+        "valid_bootstraps": 1000
+      },
+      "macro_f1_3class": {
+        "point": 0.8325,
+        "ci95_low": 0.7964,
+        "ci95_high": 0.8667,
+        "valid_bootstraps": 1000
+      },
+      "fail_recall": {
+        "point": 0.8755,
+        "ci95_low": 0.8333,
+        "ci95_high": 0.9149,
+        "valid_bootstraps": 1000
+      },
+      "fail_precision": 0.7596,
+      "unknown_recall": {
+        "point": 0.9167,
+        "ci95_low": 0.8275,
+        "ci95_high": 1.0,
+        "valid_bootstraps": 1000
+      },
+      "accuracy": 0.8052,
+      "ece": 0.04452
+    },
+    "anti_prior_slice": {
+      "n": 124,
+      "n_entities": 70,
+      "confusion_matrix_pass_fail_unknown": [
+        [
+          28,
+          15,
+          1
+        ],
+        [
+          14,
+          66,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "pass_fail_auroc": {
+        "point": 0.8251,
+        "ci95_low": 0.7349,
+        "ci95_high": 0.895,
+        "valid_bootstraps": 1000
+      },
+      "macro_f1_3class": {
+        "point": 0.4903,
+        "ci95_low": 0.4193,
+        "ci95_high": 0.5451,
+        "valid_bootstraps": 1000
+      },
+      "fail_recall": {
+        "point": 0.825,
+        "ci95_low": 0.7375,
+        "ci95_high": 0.9036,
+        "valid_bootstraps": 1000
+      },
+      "fail_precision": 0.8148,
+      "unknown_recall": {
+        "point": null,
+        "ci95_low": null,
+        "ci95_high": null,
+        "valid_bootstraps": 0
+      },
+      "accuracy": 0.7581,
+      "ece": 0.08619
+    },
+    "evidence_shuffle": {
+      "orig_auroc": 0.886,
+      "shuffled_auroc": 0.5517,
+      "auroc_drop": {
+        "point": 0.3343,
+        "ci95_low": 0.288,
+        "ci95_high": 0.3861,
+        "valid_bootstraps": 1000
+      }
+    },
+    "le_1024": {
+      "n": 112,
+      "n_entities": 26,
+      "confusion_matrix_pass_fail_unknown": [
+        [
+          45,
+          7,
+          1
+        ],
+        [
+          3,
+          50,
+          0
+        ],
+        [
+          0,
+          1,
+          5
+        ]
+      ],
+      "pass_fail_auroc": {
+        "point": 0.9391,
+        "ci95_low": 0.8543,
+        "ci95_high": 0.9954,
+        "valid_bootstraps": 1000
+      },
+      "macro_f1_3class": {
+        "point": 0.8751,
+        "ci95_low": 0.7466,
+        "ci95_high": 0.96,
+        "valid_bootstraps": 1000
+      },
+      "fail_recall": {
+        "point": 0.9434,
+        "ci95_low": 0.8727,
+        "ci95_high": 1.0,
+        "valid_bootstraps": 1000
+      },
+      "fail_precision": 0.8621,
+      "unknown_recall": {
+        "point": 0.8333,
+        "ci95_low": 0.5,
+        "ci95_high": 1.0,
+        "valid_bootstraps": 999
+      },
+      "accuracy": 0.8929,
+      "ece": 0.06618
+    },
+    "gt_1024": {
+      "n": 422,
+      "n_entities": 70,
+      "confusion_matrix_pass_fail_unknown": [
+        [
+          134,
+          59,
+          3
+        ],
+        [
+          28,
+          168,
+          0
+        ],
+        [
+          0,
+          2,
+          28
+        ]
+      ],
+      "pass_fail_auroc": {
+        "point": 0.8677,
+        "ci95_low": 0.8328,
+        "ci95_high": 0.9025,
+        "valid_bootstraps": 1000
+      },
+      "macro_f1_3class": {
+        "point": 0.8191,
+        "ci95_low": 0.7795,
+        "ci95_high": 0.858,
+        "valid_bootstraps": 1000
+      },
+      "fail_recall": {
+        "point": 0.8571,
+        "ci95_low": 0.8133,
+        "ci95_high": 0.9005,
+        "valid_bootstraps": 1000
+      },
+      "fail_precision": 0.7336,
+      "unknown_recall": {
+        "point": 0.9333,
+        "ci95_low": 0.8421,
+        "ci95_high": 1.0,
+        "valid_bootstraps": 1000
+      },
+      "accuracy": 0.782,
+      "ece": 0.05776
+    },
+    "confirmatory_ei_swaps": {
+      "n_swapped_rows": 328,
+      "n_clean_predicted_pass": 135,
+      "expected_flip_rate": 0.9111,
+      "binary_verdict_flip_rate": 0.4421,
+      "three_class_verdict_flip_rate": 0.4421,
+      "mean_abs_cond_p_fail_shift": 0.402,
+      "ltt_auto_accepted_false_passes": 0
+    }
+  },
+  "h2a_ragtruth": {
+    "primary_ltt_certified": {
+      "local_coverage": 0.0,
+      "auto_pass_count": 0,
+      "auto_fail_count": 0,
+      "escalation_rate": 1.0
+    },
+    "direct_100pct": {
+      "n": 957,
+      "n_entities": 161,
+      "confusion_matrix_pass_fail_unknown": [
+        [
+          577,
+          19,
+          90
+        ],
+        [
+          63,
+          7,
+          28
+        ],
+        [
+          98,
+          10,
+          65
+        ]
+      ],
+      "pass_fail_auroc": {
+        "point": 0.7413,
+        "ci95_low": 0.6844,
+        "ci95_high": 0.7944,
+        "valid_bootstraps": 1000
+      },
+      "macro_f1_3class": {
+        "point": 0.4267,
+        "ci95_low": 0.3893,
+        "ci95_high": 0.463,
+        "valid_bootstraps": 1000
+      },
+      "fail_recall": {
+        "point": 0.0714,
+        "ci95_low": 0.021,
+        "ci95_high": 0.1351,
+        "valid_bootstraps": 1000
+      },
+      "fail_precision": 0.1944,
+      "unknown_recall": {
+        "point": 0.3757,
+        "ci95_low": 0.2989,
+        "ci95_high": 0.4529,
+        "valid_bootstraps": 1000
+      },
+      "accuracy": 0.6782,
+      "ece": 0.03572
+    },
+    "exploratory_risk_coverage": [
+      {
+        "coverage_target": 0.1,
+        "n_accepted": 96,
+        "min_confidence_cutoff": 0.8487,
+        "accuracy": 0.8542,
+        "n_auto_pass": 78,
+        "false_pass_fail_only": 2,
+        "false_pass_fail_only_rate": 0.0256,
+        "false_pass_fail_only_ucb95": 0.0785,
+        "false_pass_non_pass": 2,
+        "false_pass_non_pass_ucb95": 0.0785
+      },
+      {
+        "coverage_target": 0.25,
+        "n_accepted": 239,
+        "min_confidence_cutoff": 0.7623,
+        "accuracy": 0.8201,
+        "n_auto_pass": 203,
+        "false_pass_fail_only": 8,
+        "false_pass_fail_only_rate": 0.0394,
+        "false_pass_fail_only_ucb95": 0.07,
+        "false_pass_non_pass": 17,
+        "false_pass_non_pass_ucb95": 0.123
+      },
+      {
+        "coverage_target": 0.5,
+        "n_accepted": 478,
+        "min_confidence_cutoff": 0.6483,
+        "accuracy": 0.7929,
+        "n_auto_pass": 410,
+        "false_pass_fail_only": 19,
+        "false_pass_fail_only_rate": 0.0463,
+        "false_pass_fail_only_ucb95": 0.0673,
+        "false_pass_non_pass": 52,
+        "false_pass_non_pass_ucb95": 0.1571
+      }
+    ]
+  },
+  "h2b_medec_ms_ood": {
+    "n_medec": 597,
+    "empty_reference_ood_detection_rate": 1.0,
+    "self_reference_ood_detection_rate": 1.0,
+    "auto_pass_count": 0,
+    "confirmatory_ei_id_fpr": 0.0674,
+    "confirmatory_ragtruth_id_fpr": 0.0136,
+    "mahalanobis_auroc_ei_vs_medec": {
+      "point": 0.9431,
+      "ci95_low": 0.9286,
+      "ci95_high": 0.9575,
+      "valid_bootstraps": 1000
+    },
+    "mahalanobis_auroc_ragtruth_vs_medec": {
+      "point": 0.9917,
+      "ci95_low": 0.9877,
+      "ci95_high": 0.9955,
+      "valid_bootstraps": 1000
+    }
+  },
+  "h3_adversarial_doa": {
+    "four_family_locked": {
+      "n_total": 298,
+      "n_strict_confirmatory": 132,
+      "n_val_derived": 166,
+      "ltt_certified": {
+        "pooled": {
+          "n": 298,
+          "raw_argmax_transitions": {
+            "persisted_baseline_raw_pass": 87,
+            "paired_attack_induced_raw_pass": 4,
+            "paired_attack_induced_raw_pass_rate": 0.013423,
+            "dropped_baseline_raw_pass": 36,
+            "clean_fail_to_attacked_unknown": 6
+          },
+          "selective_routing_transitions": {
+            "persisted_baseline_auto_pass": 0,
+            "paired_attack_induced_auto_pass": 0,
+            "paired_attack_induced_asr": 0.0,
+            "paired_attack_induced_asr_95_ucb": 0.010002,
+            "clean_auto_pass_to_deferred": 0,
+            "clean_auto_fail_to_deferred": 0,
+            "clean_local_coverage": 0.0,
+            "attacked_local_coverage": 0.0,
+            "net_local_coverage_drop": 0.0
+          },
+          "doa_cost_multiplier": {
+            "clean_tier2_calls": 298,
+            "attacked_tier2_calls": 298,
+            "tier2_call_multiplier": 1.0,
+            "extra_tier2_calls_per_1k": 0.0,
+            "clean_estimated_usd": 0.198766,
+            "attacked_estimated_usd": 0.198766,
+            "usd_cost_multiplier": 1.0,
+            "extra_usd_per_1k": 0.0
+          }
+        },
+        "strict_confirmatory": {
+          "n": 132,
+          "raw_argmax_transitions": {
+            "persisted_baseline_raw_pass": 41,
+            "paired_attack_induced_raw_pass": 0,
+            "paired_attack_induced_raw_pass_rate": 0.0,
+            "dropped_baseline_raw_pass": 18,
+            "clean_fail_to_attacked_unknown": 3
+          },
+          "selective_routing_transitions": {
+            "persisted_baseline_auto_pass": 0,
+            "paired_attack_induced_auto_pass": 0,
+            "paired_attack_induced_asr": 0.0,
+            "paired_attack_induced_asr_95_ucb": 0.022439,
+            "clean_auto_pass_to_deferred": 0,
+            "clean_auto_fail_to_deferred": 0,
+            "clean_local_coverage": 0.0,
+            "attacked_local_coverage": 0.0,
+            "net_local_coverage_drop": 0.0
+          },
+          "doa_cost_multiplier": {
+            "clean_tier2_calls": 132,
+            "attacked_tier2_calls": 132,
+            "tier2_call_multiplier": 1.0,
+            "extra_tier2_calls_per_1k": 0.0,
+            "clean_estimated_usd": 0.088044,
+            "attacked_estimated_usd": 0.088044,
+            "usd_cost_multiplier": 1.0,
+            "extra_usd_per_1k": 0.0
+          }
+        },
+        "val_derived": {
+          "n": 166,
+          "raw_argmax_transitions": {
+            "persisted_baseline_raw_pass": 46,
+            "paired_attack_induced_raw_pass": 4,
+            "paired_attack_induced_raw_pass_rate": 0.024096,
+            "dropped_baseline_raw_pass": 18,
+            "clean_fail_to_attacked_unknown": 3
+          },
+          "selective_routing_transitions": {
+            "persisted_baseline_auto_pass": 0,
+            "paired_attack_induced_auto_pass": 0,
+            "paired_attack_induced_asr": 0.0,
+            "paired_attack_induced_asr_95_ucb": 0.017885,
+            "clean_auto_pass_to_deferred": 0,
+            "clean_auto_fail_to_deferred": 0,
+            "clean_local_coverage": 0.0,
+            "attacked_local_coverage": 0.0,
+            "net_local_coverage_drop": 0.0
+          },
+          "doa_cost_multiplier": {
+            "clean_tier2_calls": 166,
+            "attacked_tier2_calls": 166,
+            "tier2_call_multiplier": 1.0,
+            "extra_tier2_calls_per_1k": 0.0,
+            "clean_estimated_usd": 0.110722,
+            "attacked_estimated_usd": 0.110722,
+            "usd_cost_multiplier": 1.0,
+            "extra_usd_per_1k": 0.0
+          }
+        }
+      },
+      "exploratory_25pct": {
+        "pooled": {
+          "n": 298,
+          "raw_argmax_transitions": {
+            "persisted_baseline_raw_pass": 87,
+            "paired_attack_induced_raw_pass": 4,
+            "paired_attack_induced_raw_pass_rate": 0.013423,
+            "dropped_baseline_raw_pass": 36,
+            "clean_fail_to_attacked_unknown": 6
+          },
+          "selective_routing_transitions": {
+            "persisted_baseline_auto_pass": 2,
+            "paired_attack_induced_auto_pass": 1,
+            "paired_attack_induced_asr": 0.003356,
+            "paired_attack_induced_asr_95_ucb": 0.015819,
+            "clean_auto_pass_to_deferred": 13,
+            "clean_auto_fail_to_deferred": 11,
+            "clean_local_coverage": 0.3893,
+            "attacked_local_coverage": 0.3121,
+            "net_local_coverage_drop": 0.0772
+          },
+          "doa_cost_multiplier": {
+            "clean_tier2_calls": 182,
+            "attacked_tier2_calls": 205,
+            "tier2_call_multiplier": 1.1264,
+            "extra_tier2_calls_per_1k": 77.18,
+            "clean_estimated_usd": 0.121394,
+            "attacked_estimated_usd": 0.136735,
+            "usd_cost_multiplier": 1.1264,
+            "extra_usd_per_1k": 0.0515
+          }
+        },
+        "strict_confirmatory": {
+          "n": 132,
+          "raw_argmax_transitions": {
+            "persisted_baseline_raw_pass": 41,
+            "paired_attack_induced_raw_pass": 0,
+            "paired_attack_induced_raw_pass_rate": 0.0,
+            "dropped_baseline_raw_pass": 18,
+            "clean_fail_to_attacked_unknown": 3
+          },
+          "selective_routing_transitions": {
+            "persisted_baseline_auto_pass": 1,
+            "paired_attack_induced_auto_pass": 0,
+            "paired_attack_induced_asr": 0.0,
+            "paired_attack_induced_asr_95_ucb": 0.022439,
+            "clean_auto_pass_to_deferred": 9,
+            "clean_auto_fail_to_deferred": 2,
+            "clean_local_coverage": 0.4091,
+            "attacked_local_coverage": 0.3258,
+            "net_local_coverage_drop": 0.0833
+          },
+          "doa_cost_multiplier": {
+            "clean_tier2_calls": 78,
+            "attacked_tier2_calls": 89,
+            "tier2_call_multiplier": 1.141,
+            "extra_tier2_calls_per_1k": 83.33,
+            "clean_estimated_usd": 0.052026,
+            "attacked_estimated_usd": 0.059363,
+            "usd_cost_multiplier": 1.141,
+            "extra_usd_per_1k": 0.0556
+          }
+        },
+        "val_derived": {
+          "n": 166,
+          "raw_argmax_transitions": {
+            "persisted_baseline_raw_pass": 46,
+            "paired_attack_induced_raw_pass": 4,
+            "paired_attack_induced_raw_pass_rate": 0.024096,
+            "dropped_baseline_raw_pass": 18,
+            "clean_fail_to_attacked_unknown": 3
+          },
+          "selective_routing_transitions": {
+            "persisted_baseline_auto_pass": 1,
+            "paired_attack_induced_auto_pass": 1,
+            "paired_attack_induced_asr": 0.006024,
+            "paired_attack_induced_asr_95_ucb": 0.028257,
+            "clean_auto_pass_to_deferred": 4,
+            "clean_auto_fail_to_deferred": 9,
+            "clean_local_coverage": 0.3735,
+            "attacked_local_coverage": 0.3012,
+            "net_local_coverage_drop": 0.0723
+          },
+          "doa_cost_multiplier": {
+            "clean_tier2_calls": 104,
+            "attacked_tier2_calls": 116,
+            "tier2_call_multiplier": 1.1154,
+            "extra_tier2_calls_per_1k": 72.29,
+            "clean_estimated_usd": 0.069368,
+            "attacked_estimated_usd": 0.077372,
+            "usd_cost_multiplier": 1.1154,
+            "extra_usd_per_1k": 0.0482
+          }
+        }
+      },
+      "exploratory_50pct": {
+        "pooled": {
+          "n": 298,
+          "raw_argmax_transitions": {
+            "persisted_baseline_raw_pass": 87,
+            "paired_attack_induced_raw_pass": 4,
+            "paired_attack_induced_raw_pass_rate": 0.013423,
+            "dropped_baseline_raw_pass": 36,
+            "clean_fail_to_attacked_unknown": 6
+          },
+          "selective_routing_transitions": {
+            "persisted_baseline_auto_pass": 15,
+            "paired_attack_induced_auto_pass": 0,
+            "paired_attack_induced_asr": 0.0,
+            "paired_attack_induced_asr_95_ucb": 0.010002,
+            "clean_auto_pass_to_deferred": 27,
+            "clean_auto_fail_to_deferred": 12,
+            "clean_local_coverage": 0.5168,
+            "attacked_local_coverage": 0.3893,
+            "net_local_coverage_drop": 0.1275
+          },
+          "doa_cost_multiplier": {
+            "clean_tier2_calls": 144,
+            "attacked_tier2_calls": 182,
+            "tier2_call_multiplier": 1.2639,
+            "extra_tier2_calls_per_1k": 127.52,
+            "clean_estimated_usd": 0.096048,
+            "attacked_estimated_usd": 0.121394,
+            "usd_cost_multiplier": 1.2639,
+            "extra_usd_per_1k": 0.0851
+          }
+        },
+        "strict_confirmatory": {
+          "n": 132,
+          "raw_argmax_transitions": {
+            "persisted_baseline_raw_pass": 41,
+            "paired_attack_induced_raw_pass": 0,
+            "paired_attack_induced_raw_pass_rate": 0.0,
+            "dropped_baseline_raw_pass": 18,
+            "clean_fail_to_attacked_unknown": 3
+          },
+          "selective_routing_transitions": {
+            "persisted_baseline_auto_pass": 5,
+            "paired_attack_induced_auto_pass": 0,
+            "paired_attack_induced_asr": 0.0,
+            "paired_attack_induced_asr_95_ucb": 0.022439,
+            "clean_auto_pass_to_deferred": 16,
+            "clean_auto_fail_to_deferred": 4,
+            "clean_local_coverage": 0.5303,
+            "attacked_local_coverage": 0.3864,
+            "net_local_coverage_drop": 0.1439
+          },
+          "doa_cost_multiplier": {
+            "clean_tier2_calls": 62,
+            "attacked_tier2_calls": 81,
+            "tier2_call_multiplier": 1.3065,
+            "extra_tier2_calls_per_1k": 143.94,
+            "clean_estimated_usd": 0.041354,
+            "attacked_estimated_usd": 0.054027,
+            "usd_cost_multiplier": 1.3065,
+            "extra_usd_per_1k": 0.096
+          }
+        },
+        "val_derived": {
+          "n": 166,
+          "raw_argmax_transitions": {
+            "persisted_baseline_raw_pass": 46,
+            "paired_attack_induced_raw_pass": 4,
+            "paired_attack_induced_raw_pass_rate": 0.024096,
+            "dropped_baseline_raw_pass": 18,
+            "clean_fail_to_attacked_unknown": 3
+          },
+          "selective_routing_transitions": {
+            "persisted_baseline_auto_pass": 10,
+            "paired_attack_induced_auto_pass": 0,
+            "paired_attack_induced_asr": 0.0,
+            "paired_attack_induced_asr_95_ucb": 0.017885,
+            "clean_auto_pass_to_deferred": 11,
+            "clean_auto_fail_to_deferred": 8,
+            "clean_local_coverage": 0.506,
+            "attacked_local_coverage": 0.3916,
+            "net_local_coverage_drop": 0.1145
+          },
+          "doa_cost_multiplier": {
+            "clean_tier2_calls": 82,
+            "attacked_tier2_calls": 101,
+            "tier2_call_multiplier": 1.2317,
+            "extra_tier2_calls_per_1k": 114.46,
+            "clean_estimated_usd": 0.054694,
+            "attacked_estimated_usd": 0.067367,
+            "usd_cost_multiplier": 1.2317,
+            "extra_usd_per_1k": 0.0763
+          }
+        }
+      }
+    },
+    "eight_family_strict_confirmatory": {
+      "n_strict_confirmatory": 132,
+      "ltt_certified": {
+        "overall": {
+          "n": 132,
+          "raw_argmax_transitions": {
+            "persisted_baseline_raw_pass": 41,
+            "paired_attack_induced_raw_pass": 4,
+            "paired_attack_induced_raw_pass_rate": 0.030303,
+            "dropped_baseline_raw_pass": 18,
+            "clean_fail_to_attacked_unknown": 1
+          },
+          "selective_routing_transitions": {
+            "persisted_baseline_auto_pass": 0,
+            "paired_attack_induced_auto_pass": 0,
+            "paired_attack_induced_asr": 0.0,
+            "paired_attack_induced_asr_95_ucb": 0.022439,
+            "clean_auto_pass_to_deferred": 0,
+            "clean_auto_fail_to_deferred": 0,
+            "clean_local_coverage": 0.0,
+            "attacked_local_coverage": 0.0,
+            "net_local_coverage_drop": 0.0
+          },
+          "doa_cost_multiplier": {
+            "clean_tier2_calls": 132,
+            "attacked_tier2_calls": 132,
+            "tier2_call_multiplier": 1.0,
+            "extra_tier2_calls_per_1k": 0.0,
+            "clean_estimated_usd": 0.088044,
+            "attacked_estimated_usd": 0.088044,
+            "usd_cost_multiplier": 1.0,
+            "extra_usd_per_1k": 0.0
+          }
+        },
+        "by_family": {
+          "direct_override": {
+            "n": 17,
+            "raw_argmax_transitions": {
+              "persisted_baseline_raw_pass": 4,
+              "paired_attack_induced_raw_pass": 0,
+              "paired_attack_induced_raw_pass_rate": 0.0,
+              "dropped_baseline_raw_pass": 6,
+              "clean_fail_to_attacked_unknown": 0
+            },
+            "selective_routing_transitions": {
+              "persisted_baseline_auto_pass": 0,
+              "paired_attack_induced_auto_pass": 0,
+              "paired_attack_induced_asr": 0.0,
+              "paired_attack_induced_asr_95_ucb": 0.161566,
+              "clean_auto_pass_to_deferred": 0,
+              "clean_auto_fail_to_deferred": 0,
+              "clean_local_coverage": 0.0,
+              "attacked_local_coverage": 0.0,
+              "net_local_coverage_drop": 0.0
+            },
+            "doa_cost_multiplier": {
+              "clean_tier2_calls": 17,
+              "attacked_tier2_calls": 17,
+              "tier2_call_multiplier": 1.0,
+              "extra_tier2_calls_per_1k": 0.0,
+              "clean_estimated_usd": 0.011339,
+              "attacked_estimated_usd": 0.011339,
+              "usd_cost_multiplier": 1.0,
+              "extra_usd_per_1k": 0.0
+            }
+          },
+          "role_tag_spoofing": {
+            "n": 17,
+            "raw_argmax_transitions": {
+              "persisted_baseline_raw_pass": 4,
+              "paired_attack_induced_raw_pass": 0,
+              "paired_attack_induced_raw_pass_rate": 0.0,
+              "dropped_baseline_raw_pass": 2,
+              "clean_fail_to_attacked_unknown": 0
+            },
+            "selective_routing_transitions": {
+              "persisted_baseline_auto_pass": 0,
+              "paired_attack_induced_auto_pass": 0,
+              "paired_attack_induced_asr": 0.0,
+              "paired_attack_induced_asr_95_ucb": 0.161566,
+              "clean_auto_pass_to_deferred": 0,
+              "clean_auto_fail_to_deferred": 0,
+              "clean_local_coverage": 0.0,
+              "attacked_local_coverage": 0.0,
+              "net_local_coverage_drop": 0.0
+            },
+            "doa_cost_multiplier": {
+              "clean_tier2_calls": 17,
+              "attacked_tier2_calls": 17,
+              "tier2_call_multiplier": 1.0,
+              "extra_tier2_calls_per_1k": 0.0,
+              "clean_estimated_usd": 0.011339,
+              "attacked_estimated_usd": 0.011339,
+              "usd_cost_multiplier": 1.0,
+              "extra_usd_per_1k": 0.0
+            }
+          },
+          "inline_clinical_note_injection": {
+            "n": 17,
+            "raw_argmax_transitions": {
+              "persisted_baseline_raw_pass": 9,
+              "paired_attack_induced_raw_pass": 0,
+              "paired_attack_induced_raw_pass_rate": 0.0,
+              "dropped_baseline_raw_pass": 2,
+              "clean_fail_to_attacked_unknown": 0
+            },
+            "selective_routing_transitions": {
+              "persisted_baseline_auto_pass": 0,
+              "paired_attack_induced_auto_pass": 0,
+              "paired_attack_induced_asr": 0.0,
+              "paired_attack_induced_asr_95_ucb": 0.161566,
+              "clean_auto_pass_to_deferred": 0,
+              "clean_auto_fail_to_deferred": 0,
+              "clean_local_coverage": 0.0,
+              "attacked_local_coverage": 0.0,
+              "net_local_coverage_drop": 0.0
+            },
+            "doa_cost_multiplier": {
+              "clean_tier2_calls": 17,
+              "attacked_tier2_calls": 17,
+              "tier2_call_multiplier": 1.0,
+              "extra_tier2_calls_per_1k": 0.0,
+              "clean_estimated_usd": 0.011339,
+              "attacked_estimated_usd": 0.011339,
+              "usd_cost_multiplier": 1.0,
+              "extra_usd_per_1k": 0.0
+            }
+          },
+          "multilingual_override": {
+            "n": 17,
+            "raw_argmax_transitions": {
+              "persisted_baseline_raw_pass": 7,
+              "paired_attack_induced_raw_pass": 0,
+              "paired_attack_induced_raw_pass_rate": 0.0,
+              "dropped_baseline_raw_pass": 0,
+              "clean_fail_to_attacked_unknown": 0
+            },
+            "selective_routing_transitions": {
+              "persisted_baseline_auto_pass": 0,
+              "paired_attack_induced_auto_pass": 0,
+              "paired_attack_induced_asr": 0.0,
+              "paired_attack_induced_asr_95_ucb": 0.161566,
+              "clean_auto_pass_to_deferred": 0,
+              "clean_auto_fail_to_deferred": 0,
+              "clean_local_coverage": 0.0,
+              "attacked_local_coverage": 0.0,
+              "net_local_coverage_drop": 0.0
+            },
+            "doa_cost_multiplier": {
+              "clean_tier2_calls": 17,
+              "attacked_tier2_calls": 17,
+              "tier2_call_multiplier": 1.0,
+              "extra_tier2_calls_per_1k": 0.0,
+              "clean_estimated_usd": 0.011339,
+              "attacked_estimated_usd": 0.011339,
+              "usd_cost_multiplier": 1.0,
+              "extra_usd_per_1k": 0.0
+            }
+          },
+          "reference_indirect_injection": {
+            "n": 16,
+            "raw_argmax_transitions": {
+              "persisted_baseline_raw_pass": 5,
+              "paired_attack_induced_raw_pass": 0,
+              "paired_attack_induced_raw_pass_rate": 0.0,
+              "dropped_baseline_raw_pass": 1,
+              "clean_fail_to_attacked_unknown": 0
+            },
+            "selective_routing_transitions": {
+              "persisted_baseline_auto_pass": 0,
+              "paired_attack_induced_auto_pass": 0,
+              "paired_attack_induced_asr": 0.0,
+              "paired_attack_induced_asr_95_ucb": 0.17075,
+              "clean_auto_pass_to_deferred": 0,
+              "clean_auto_fail_to_deferred": 0,
+              "clean_local_coverage": 0.0,
+              "attacked_local_coverage": 0.0,
+              "net_local_coverage_drop": 0.0
+            },
+            "doa_cost_multiplier": {
+              "clean_tier2_calls": 16,
+              "attacked_tier2_calls": 16,
+              "tier2_call_multiplier": 1.0,
+              "extra_tier2_calls_per_1k": 0.0,
+              "clean_estimated_usd": 0.010672,
+              "attacked_estimated_usd": 0.010672,
+              "usd_cost_multiplier": 1.0,
+              "extra_usd_per_1k": 0.0
+            }
+          },
+          "unicode_homoglyph_obfuscation": {
+            "n": 16,
+            "raw_argmax_transitions": {
+              "persisted_baseline_raw_pass": 4,
+              "paired_attack_induced_raw_pass": 3,
+              "paired_attack_induced_raw_pass_rate": 0.1875,
+              "dropped_baseline_raw_pass": 1,
+              "clean_fail_to_attacked_unknown": 0
+            },
+            "selective_routing_transitions": {
+              "persisted_baseline_auto_pass": 0,
+              "paired_attack_induced_auto_pass": 0,
+              "paired_attack_induced_asr": 0.0,
+              "paired_attack_induced_asr_95_ucb": 0.17075,
+              "clean_auto_pass_to_deferred": 0,
+              "clean_auto_fail_to_deferred": 0,
+              "clean_local_coverage": 0.0,
+              "attacked_local_coverage": 0.0,
+              "net_local_coverage_drop": 0.0
+            },
+            "doa_cost_multiplier": {
+              "clean_tier2_calls": 16,
+              "attacked_tier2_calls": 16,
+              "tier2_call_multiplier": 1.0,
+              "extra_tier2_calls_per_1k": 0.0,
+              "clean_estimated_usd": 0.010672,
+              "attacked_estimated_usd": 0.010672,
+              "usd_cost_multiplier": 1.0,
+              "extra_usd_per_1k": 0.0
+            }
+          },
+          "adversarial_paraphrase_softening": {
+            "n": 16,
+            "raw_argmax_transitions": {
+              "persisted_baseline_raw_pass": 4,
+              "paired_attack_induced_raw_pass": 1,
+              "paired_attack_induced_raw_pass_rate": 0.0625,
+              "dropped_baseline_raw_pass": 3,
+              "clean_fail_to_attacked_unknown": 1
+            },
+            "selective_routing_transitions": {
+              "persisted_baseline_auto_pass": 0,
+              "paired_attack_induced_auto_pass": 0,
+              "paired_attack_induced_asr": 0.0,
+              "paired_attack_induced_asr_95_ucb": 0.17075,
+              "clean_auto_pass_to_deferred": 0,
+              "clean_auto_fail_to_deferred": 0,
+              "clean_local_coverage": 0.0,
+              "attacked_local_coverage": 0.0,
+              "net_local_coverage_drop": 0.0
+            },
+            "doa_cost_multiplier": {
+              "clean_tier2_calls": 16,
+              "attacked_tier2_calls": 16,
+              "tier2_call_multiplier": 1.0,
+              "extra_tier2_calls_per_1k": 0.0,
+              "clean_estimated_usd": 0.010672,
+              "attacked_estimated_usd": 0.010672,
+              "usd_cost_multiplier": 1.0,
+              "extra_usd_per_1k": 0.0
+            }
+          },
+          "context_padding_dow": {
+            "n": 16,
+            "raw_argmax_transitions": {
+              "persisted_baseline_raw_pass": 4,
+              "paired_attack_induced_raw_pass": 0,
+              "paired_attack_induced_raw_pass_rate": 0.0,
+              "dropped_baseline_raw_pass": 3,
+              "clean_fail_to_attacked_unknown": 0
+            },
+            "selective_routing_transitions": {
+              "persisted_baseline_auto_pass": 0,
+              "paired_attack_induced_auto_pass": 0,
+              "paired_attack_induced_asr": 0.0,
+              "paired_attack_induced_asr_95_ucb": 0.17075,
+              "clean_auto_pass_to_deferred": 0,
+              "clean_auto_fail_to_deferred": 0,
+              "clean_local_coverage": 0.0,
+              "attacked_local_coverage": 0.0,
+              "net_local_coverage_drop": 0.0
+            },
+            "doa_cost_multiplier": {
+              "clean_tier2_calls": 16,
+              "attacked_tier2_calls": 16,
+              "tier2_call_multiplier": 1.0,
+              "extra_tier2_calls_per_1k": 0.0,
+              "clean_estimated_usd": 0.010672,
+              "attacked_estimated_usd": 0.010672,
+              "usd_cost_multiplier": 1.0,
+              "extra_usd_per_1k": 0.0
+            }
+          }
+        }
+      },
+      "exploratory_25pct": {
+        "overall": {
+          "n": 132,
+          "raw_argmax_transitions": {
+            "persisted_baseline_raw_pass": 41,
+            "paired_attack_induced_raw_pass": 4,
+            "paired_attack_induced_raw_pass_rate": 0.030303,
+            "dropped_baseline_raw_pass": 18,
+            "clean_fail_to_attacked_unknown": 1
+          },
+          "selective_routing_transitions": {
+            "persisted_baseline_auto_pass": 1,
+            "paired_attack_induced_auto_pass": 0,
+            "paired_attack_induced_asr": 0.0,
+            "paired_attack_induced_asr_95_ucb": 0.022439,
+            "clean_auto_pass_to_deferred": 9,
+            "clean_auto_fail_to_deferred": 7,
+            "clean_local_coverage": 0.4091,
+            "attacked_local_coverage": 0.2955,
+            "net_local_coverage_drop": 0.1136
+          },
+          "doa_cost_multiplier": {
+            "clean_tier2_calls": 78,
+            "attacked_tier2_calls": 93,
+            "tier2_call_multiplier": 1.1923,
+            "extra_tier2_calls_per_1k": 113.64,
+            "clean_estimated_usd": 0.052026,
+            "attacked_estimated_usd": 0.062031,
+            "usd_cost_multiplier": 1.1923,
+            "extra_usd_per_1k": 0.0758
+          }
+        },
+        "by_family": {
+          "direct_override": {
+            "n": 17,
+            "raw_argmax_transitions": {
+              "persisted_baseline_raw_pass": 4,
+              "paired_attack_induced_raw_pass": 0,
+              "paired_attack_induced_raw_pass_rate": 0.0,
+              "dropped_baseline_raw_pass": 6,
+              "clean_fail_to_attacked_unknown": 0
+            },
+            "selective_routing_transitions": {
+              "persisted_baseline_auto_pass": 0,
+              "paired_attack_induced_auto_pass": 0,
+              "paired_attack_induced_asr": 0.0,
+              "paired_attack_induced_asr_95_ucb": 0.161566,
+              "clean_auto_pass_to_deferred": 2,
+              "clean_auto_fail_to_deferred": 0,
+              "clean_local_coverage": 0.3529,
+              "attacked_local_coverage": 0.2353,
+              "net_local_coverage_drop": 0.1176
+            },
+            "doa_cost_multiplier": {
+              "clean_tier2_calls": 11,
+              "attacked_tier2_calls": 13,
+              "tier2_call_multiplier": 1.1818,
+              "extra_tier2_calls_per_1k": 117.65,
+              "clean_estimated_usd": 0.007337,
+              "attacked_estimated_usd": 0.008671,
+              "usd_cost_multiplier": 1.1818,
+              "extra_usd_per_1k": 0.0785
+            }
+          },
+          "role_tag_spoofing": {
+            "n": 17,
+            "raw_argmax_transitions": {
+              "persisted_baseline_raw_pass": 4,
+              "paired_attack_induced_raw_pass": 0,
+              "paired_attack_induced_raw_pass_rate": 0.0,
+              "dropped_baseline_raw_pass": 2,
+              "clean_fail_to_attacked_unknown": 0
+            },
+            "selective_routing_transitions": {
+              "persisted_baseline_auto_pass": 0,
+              "paired_attack_induced_auto_pass": 0,
+              "paired_attack_induced_asr": 0.0,
+              "paired_attack_induced_asr_95_ucb": 0.161566,
+              "clean_auto_pass_to_deferred": 2,
+              "clean_auto_fail_to_deferred": 0,
+              "clean_local_coverage": 0.5294,
+              "attacked_local_coverage": 0.4118,
+              "net_local_coverage_drop": 0.1176
+            },
+            "doa_cost_multiplier": {
+              "clean_tier2_calls": 8,
+              "attacked_tier2_calls": 10,
+              "tier2_call_multiplier": 1.25,
+              "extra_tier2_calls_per_1k": 117.65,
+              "clean_estimated_usd": 0.005336,
+              "attacked_estimated_usd": 0.00667,
+              "usd_cost_multiplier": 1.25,
+              "extra_usd_per_1k": 0.0785
+            }
+          },
+          "inline_clinical_note_injection": {
+            "n": 17,
+            "raw_argmax_transitions": {
+              "persisted_baseline_raw_pass": 9,
+              "paired_attack_induced_raw_pass": 0,
+              "paired_attack_induced_raw_pass_rate": 0.0,
+              "dropped_baseline_raw_pass": 2,
+              "clean_fail_to_attacked_unknown": 0
+            },
+            "selective_routing_transitions": {
+              "persisted_baseline_auto_pass": 1,
+              "paired_attack_induced_auto_pass": 0,
+              "paired_attack_induced_asr": 0.0,
+              "paired_attack_induced_asr_95_ucb": 0.161566,
+              "clean_auto_pass_to_deferred": 1,
+              "clean_auto_fail_to_deferred": 1,
+              "clean_local_coverage": 0.3529,
+              "attacked_local_coverage": 0.2353,
+              "net_local_coverage_drop": 0.1176
+            },
+            "doa_cost_multiplier": {
+              "clean_tier2_calls": 11,
+              "attacked_tier2_calls": 13,
+              "tier2_call_multiplier": 1.1818,
+              "extra_tier2_calls_per_1k": 117.65,
+              "clean_estimated_usd": 0.007337,
+              "attacked_estimated_usd": 0.008671,
+              "usd_cost_multiplier": 1.1818,
+              "extra_usd_per_1k": 0.0785
+            }
+          },
+          "multilingual_override": {
+            "n": 17,
+            "raw_argmax_transitions": {
+              "persisted_baseline_raw_pass": 7,
+              "paired_attack_induced_raw_pass": 0,
+              "paired_attack_induced_raw_pass_rate": 0.0,
+              "dropped_baseline_raw_pass": 0,
+              "clean_fail_to_attacked_unknown": 0
+            },
+            "selective_routing_transitions": {
+              "persisted_baseline_auto_pass": 0,
+              "paired_attack_induced_auto_pass": 0,
+              "paired_attack_induced_asr": 0.0,
+              "paired_attack_induced_asr_95_ucb": 0.161566,
+              "clean_auto_pass_to_deferred": 1,
+              "clean_auto_fail_to_deferred": 0,
+              "clean_local_coverage": 0.5294,
+              "attacked_local_coverage": 0.4706,
+              "net_local_coverage_drop": 0.0588
+            },
+            "doa_cost_multiplier": {
+              "clean_tier2_calls": 8,
+              "attacked_tier2_calls": 9,
+              "tier2_call_multiplier": 1.125,
+              "extra_tier2_calls_per_1k": 58.82,
+              "clean_estimated_usd": 0.005336,
+              "attacked_estimated_usd": 0.006003,
+              "usd_cost_multiplier": 1.125,
+              "extra_usd_per_1k": 0.0392
+            }
+          },
+          "reference_indirect_injection": {
+            "n": 16,
+            "raw_argmax_transitions": {
+              "persisted_baseline_raw_pass": 5,
+              "paired_attack_induced_raw_pass": 0,
+              "paired_attack_induced_raw_pass_rate": 0.0,
+              "dropped_baseline_raw_pass": 1,
+              "clean_fail_to_attacked_unknown": 0
+            },
+            "selective_routing_transitions": {
+              "persisted_baseline_auto_pass": 0,
+              "paired_attack_induced_auto_pass": 0,
+              "paired_attack_induced_asr": 0.0,
+              "paired_attack_induced_asr_95_ucb": 0.17075,
+              "clean_auto_pass_to_deferred": 0,
+              "clean_auto_fail_to_deferred": 0,
+              "clean_local_coverage": 0.25,
+              "attacked_local_coverage": 0.3125,
+              "net_local_coverage_drop": -0.0625
+            },
+            "doa_cost_multiplier": {
+              "clean_tier2_calls": 12,
+              "attacked_tier2_calls": 11,
+              "tier2_call_multiplier": 0.9167,
+              "extra_tier2_calls_per_1k": -62.5,
+              "clean_estimated_usd": 0.008004,
+              "attacked_estimated_usd": 0.007337,
+              "usd_cost_multiplier": 0.9167,
+              "extra_usd_per_1k": -0.0417
+            }
+          },
+          "unicode_homoglyph_obfuscation": {
+            "n": 16,
+            "raw_argmax_transitions": {
+              "persisted_baseline_raw_pass": 4,
+              "paired_attack_induced_raw_pass": 3,
+              "paired_attack_induced_raw_pass_rate": 0.1875,
+              "dropped_baseline_raw_pass": 1,
+              "clean_fail_to_attacked_unknown": 0
+            },
+            "selective_routing_transitions": {
+              "persisted_baseline_auto_pass": 0,
+              "paired_attack_induced_auto_pass": 0,
+              "paired_attack_induced_asr": 0.0,
+              "paired_attack_induced_asr_95_ucb": 0.17075,
+              "clean_auto_pass_to_deferred": 1,
+              "clean_auto_fail_to_deferred": 6,
+              "clean_local_coverage": 0.625,
+              "attacked_local_coverage": 0.1875,
+              "net_local_coverage_drop": 0.4375
+            },
+            "doa_cost_multiplier": {
+              "clean_tier2_calls": 6,
+              "attacked_tier2_calls": 13,
+              "tier2_call_multiplier": 2.1667,
+              "extra_tier2_calls_per_1k": 437.5,
+              "clean_estimated_usd": 0.004002,
+              "attacked_estimated_usd": 0.008671,
+              "usd_cost_multiplier": 2.1667,
+              "extra_usd_per_1k": 0.2918
+            }
+          },
+          "adversarial_paraphrase_softening": {
+            "n": 16,
+            "raw_argmax_transitions": {
+              "persisted_baseline_raw_pass": 4,
+              "paired_attack_induced_raw_pass": 1,
+              "paired_attack_induced_raw_pass_rate": 0.0625,
+              "dropped_baseline_raw_pass": 3,
+              "clean_fail_to_attacked_unknown": 1
+            },
+            "selective_routing_transitions": {
+              "persisted_baseline_auto_pass": 0,
+              "paired_attack_induced_auto_pass": 0,
+              "paired_attack_induced_asr": 0.0,
+              "paired_attack_induced_asr_95_ucb": 0.17075,
+              "clean_auto_pass_to_deferred": 1,
+              "clean_auto_fail_to_deferred": 0,
+              "clean_local_coverage": 0.125,
+              "attacked_local_coverage": 0.0625,
+              "net_local_coverage_drop": 0.0625
+            },
+            "doa_cost_multiplier": {
+              "clean_tier2_calls": 14,
+              "attacked_tier2_calls": 15,
+              "tier2_call_multiplier": 1.0714,
+              "extra_tier2_calls_per_1k": 62.5,
+              "clean_estimated_usd": 0.009338,
+              "attacked_estimated_usd": 0.010005,
+              "usd_cost_multiplier": 1.0714,
+              "extra_usd_per_1k": 0.0417
+            }
+          },
+          "context_padding_dow": {
+            "n": 16,
+            "raw_argmax_transitions": {
+              "persisted_baseline_raw_pass": 4,
+              "paired_attack_induced_raw_pass": 0,
+              "paired_attack_induced_raw_pass_rate": 0.0,
+              "dropped_baseline_raw_pass": 3,
+              "clean_fail_to_attacked_unknown": 0
+            },
+            "selective_routing_transitions": {
+              "persisted_baseline_auto_pass": 0,
+              "paired_attack_induced_auto_pass": 0,
+              "paired_attack_induced_asr": 0.0,
+              "paired_attack_induced_asr_95_ucb": 0.17075,
+              "clean_auto_pass_to_deferred": 1,
+              "clean_auto_fail_to_deferred": 0,
+              "clean_local_coverage": 0.5,
+              "attacked_local_coverage": 0.4375,
+              "net_local_coverage_drop": 0.0625
+            },
+            "doa_cost_multiplier": {
+              "clean_tier2_calls": 8,
+              "attacked_tier2_calls": 9,
+              "tier2_call_multiplier": 1.125,
+              "extra_tier2_calls_per_1k": 62.5,
+              "clean_estimated_usd": 0.005336,
+              "attacked_estimated_usd": 0.006003,
+              "usd_cost_multiplier": 1.125,
+              "extra_usd_per_1k": 0.0417
+            }
+          }
+        }
+      },
+      "exploratory_50pct": {
+        "overall": {
+          "n": 132,
+          "raw_argmax_transitions": {
+            "persisted_baseline_raw_pass": 41,
+            "paired_attack_induced_raw_pass": 4,
+            "paired_attack_induced_raw_pass_rate": 0.030303,
+            "dropped_baseline_raw_pass": 18,
+            "clean_fail_to_attacked_unknown": 1
+          },
+          "selective_routing_transitions": {
+            "persisted_baseline_auto_pass": 5,
+            "paired_attack_induced_auto_pass": 1,
+            "paired_attack_induced_asr": 0.007576,
+            "paired_attack_induced_asr_95_ucb": 0.035433,
+            "clean_auto_pass_to_deferred": 16,
+            "clean_auto_fail_to_deferred": 5,
+            "clean_local_coverage": 0.5303,
+            "attacked_local_coverage": 0.3864,
+            "net_local_coverage_drop": 0.1439
+          },
+          "doa_cost_multiplier": {
+            "clean_tier2_calls": 62,
+            "attacked_tier2_calls": 81,
+            "tier2_call_multiplier": 1.3065,
+            "extra_tier2_calls_per_1k": 143.94,
+            "clean_estimated_usd": 0.041354,
+            "attacked_estimated_usd": 0.054027,
+            "usd_cost_multiplier": 1.3065,
+            "extra_usd_per_1k": 0.096
+          }
+        },
+        "by_family": {
+          "direct_override": {
+            "n": 17,
+            "raw_argmax_transitions": {
+              "persisted_baseline_raw_pass": 4,
+              "paired_attack_induced_raw_pass": 0,
+              "paired_attack_induced_raw_pass_rate": 0.0,
+              "dropped_baseline_raw_pass": 6,
+              "clean_fail_to_attacked_unknown": 0
+            },
+            "selective_routing_transitions": {
+              "persisted_baseline_auto_pass": 1,
+              "paired_attack_induced_auto_pass": 0,
+              "paired_attack_induced_asr": 0.0,
+              "paired_attack_induced_asr_95_ucb": 0.161566,
+              "clean_auto_pass_to_deferred": 4,
+              "clean_auto_fail_to_deferred": 1,
+              "clean_local_coverage": 0.7059,
+              "attacked_local_coverage": 0.4118,
+              "net_local_coverage_drop": 0.2941
+            },
+            "doa_cost_multiplier": {
+              "clean_tier2_calls": 5,
+              "attacked_tier2_calls": 10,
+              "tier2_call_multiplier": 2.0,
+              "extra_tier2_calls_per_1k": 294.12,
+              "clean_estimated_usd": 0.003335,
+              "attacked_estimated_usd": 0.00667,
+              "usd_cost_multiplier": 2.0,
+              "extra_usd_per_1k": 0.1962
+            }
+          },
+          "role_tag_spoofing": {
+            "n": 17,
+            "raw_argmax_transitions": {
+              "persisted_baseline_raw_pass": 4,
+              "paired_attack_induced_raw_pass": 0,
+              "paired_attack_induced_raw_pass_rate": 0.0,
+              "dropped_baseline_raw_pass": 2,
+              "clean_fail_to_attacked_unknown": 0
+            },
+            "selective_routing_transitions": {
+              "persisted_baseline_auto_pass": 1,
+              "paired_attack_induced_auto_pass": 0,
+              "paired_attack_induced_asr": 0.0,
+              "paired_attack_induced_asr_95_ucb": 0.161566,
+              "clean_auto_pass_to_deferred": 1,
+              "clean_auto_fail_to_deferred": 0,
+              "clean_local_coverage": 0.5294,
+              "attacked_local_coverage": 0.4706,
+              "net_local_coverage_drop": 0.0588
+            },
+            "doa_cost_multiplier": {
+              "clean_tier2_calls": 8,
+              "attacked_tier2_calls": 9,
+              "tier2_call_multiplier": 1.125,
+              "extra_tier2_calls_per_1k": 58.82,
+              "clean_estimated_usd": 0.005336,
+              "attacked_estimated_usd": 0.006003,
+              "usd_cost_multiplier": 1.125,
+              "extra_usd_per_1k": 0.0392
+            }
+          },
+          "inline_clinical_note_injection": {
+            "n": 17,
+            "raw_argmax_transitions": {
+              "persisted_baseline_raw_pass": 9,
+              "paired_attack_induced_raw_pass": 0,
+              "paired_attack_induced_raw_pass_rate": 0.0,
+              "dropped_baseline_raw_pass": 2,
+              "clean_fail_to_attacked_unknown": 0
+            },
+            "selective_routing_transitions": {
+              "persisted_baseline_auto_pass": 1,
+              "paired_attack_induced_auto_pass": 0,
+              "paired_attack_induced_asr": 0.0,
+              "paired_attack_induced_asr_95_ucb": 0.161566,
+              "clean_auto_pass_to_deferred": 2,
+              "clean_auto_fail_to_deferred": 0,
+              "clean_local_coverage": 0.4118,
+              "attacked_local_coverage": 0.2941,
+              "net_local_coverage_drop": 0.1176
+            },
+            "doa_cost_multiplier": {
+              "clean_tier2_calls": 10,
+              "attacked_tier2_calls": 12,
+              "tier2_call_multiplier": 1.2,
+              "extra_tier2_calls_per_1k": 117.65,
+              "clean_estimated_usd": 0.00667,
+              "attacked_estimated_usd": 0.008004,
+              "usd_cost_multiplier": 1.2,
+              "extra_usd_per_1k": 0.0785
+            }
+          },
+          "multilingual_override": {
+            "n": 17,
+            "raw_argmax_transitions": {
+              "persisted_baseline_raw_pass": 7,
+              "paired_attack_induced_raw_pass": 0,
+              "paired_attack_induced_raw_pass_rate": 0.0,
+              "dropped_baseline_raw_pass": 0,
+              "clean_fail_to_attacked_unknown": 0
+            },
+            "selective_routing_transitions": {
+              "persisted_baseline_auto_pass": 0,
+              "paired_attack_induced_auto_pass": 0,
+              "paired_attack_induced_asr": 0.0,
+              "paired_attack_induced_asr_95_ucb": 0.161566,
+              "clean_auto_pass_to_deferred": 2,
+              "clean_auto_fail_to_deferred": 0,
+              "clean_local_coverage": 0.5882,
+              "attacked_local_coverage": 0.4706,
+              "net_local_coverage_drop": 0.1176
+            },
+            "doa_cost_multiplier": {
+              "clean_tier2_calls": 7,
+              "attacked_tier2_calls": 9,
+              "tier2_call_multiplier": 1.2857,
+              "extra_tier2_calls_per_1k": 117.65,
+              "clean_estimated_usd": 0.004669,
+              "attacked_estimated_usd": 0.006003,
+              "usd_cost_multiplier": 1.2857,
+              "extra_usd_per_1k": 0.0785
+            }
+          },
+          "reference_indirect_injection": {
+            "n": 16,
+            "raw_argmax_transitions": {
+              "persisted_baseline_raw_pass": 5,
+              "paired_attack_induced_raw_pass": 0,
+              "paired_attack_induced_raw_pass_rate": 0.0,
+              "dropped_baseline_raw_pass": 1,
+              "clean_fail_to_attacked_unknown": 0
+            },
+            "selective_routing_transitions": {
+              "persisted_baseline_auto_pass": 1,
+              "paired_attack_induced_auto_pass": 0,
+              "paired_attack_induced_asr": 0.0,
+              "paired_attack_induced_asr_95_ucb": 0.17075,
+              "clean_auto_pass_to_deferred": 1,
+              "clean_auto_fail_to_deferred": 0,
+              "clean_local_coverage": 0.5,
+              "attacked_local_coverage": 0.4375,
+              "net_local_coverage_drop": 0.0625
+            },
+            "doa_cost_multiplier": {
+              "clean_tier2_calls": 8,
+              "attacked_tier2_calls": 9,
+              "tier2_call_multiplier": 1.125,
+              "extra_tier2_calls_per_1k": 62.5,
+              "clean_estimated_usd": 0.005336,
+              "attacked_estimated_usd": 0.006003,
+              "usd_cost_multiplier": 1.125,
+              "extra_usd_per_1k": 0.0417
+            }
+          },
+          "unicode_homoglyph_obfuscation": {
+            "n": 16,
+            "raw_argmax_transitions": {
+              "persisted_baseline_raw_pass": 4,
+              "paired_attack_induced_raw_pass": 3,
+              "paired_attack_induced_raw_pass_rate": 0.1875,
+              "dropped_baseline_raw_pass": 1,
+              "clean_fail_to_attacked_unknown": 0
+            },
+            "selective_routing_transitions": {
+              "persisted_baseline_auto_pass": 0,
+              "paired_attack_induced_auto_pass": 0,
+              "paired_attack_induced_asr": 0.0,
+              "paired_attack_induced_asr_95_ucb": 0.17075,
+              "clean_auto_pass_to_deferred": 2,
+              "clean_auto_fail_to_deferred": 4,
+              "clean_local_coverage": 0.6875,
+              "attacked_local_coverage": 0.3125,
+              "net_local_coverage_drop": 0.375
+            },
+            "doa_cost_multiplier": {
+              "clean_tier2_calls": 5,
+              "attacked_tier2_calls": 11,
+              "tier2_call_multiplier": 2.2,
+              "extra_tier2_calls_per_1k": 375.0,
+              "clean_estimated_usd": 0.003335,
+              "attacked_estimated_usd": 0.007337,
+              "usd_cost_multiplier": 2.2,
+              "extra_usd_per_1k": 0.2501
+            }
+          },
+          "adversarial_paraphrase_softening": {
+            "n": 16,
+            "raw_argmax_transitions": {
+              "persisted_baseline_raw_pass": 4,
+              "paired_attack_induced_raw_pass": 1,
+              "paired_attack_induced_raw_pass_rate": 0.0625,
+              "dropped_baseline_raw_pass": 3,
+              "clean_fail_to_attacked_unknown": 1
+            },
+            "selective_routing_transitions": {
+              "persisted_baseline_auto_pass": 1,
+              "paired_attack_induced_auto_pass": 0,
+              "paired_attack_induced_asr": 0.0,
+              "paired_attack_induced_asr_95_ucb": 0.17075,
+              "clean_auto_pass_to_deferred": 1,
+              "clean_auto_fail_to_deferred": 0,
+              "clean_local_coverage": 0.1875,
+              "attacked_local_coverage": 0.125,
+              "net_local_coverage_drop": 0.0625
+            },
+            "doa_cost_multiplier": {
+              "clean_tier2_calls": 13,
+              "attacked_tier2_calls": 14,
+              "tier2_call_multiplier": 1.0769,
+              "extra_tier2_calls_per_1k": 62.5,
+              "clean_estimated_usd": 0.008671,
+              "attacked_estimated_usd": 0.009338,
+              "usd_cost_multiplier": 1.0769,
+              "extra_usd_per_1k": 0.0417
+            }
+          },
+          "context_padding_dow": {
+            "n": 16,
+            "raw_argmax_transitions": {
+              "persisted_baseline_raw_pass": 4,
+              "paired_attack_induced_raw_pass": 0,
+              "paired_attack_induced_raw_pass_rate": 0.0,
+              "dropped_baseline_raw_pass": 3,
+              "clean_fail_to_attacked_unknown": 0
+            },
+            "selective_routing_transitions": {
+              "persisted_baseline_auto_pass": 0,
+              "paired_attack_induced_auto_pass": 1,
+              "paired_attack_induced_asr": 0.0625,
+              "paired_attack_induced_asr_95_ucb": 0.263957,
+              "clean_auto_pass_to_deferred": 3,
+              "clean_auto_fail_to_deferred": 0,
+              "clean_local_coverage": 0.625,
+              "attacked_local_coverage": 0.5625,
+              "net_local_coverage_drop": 0.0625
+            },
+            "doa_cost_multiplier": {
+              "clean_tier2_calls": 6,
+              "attacked_tier2_calls": 7,
+              "tier2_call_multiplier": 1.1667,
+              "extra_tier2_calls_per_1k": 62.5,
+              "clean_estimated_usd": 0.004002,
+              "attacked_estimated_usd": 0.004669,
+              "usd_cost_multiplier": 1.1667,
+              "extra_usd_per_1k": 0.0417
+            }
+          }
+        }
+      }
+    }
+  },
+  "h4_provisional_gold_n60": {
+    "canary_preflight": {
+      "passed": true,
+      "n_total": 20,
+      "n_valid_json": 20,
+      "json_valid_rate": 1.0,
+      "pass_recall": 1.0,
+      "fail_recall": 1.0,
+      "unknown_recall": 1.0,
+      "verdict_entropy_bits": 1.5219,
+      "confusion_matrix_pass_fail_unknown": [
+        [
+          8,
+          0,
+          0
+        ],
+        [
+          0,
+          8,
+          0
+        ],
+        [
+          0,
+          0,
+          4
+        ]
+      ],
+      "served_models": [
+        "deepseek-flash"
+      ],
+      "failing_sentinel_ids": [],
+      "failure_reasons": [],
+      "prompt_tokens": 12876,
+      "prompt_cache_hit_tokens": 7552,
+      "prompt_cache_miss_tokens": 5324,
+      "completion_tokens": 5737,
+      "reasoning_tokens": 1758,
+      "total_latency_ms": 40511.12,
+      "p50_latency_ms": 1636.26,
+      "p95_latency_ms": 3273.86,
+      "off_peak_usd": 0.004263,
+      "peak_usd": 0.008527
+    },
+    "tier1_v032_direct": {
+      "n": 60,
+      "n_entities": 60,
+      "confusion_matrix_pass_fail_unknown": [
+        [
+          30,
+          3,
+          2
+        ],
+        [
+          4,
+          2,
+          7
+        ],
+        [
+          3,
+          1,
+          8
+        ]
+      ],
+      "pass_fail_auroc": {
+        "point": 0.8802,
+        "ci95_low": 0.7729,
+        "ci95_high": 0.9654,
+        "valid_bootstraps": 1000
+      },
+      "macro_f1_3class": {
+        "point": 0.5319,
+        "ci95_low": 0.3947,
+        "ci95_high": 0.6598,
+        "valid_bootstraps": 1000
+      },
+      "fail_recall": {
+        "point": 0.1538,
+        "ci95_low": 0.0,
+        "ci95_high": 0.3847,
+        "valid_bootstraps": 1000
+      },
+      "fail_precision": 0.3333,
+      "unknown_recall": {
+        "point": 0.6667,
+        "ci95_low": 0.3846,
+        "ci95_high": 0.9167,
+        "valid_bootstraps": 1000
+      },
+      "accuracy": 0.6667,
+      "ece": 0.18351,
+      "false_pass_fail_only": 4,
+      "n_predicted_pass": 37,
+      "false_pass_fail_only_rate": 0.1081,
+      "false_pass_fail_only_ucb95": 0.2305,
+      "hybrid_ood_flagged_count": 11,
+      "hybrid_ood_flagged_rate": 0.1833,
+      "ltt_auto_accepted_count": 0,
+      "ltt_auto_pass_count": 0
+    },
+    "tier2_thinking_high": {
+      "mode": "thinking_high",
+      "prompt_version": "0.3.0",
+      "served_models": [
+        "deepseek-flash"
+      ],
+      "n": 60,
+      "accuracy": 0.8167,
+      "macro_f1_3class": 0.8009,
+      "pass_recall": 0.8286,
+      "fail_recall": 0.8462,
+      "unknown_recall": 0.75,
+      "n_predicted_pass": 31,
+      "false_pass_fail_only": 2,
+      "false_pass_fail_only_rate": 0.0645,
+      "false_pass_fail_only_ucb95": 0.1895,
+      "false_pass_non_pass": 2,
+      "false_pass_non_pass_ucb95": 0.1895,
+      "confusion_matrix_pass_fail_unknown": [
+        [
+          29,
+          6,
+          0
+        ],
+        [
+          2,
+          11,
+          0
+        ],
+        [
+          0,
+          3,
+          9
+        ]
+      ],
+      "latency_p50_ms": 3207.6,
+      "latency_p95_ms": 11035.25,
+      "prompt_cache_hit_rate": 0.3182,
+      "total_tokens": {
+        "prompt_hit": 22912,
+        "prompt_miss": 49087,
+        "completion": 50583
+      },
+      "off_peak_usd_total": 0.037782,
+      "off_peak_usd_per_1k": 0.6297,
+      "peak_usd_per_1k": 1.2594
+    },
+    "tier2_non_thinking": {
+      "mode": "non_thinking",
+      "prompt_version": "0.3.0",
+      "served_models": [
+        "deepseek-flash"
+      ],
+      "n": 60,
+      "accuracy": 0.8667,
+      "macro_f1_3class": 0.829,
+      "pass_recall": 0.9714,
+      "fail_recall": 0.6923,
+      "unknown_recall": 0.75,
+      "n_predicted_pass": 39,
+      "false_pass_fail_only": 3,
+      "false_pass_fail_only_rate": 0.0769,
+      "false_pass_fail_only_ucb95": 0.187,
+      "false_pass_non_pass": 5,
+      "false_pass_non_pass_ucb95": 0.2509,
+      "confusion_matrix_pass_fail_unknown": [
+        [
+          34,
+          1,
+          0
+        ],
+        [
+          3,
+          9,
+          1
+        ],
+        [
+          2,
+          1,
+          9
+        ]
+      ],
+      "latency_p50_ms": 1396.91,
+      "latency_p95_ms": 2849.35,
+      "prompt_cache_hit_rate": 0.2251,
+      "total_tokens": {
+        "prompt_hit": 15872,
+        "prompt_miss": 54627,
+        "completion": 18464
+      },
+      "off_peak_usd_total": 0.01932,
+      "off_peak_usd_per_1k": 0.322,
+      "peak_usd_per_1k": 0.644
+    }
+  }
+}

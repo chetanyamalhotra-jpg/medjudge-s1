@@ -47,6 +47,9 @@ artifacts/v02_confirmatory/*
 !artifacts/v03_dev/
 artifacts/v03_dev/*
 !artifacts/v03_dev/*.json
+!artifacts/v03_confirmatory/
+artifacts/v03_confirmatory/*
+!artifacts/v03_confirmatory/*.json
 !artifacts/bioclinical_modernbert_int8/
 artifacts/bioclinical_modernbert_int8/*
 !artifacts/bioclinical_modernbert_int8/calibration_manifest.json
