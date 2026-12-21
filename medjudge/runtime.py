@@ -184,11 +184,13 @@ class MedJudgeRuntimeV04:
         always_audit_omissions: bool = False,
         omission_scorer: PairScoreFn | None = None,
     ) -> RuntimeEvaluationResult:
-        """Execute v0.4.0, v0.5.0, or v0.6.0 pipeline and return DecisionRecord + internal audit."""
-        if policy_version not in ("v0.4.0", "v0.5.0", "v0.6.0"):
+        """Execute v0.4.0, v0.5.0, v0.6.0, or v1.0.0-rc1 pipeline and return DecisionRecord."""
+        if policy_version not in ("v0.4.0", "v0.5.0", "v0.6.0", "v1.0.0-rc1"):
             raise ValueError(
-                f"MedJudgeRuntimeV04 supports 'v0.4.0', 'v0.5.0', or 'v0.6.0'; got '{policy_version}'."
+                "MedJudgeRuntimeV04 supports 'v0.4.0', 'v0.5.0', 'v0.6.0', or 'v1.0.0-rc1'; "
+                f"got '{policy_version}'."
             )
+        effective_version = "v0.6.0" if policy_version == "v1.0.0-rc1" else policy_version
         t0 = time.perf_counter()
         pol = self._resolve_stratum(stratum)
         internal: dict[str, Any] = {
@@ -269,10 +271,10 @@ class MedJudgeRuntimeV04:
                 escalation_allowed=esc_ok,
             )
 
-        # 2b. v0.6.0 Stage 1: Longitudinal Temporal Ledger + Optional Guideline Currency
+        # 2b. v0.6.0 / v1.0.0-rc1 Stage 1: Longitudinal Temporal Ledger + Optional Guideline Currency
         temporal_status = "UNCOVERED"
         currency_status: str | None = None
-        if policy_version == "v0.6.0":
+        if effective_version == "v0.6.0":
             if query_date is not None or registry_record is not None:
                 cur_res = check_document_currency(query_date or "", registry_record)
                 currency_status = cur_res.verdict
@@ -379,7 +381,7 @@ class MedJudgeRuntimeV04:
                 symbolic_status="UNCOVERED",
                 stratum_id=pol.stratum_id,
                 calibration_epoch=pol.calibration_epoch,
-                policy_version=policy_version if policy_version == "v0.6.0" else self.policy_version,
+                policy_version=policy_version if effective_version == "v0.6.0" else self.policy_version,
                 latency_ms=lat,
                 temporal_status=temporal_status,
                 currency_status=currency_status,
@@ -392,7 +394,7 @@ class MedJudgeRuntimeV04:
             )
 
         score_ref = sh.sanitized_reference
-        if policy_version in ("v0.5.0", "v0.6.0") and tokenizer is not None:
+        if effective_version in ("v0.5.0", "v0.6.0") and tokenizer is not None:
             from medjudge.windowing.bm25l_pico import retrieve_v05_hybrid  # noqa: PLC0415
 
             score_ref, ret_mode = retrieve_v05_hybrid(
@@ -441,7 +443,7 @@ class MedJudgeRuntimeV04:
         # 4. v0.6.0 Stage 3: Reverse Safety-Omission Gate (CARE 2D)
         om_flags: tuple[str, ...] = ()
         om_surf: float | None = None
-        if policy_version == "v0.6.0" and (verdict == "AUTO_PASS" or always_audit_omissions):
+        if effective_version == "v0.6.0" and (verdict == "AUTO_PASS" or always_audit_omissions):
             om_pol = self.omission_policy or OmissionPolicy()
             pair_fn: PairScoreFn
             if omission_scorer is not None:

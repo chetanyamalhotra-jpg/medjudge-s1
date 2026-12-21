@@ -138,11 +138,19 @@ def build_parser() -> argparse.ArgumentParser:
         sp.add_argument("--skip-canary", action="store_true")
         sp.add_argument("--non-strict-canary", action="store_true")
         sp.add_argument("--split-by-source-tag", action="store_true")
-        sp.add_argument("--policy", choices=("v0.3.2", "v0.4.0", "v0.5.0", "v0.6.0"), default="v0.3.2")
+        sp.add_argument(
+            "--policy",
+            choices=("v0.3.2", "v0.4.0", "v0.5.0", "v0.6.0", "v1.0.0-rc1"),
+            default="v0.3.2",
+        )
         sp.add_argument("--stratum", choices=("ei", "ragtruth", "auto"), default="auto")
         sp.add_argument("--policy-bundle", type=Path, default=None)
-    ev = sub.add_parser("evaluate", help="Evaluate a single item under v0.4.0, v0.5.0, or v0.6.0 policy.")
-    ev.add_argument("--policy", choices=("v0.3.2", "v0.4.0", "v0.5.0", "v0.6.0"), default="v0.4.0")
+    ev = sub.add_parser("evaluate", help="Evaluate a single item under v0.4.0..v1.0.0-rc1 policy.")
+    ev.add_argument(
+        "--policy",
+        choices=("v0.3.2", "v0.4.0", "v0.5.0", "v0.6.0", "v1.0.0-rc1"),
+        default="v0.4.0",
+    )
     ev.add_argument("--stratum", choices=("ei", "ragtruth", "auto"), default="auto")
     ev.add_argument("--policy-bundle", type=Path, default=Path("artifacts/v04_dev/v04_dev_policy_bundle.json"))
     ev.add_argument("--reference", required=True)
@@ -152,13 +160,55 @@ def build_parser() -> argparse.ArgumentParser:
     ev.add_argument("--temperature", type=float, default=0.868752)
     ev.add_argument("--query-date", default=None)
     ev.add_argument("--always-audit-omissions", action="store_true")
+    gc = sub.add_parser("governance-check", help="Validate locked PolicyBundle SHA-256 provenance.")
+    gc.add_argument(
+        "--policy-bundle",
+        type=Path,
+        default=Path("artifacts/v1_0_prereg/v1_0_policy_bundle.json"),
+    )
     return parser
+
+
+def _sha256_file(path: Path) -> str:
+    import hashlib  # noqa: PLC0415
+
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    if args.command == "evaluate" and args.policy in ("v0.4.0", "v0.5.0", "v0.6.0"):
+    if args.command == "governance-check":
+        bpath = Path(args.policy_bundle)
+        if not bpath.exists():
+            print(json.dumps({"status": "MISSING", "bundle": str(bpath)}, indent=2))
+            return 1
+        bundle = json.loads(bpath.read_text(encoding="utf-8"))
+        locked_hashes = bundle.get("module_sha256", {})
+        mismatches: dict[str, dict[str, str]] = {}
+        for rel_p, exp_h in locked_hashes.items():
+            fp = Path(rel_p)
+            act_h = _sha256_file(fp) if fp.exists() else "MISSING"
+            if act_h != exp_h:
+                mismatches[rel_p] = {"expected": str(exp_h), "actual": act_h}
+        out = {
+            "status": "OK" if not mismatches else "HASH_MISMATCH",
+            "policy_version": bundle.get("policy_version"),
+            "parent_osf_doi": bundle.get("parent_osf_doi"),
+            "calibration_epoch": bundle.get("calibration_epoch"),
+            "entity_overlap_forward_vs_omission": bundle.get("entity_overlap_forward_vs_omission"),
+            "n_modules_verified": len(locked_hashes) - len(mismatches),
+            "n_modules_total": len(locked_hashes),
+            "mismatches": mismatches,
+            "governance_config": bundle.get("governance_config"),
+        }
+        print(json.dumps(out, indent=2))
+        return 0 if not mismatches else 1
+    if args.command == "evaluate" and args.policy in ("v0.4.0", "v0.5.0", "v0.6.0", "v1.0.0-rc1"):
         from medjudge.runtime import (  # noqa: PLC0415
             MedJudgeRuntimeV04,
             load_v04_policy_bundle,
@@ -175,7 +225,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             cand_v06 = Path("artifacts/v06_dev/v06_dev_policy_bundle.json")
             if cand_v06.exists():
                 bundle_path = cand_v06
-        if args.policy == "v0.6.0" and bundle_path and Path(bundle_path).exists():
+        if args.policy == "v1.0.0-rc1" and bundle_path == Path("artifacts/v04_dev/v04_dev_policy_bundle.json"):
+            cand_v1 = Path("artifacts/v1_0_prereg/v1_0_policy_bundle.json")
+            if cand_v1.exists():
+                bundle_path = cand_v1
+        if args.policy in ("v0.6.0", "v1.0.0-rc1") and bundle_path and Path(bundle_path).exists():
             policies, omission_pol = load_v06_policy_bundle(bundle_path)
         else:
             policies = (

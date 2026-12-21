@@ -1,0 +1,136 @@
+{
+  "policy_version": "v1.0.0-rc1",
+  "calibration_epoch": "v1.0.0_rc1_prereg_locked",
+  "alpha_spent": 0.0,
+  "compute_multiplier": 1.0,
+  "scalar_T": 0.868752,
+  "alpha": 0.1,
+  "delta": 0.05,
+  "source_forward_calibration_split": "data/v03_train/d_tau_v03_2.jsonl",
+  "source_omission_calibration_split": "data/processed_g2_tier_a/d_val_g2.jsonl",
+  "entity_overlap_forward_vs_omission": 0,
+  "strata": {
+    "ei": {
+      "stratum": "ei",
+      "retriever_rule": "a0_le_1024__bm25l_recite_gt_1024",
+      "method": "pac_mondrian_fail",
+      "state": "CERTIFIED",
+      "tau_pass": 0.5,
+      "tau_fail_high": null,
+      "p_fire": 1.0,
+      "n_accepted_cal": 254,
+      "n_errors_cal": 24,
+      "empirical_risk_cal": 0.062663,
+      "ucb_cal": 0.086997,
+      "certification": {
+        "stratum": "ei",
+        "method": "pac_mondrian_fail",
+        "alpha": 0.1,
+        "delta": 0.05,
+        "n_cal": 813,
+        "n_fail_cal": 383,
+        "prevalence_measured": 0.4711,
+        "recall_measured": 0.9373,
+        "p_fire": 1.0,
+        "state": "CERTIFIED",
+        "min_n_required": 29,
+        "refusal_reason": null,
+        "code_hash": "6b6cd558679f68ac"
+      }
+    },
+    "ragtruth": {
+      "stratum": "ragtruth",
+      "retriever_rule": "a0_le_512__bm25l_recite_gt_512",
+      "method": "pac_mondrian_fail",
+      "state": "CERTIFIED",
+      "tau_pass": 0.515,
+      "tau_fail_high": null,
+      "p_fire": 1.0,
+      "n_accepted_cal": 180,
+      "n_errors_cal": 6,
+      "empirical_risk_cal": 0.048387,
+      "ucb_cal": 0.093264,
+      "certification": {
+        "stratum": "ragtruth",
+        "method": "pac_mondrian_fail",
+        "alpha": 0.1,
+        "delta": 0.05,
+        "n_cal": 1380,
+        "n_fail_cal": 124,
+        "prevalence_measured": 0.0899,
+        "recall_measured": 0.9516,
+        "p_fire": 1.0,
+        "state": "CERTIFIED",
+        "min_n_required": 29,
+        "refusal_reason": null,
+        "code_hash": "05520e208d614dc8"
+      }
+    }
+  },
+  "omission_policy": {
+    "method": "care_2d_ltt_fst",
+    "bound_method": "wsr_betting",
+    "calibration_epoch": "v0.6.0_dev_val_g2_disjoint",
+    "tau_imp": 0.35,
+    "gamma_ncov": 0.6,
+    "top_k": 8,
+    "state": "CERTIFIED",
+    "alpha_omission": 0.15,
+    "delta": 0.05,
+    "mean_loss_cal": 0.0333,
+    "ucb_loss_cal": 0.0908,
+    "mean_surfacing_burden_cal": 0.2868,
+    "certification": {
+      "stratum": "val_ragtruth_omission",
+      "method": "care_2d_ltt_fst",
+      "alpha": 0.15,
+      "delta": 0.05,
+      "n_cal": 240,
+      "n_fail_cal": 240,
+      "prevalence_measured": 1.0,
+      "recall_measured": 0.9667,
+      "p_fire": null,
+      "state": "CERTIFIED",
+      "min_n_required": 67,
+      "refusal_reason": null,
+      "code_hash": "5bf88732e53f8921"
+    }
+  },
+  "temporal_policy": {
+    "module": "medjudge.symbolic.temporal_ledger",
+    "conflict_action": "AUTO_FAIL",
+    "ambiguity_action": "REVIEW",
+    "superseded_action": "UNCOVERED",
+    "currency_superseded_action": "AUTO_FAIL",
+    "currency_gap_action": "REVIEW"
+  },
+  "parent_osf_doi": "https://doi.org/10.17605/OSF.IO/JZDVN",
+  "virgin_holdout": {
+    "path": "data/confirmatory_v1/virgin_clinical_safety_holdout_v1.jsonl",
+    "sha256": "f88848f216e8ea14be84a687feda55e5c49668f2df1ca00bc9e89cfee7bcf6c0",
+    "n_omission_twins": 30,
+    "n_clean_controls": 15,
+    "n_temporal_currency": 15,
+    "n_total": 60
+  },
+  "governance_config": {
+    "ppi_bootstrap_B": 1000,
+    "e_process_alpha_null": 0.1,
+    "e_process_delta": 0.05
+  },
+  "module_sha256": {
+    "medjudge/runtime.py": "7e3229ff8e059d1f4ddd663d8abcd7209d10dd1208effc8d9514731a7b6d9c33",
+    "medjudge/security/stage0_shield.py": "7e2f61bce5f66ecebcbbc638e36fb60535182201baddb0eb24e1d93dd73b96c3",
+    "medjudge/symbolic/auditor.py": "bd9087339fe3c253c2b593be27d05a64651f8386bf878e7e0f625db02ff955c7",
+    "medjudge/symbolic/temporal_ledger.py": "05ba5d5530c19d6e1c1583b2db2cc6530bacc716fc6b02956e349a0f33854f9e",
+    "medjudge/windowing/bm25l_pico.py": "61740e257a59835b9c5ec0b0775cd87a4c7583a74047263626c3523cc5d726ac",
+    "medjudge/calibration/certify_v04.py": "7910fbfb74fe115b57c60466734e8260c8fb258e2cac065a24810668b612d832",
+    "medjudge/calibration/care_omission.py": "94e72c89bf0feb19da89ebf955fa758b5080b2ca8c4732e051fdb21ac482423d",
+    "medjudge/governance/ppi_plus.py": "c76a37c3c53a3bc391c7ae592cf3b2b0aab58500cbf40e4d8ae301c4bc4d08a5"
+  },
+  "model_provenance": {
+    "model_dir": "artifacts/v03_models/v032_best_merged_fp32",
+    "config_sha256": "a63428702b34e51f29d3348f8a87c4ddb99db281f59f6c4f8fd0dc0b20985b21",
+    "safetensors_sha256": "3145f6adb4c15a9caae941d31c68cf3ff7d987f791fe4bad2e8f34fbdcbe0beb"
+  }
+}
