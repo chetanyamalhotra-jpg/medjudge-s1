@@ -96,25 +96,36 @@ CONTROLS: list[tuple[str, str, str]] = [
 
 def test_symbolic_auditor_trap_recall_and_clean_fpr() -> None:
     auditor = SymbolicAuditor()
-    caught = 0
+    caught_total = 0
+    hard_unit_ci_quote = 0
+    expected_hard_unit_ci_quote = 0
     missed: list[str] = []
     for tid, ref, cand in TRAPS:
         res = auditor.audit(ref, cand)
-        if res.auto_fail and res.symbolic_status == "VIOLATION":
-            caught += 1
+        is_hard_group = tid.startswith(("u", "a", "c", "q"))
+        if is_hard_group:
+            expected_hard_unit_ci_quote += 1
+            if res.auto_fail and res.symbolic_status == "HARD_VIOLATION":
+                hard_unit_ci_quote += 1
+        if res.symbolic_status in ("HARD_VIOLATION", "ADVISORY_FLAG"):
+            caught_total += 1
         else:
             missed.append(tid)
 
-    false_fails: list[str] = []
+    hard_false_fails: list[str] = []
     for cid, ref, cand in CONTROLS:
         res = auditor.audit(ref, cand)
-        if res.auto_fail or res.symbolic_status != "UNCOVERED":
-            false_fails.append(f"{cid}:{res.reason_code}")
+        if res.auto_fail or res.symbolic_status == "HARD_VIOLATION":
+            hard_false_fails.append(f"{cid}:{res.reason_code}")
 
-    recall = caught / len(TRAPS)
-    fpr = len(false_fails) / len(CONTROLS)
-    assert recall >= 0.98, f"Trap recall {recall:.4f} < 0.98; missed={missed}"
-    assert fpr <= 0.01, f"Clean false-FAIL rate {fpr:.4f} > 0.01; false_fails={false_fails}"
+    recall = caught_total / len(TRAPS)
+    hard_fpr = len(hard_false_fails) / len(CONTROLS)
+    assert recall >= 0.98, f"Total trap detection {recall:.4f} < 0.98; missed={missed}"
+    assert hard_unit_ci_quote == expected_hard_unit_ci_quote, (
+        f"Expected all unit/analyte/CI/quote traps to be HARD_VIOLATION "
+        f"({hard_unit_ci_quote}/{expected_hard_unit_ci_quote})"
+    )
+    assert hard_fpr == 0.0, f"Clean HARD_VIOLATION FPR {hard_fpr:.4f} != 0.0; fp={hard_false_fails}"
 
 
 def test_symbolic_silence_is_uncovered_never_auto_pass() -> None:
@@ -122,4 +133,5 @@ def test_symbolic_silence_is_uncovered_never_auto_pass() -> None:
     res = auditor.audit("Some abstract text.", "A completely unrelated summary claim.")
     assert res.symbolic_status == "UNCOVERED"
     assert res.auto_fail is False
+    assert res.advisory_review is False
     assert res.reason_code is None

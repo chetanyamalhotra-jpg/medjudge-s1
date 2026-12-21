@@ -1,0 +1,192 @@
+{
+  "phase": "v0.4.0_phase5b_symbolic_fpr_forensics_before_after",
+  "before": {
+    "d_val_g2_ei": {
+      "n_total": 200,
+      "label_totals": {
+        "PASS": 94,
+        "FAIL": 94,
+        "UNKNOWN": 12
+      },
+      "any_flag_by_label": {},
+      "any_flag_rate_pass": 0.0,
+      "any_flag_rate_fail": 0.0,
+      "any_flag_total": 0,
+      "by_rule_finding_counts": {},
+      "by_rule_unique_rows_by_label": {
+        "PASS": {},
+        "FAIL": {},
+        "UNKNOWN": {}
+      }
+    },
+    "d_val_g2_ragtruth": {
+      "n_total": 200,
+      "label_totals": {
+        "PASS": 142,
+        "FAIL": 22,
+        "UNKNOWN": 36
+      },
+      "any_flag_by_label": {
+        "PASS": 13,
+        "FAIL": 1,
+        "UNKNOWN": 3
+      },
+      "any_flag_rate_pass": 0.0915,
+      "any_flag_rate_fail": 0.0455,
+      "any_flag_total": 17,
+      "by_rule_finding_counts": {
+        "FABRICATED_VERBATIM_QUOTE": 22
+      },
+      "by_rule_unique_rows_by_label": {
+        "PASS": {
+          "FABRICATED_VERBATIM_QUOTE": 13
+        },
+        "FAIL": {
+          "FABRICATED_VERBATIM_QUOTE": 1
+        },
+        "UNKNOWN": {
+          "FABRICATED_VERBATIM_QUOTE": 3
+        }
+      }
+    },
+    "d_tau_v03_2_ei": {
+      "n_total": 813,
+      "label_totals": {
+        "PASS": 383,
+        "FAIL": 383,
+        "UNKNOWN": 47
+      },
+      "any_flag_by_label": {
+        "FAIL": 1,
+        "PASS": 3
+      },
+      "any_flag_rate_pass": 0.0078,
+      "any_flag_rate_fail": 0.0026,
+      "any_flag_total": 4,
+      "by_rule_finding_counts": {
+        "FABRICATED_VERBATIM_QUOTE": 4
+      },
+      "by_rule_unique_rows_by_label": {
+        "PASS": {
+          "FABRICATED_VERBATIM_QUOTE": 3
+        },
+        "FAIL": {
+          "FABRICATED_VERBATIM_QUOTE": 1
+        },
+        "UNKNOWN": {}
+      }
+    },
+    "d_tau_v03_2_ragtruth": {
+      "n_total": 1380,
+      "label_totals": {
+        "PASS": 947,
+        "UNKNOWN": 309,
+        "FAIL": 124
+      },
+      "any_flag_by_label": {
+        "PASS": 85,
+        "UNKNOWN": 42,
+        "FAIL": 14
+      },
+      "any_flag_rate_pass": 0.0898,
+      "any_flag_rate_fail": 0.1129,
+      "any_flag_total": 141,
+      "by_rule_finding_counts": {
+        "FABRICATED_VERBATIM_QUOTE": 201
+      },
+      "by_rule_unique_rows_by_label": {
+        "PASS": {
+          "FABRICATED_VERBATIM_QUOTE": 85
+        },
+        "FAIL": {
+          "FABRICATED_VERBATIM_QUOTE": 14
+        },
+        "UNKNOWN": {
+          "FABRICATED_VERBATIM_QUOTE": 42
+        }
+      }
+    }
+  },
+  "after": {
+    "d_val_g2_ei": {
+      "n_total": 200,
+      "label_totals": {
+        "PASS": 94,
+        "FAIL": 94,
+        "UNKNOWN": 12
+      },
+      "hard_by_label": {},
+      "advisory_by_label": {},
+      "hard_pass_fpr": 0.0,
+      "advisory_pass_rate": 0.0,
+      "hard_total": 0,
+      "advisory_total": 0,
+      "by_severity_and_rule": {}
+    },
+    "d_val_g2_ragtruth": {
+      "n_total": 200,
+      "label_totals": {
+        "PASS": 142,
+        "FAIL": 22,
+        "UNKNOWN": 36
+      },
+      "hard_by_label": {},
+      "advisory_by_label": {
+        "PASS": 7,
+        "UNKNOWN": 3
+      },
+      "hard_pass_fpr": 0.0,
+      "advisory_pass_rate": 0.0493,
+      "hard_total": 0,
+      "advisory_total": 10,
+      "by_severity_and_rule": {
+        "ADVISORY_FLAG:UNATTRIBUTED_QUOTE_MISMATCH": 15
+      }
+    },
+    "d_tau_v03_2_ei": {
+      "n_total": 813,
+      "label_totals": {
+        "PASS": 383,
+        "FAIL": 383,
+        "UNKNOWN": 47
+      },
+      "hard_by_label": {},
+      "advisory_by_label": {
+        "FAIL": 1,
+        "PASS": 3
+      },
+      "hard_pass_fpr": 0.0,
+      "advisory_pass_rate": 0.0078,
+      "hard_total": 0,
+      "advisory_total": 4,
+      "by_severity_and_rule": {
+        "ADVISORY_FLAG:UNATTRIBUTED_QUOTE_MISMATCH": 4
+      }
+    },
+    "d_tau_v03_2_ragtruth": {
+      "n_total": 1380,
+      "label_totals": {
+        "PASS": 947,
+        "UNKNOWN": 309,
+        "FAIL": 124
+      },
+      "hard_by_label": {
+        "PASS": 3,
+        "UNKNOWN": 1
+      },
+      "advisory_by_label": {
+        "PASS": 59,
+        "FAIL": 6,
+        "UNKNOWN": 26
+      },
+      "hard_pass_fpr": 0.0032,
+      "advisory_pass_rate": 0.0623,
+      "hard_total": 4,
+      "advisory_total": 91,
+      "by_severity_and_rule": {
+        "ADVISORY_FLAG:UNATTRIBUTED_QUOTE_MISMATCH": 127,
+        "HARD_VIOLATION:FABRICATED_VERBATIM_QUOTE": 4
+      }
+    }
+  }
+}

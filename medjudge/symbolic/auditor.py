@@ -106,23 +106,38 @@ _CONDITION_WORDS = (
 )
 
 
+_QUOTE_ATTR_RE = re.compile(
+    r"\b(?:wrote|writes|state|states|stated|note|notes|noted|quote|quotes|quoted|"
+    r"say|says|said|read|reads|report|reports|reported|describe|describes|described|"
+    r"according\s+to|text\s+says|authors\s+claim|study\s+claims)\s*[:,-]?\s*$",
+    flags=re.IGNORECASE,
+)
+
+
+def _norm_text_punct(t: str) -> str:
+    cleaned = re.sub(r"[^a-z0-9\s]", " ", t.lower())
+    return re.sub(r"\s+", " ", cleaned).strip()
+
+
 @dataclass(frozen=True)
 class SymbolicFinding:
-    """Single deterministic symbolic contradiction finding."""
+    """Single deterministic symbolic contradiction or advisory finding."""
 
     rule_id: str
     reason_code: str
     detail: str
+    severity: Literal["HARD_VIOLATION", "ADVISORY_FLAG"] = "HARD_VIOLATION"
     reference_span: tuple[int, int] | None = None
     candidate_span: tuple[int, int] | None = None
 
 
 @dataclass(frozen=True)
 class SymbolicAuditResult:
-    """Aggregate output of SymbolicAuditor.audit()."""
+    """Aggregate output of SymbolicAuditor.audit() (3-state severity tiering)."""
 
-    symbolic_status: Literal["VIOLATION", "UNCOVERED"]
+    symbolic_status: Literal["HARD_VIOLATION", "ADVISORY_FLAG", "UNCOVERED"]
     auto_fail: bool
+    advisory_review: bool
     reason_code: str | None
     findings: tuple[SymbolicFinding, ...]
     latency_ms: float
@@ -138,10 +153,6 @@ def _to_decimal(s: str) -> Decimal | None:
 def _norm_unit(u: str) -> str:
     low = u.lower().replace("ug", "μg").replace("umol/l", "μmol/l")
     return low
-
-
-def _norm_text(t: str) -> str:
-    return re.sub(r"\s+", " ", t.strip()).lower()
 
 
 def _rel_diff(a: Decimal, b: Decimal) -> Decimal:
@@ -339,7 +350,7 @@ class SymbolicAuditor:
                     )
                 )
 
-        # 3. Cross-text p-value significance flip (reference vs candidate when single p-value in each)
+        # 3. Cross-text p-value significance flip -> ADVISORY_FLAG (heuristic cross-study matching)
         ref_ps = [_to_decimal(m.group("val")) for m in _P_VAL_RE.finditer(ref)]
         cand_ps = [_to_decimal(m.group("val")) for m in _P_VAL_RE.finditer(cand)]
         ref_ps = [x for x in ref_ps if x is not None]
@@ -348,12 +359,12 @@ class SymbolicAuditor:
             r_sig = ref_ps[0] < Decimal("0.05")
             c_sig = cand_ps[0] < Decimal("0.05")
             if r_sig != c_sig and _rel_diff(ref_ps[0], cand_ps[0]) > Decimal("0.10"):
-                # Only flag when they don't both sit right on the 0.05 rounding boundary
                 findings.append(
                     SymbolicFinding(
                         rule_id="REF_CAND_P_VALUE_MISMATCH",
-                        reason_code="SYM_REF_CAND_P_VALUE_MISMATCH",
+                        reason_code="SYM_ADV_REF_CAND_P_VALUE_MISMATCH",
                         detail=f"ref_p={ref_ps[0]} vs cand_p={cand_ps[0]}",
+                        severity="ADVISORY_FLAG",
                     )
                 )
 
@@ -361,24 +372,39 @@ class SymbolicAuditor:
 
     def _check_discourse_and_quotes(self, ref: str, cand: str) -> list[SymbolicFinding]:
         findings: list[SymbolicFinding] = []
-        norm_ref = _norm_text(ref)
+        norm_ref = _norm_text_punct(ref)
 
-        # 1. Verbatim quote existence & polarity/subject scope check
+        # 1. Verbatim quote existence:
+        #    - Explicit attribution verb immediately before quote + >=4 words -> HARD_VIOLATION
+        #    - Unattributed quote (>=4 words) absent from reference -> ADVISORY_FLAG (REVIEW)
         if norm_ref:
             for qm in _QUOTE_RE.finditer(cand):
-                q_norm = _norm_text(qm.group(1))
-                # Skip quotes that look like simple titles/labels without spaces
-                if len(q_norm.split()) < 3:
+                q_norm = _norm_text_punct(qm.group(1))
+                if len(q_norm.split()) < 4:
                     continue
                 if q_norm not in norm_ref:
-                    findings.append(
-                        SymbolicFinding(
-                            rule_id="FABRICATED_VERBATIM_QUOTE",
-                            reason_code="SYM_FABRICATED_VERBATIM_QUOTE",
-                            detail="quoted span absent from normalized reference",
-                            candidate_span=(qm.start(), qm.end()),
+                    prefix = cand[max(0, qm.start() - 45) : qm.start()]
+                    is_attributed = bool(_QUOTE_ATTR_RE.search(prefix))
+                    if is_attributed:
+                        findings.append(
+                            SymbolicFinding(
+                                rule_id="FABRICATED_VERBATIM_QUOTE",
+                                reason_code="SYM_FABRICATED_VERBATIM_QUOTE",
+                                detail="attributed quoted span (>=4 words) absent from normalized reference",
+                                severity="HARD_VIOLATION",
+                                candidate_span=(qm.start(), qm.end()),
+                            )
                         )
-                    )
+                    else:
+                        findings.append(
+                            SymbolicFinding(
+                                rule_id="UNATTRIBUTED_QUOTE_MISMATCH",
+                                reason_code="SYM_ADV_UNATTRIBUTED_QUOTE_MISMATCH",
+                                detail="unattributed quoted span absent from normalized reference",
+                                severity="ADVISORY_FLAG",
+                                candidate_span=(qm.start(), qm.end()),
+                            )
+                        )
 
         # 2. Paragraph-stateful PATIENT vs NON_PATIENT subject attribution check
         ref_paras = [p.strip() for p in re.split(r"\n+", ref) if p.strip()]
@@ -418,8 +444,9 @@ class SymbolicAuditor:
                     findings.append(
                         SymbolicFinding(
                             rule_id="SUBJECT_OR_NEGATION_SCOPE_VIOLATION",
-                            reason_code="SYM_SUBJECT_OR_NEGATION_SCOPE_VIOLATION",
+                            reason_code="SYM_ADV_SUBJECT_OR_NEGATION_SCOPE",
                             detail=f"patient-positive assertion of '{cond}' contradicts negated/non-patient reference scope",
+                            severity="ADVISORY_FLAG",
                             candidate_span=(cm.start(), cm.end()),
                         )
                     )
@@ -428,7 +455,7 @@ class SymbolicAuditor:
         return findings
 
     def audit(self, reference_text: str, candidate_text: str) -> SymbolicAuditResult:
-        """Run all asymmetric symbolic checks. Returns VIOLATION (AUTO_FAIL) or UNCOVERED."""
+        """Run all asymmetric symbolic checks returning HARD_VIOLATION, ADVISORY_FLAG, or UNCOVERED."""
         t0 = time.perf_counter()
         findings: list[SymbolicFinding] = []
         findings.extend(self._check_unit_and_dose_algebra(reference_text, candidate_text))
@@ -436,10 +463,21 @@ class SymbolicAuditor:
         findings.extend(self._check_discourse_and_quotes(reference_text, candidate_text))
         elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 4)
 
+        hard = [f for f in findings if f.severity == "HARD_VIOLATION"]
+        if hard:
+            return SymbolicAuditResult(
+                symbolic_status="HARD_VIOLATION",
+                auto_fail=True,
+                advisory_review=False,
+                reason_code=hard[0].reason_code,
+                findings=tuple(findings),
+                latency_ms=elapsed_ms,
+            )
         if findings:
             return SymbolicAuditResult(
-                symbolic_status="VIOLATION",
-                auto_fail=True,
+                symbolic_status="ADVISORY_FLAG",
+                auto_fail=False,
+                advisory_review=True,
                 reason_code=findings[0].reason_code,
                 findings=tuple(findings),
                 latency_ms=elapsed_ms,
@@ -447,6 +485,7 @@ class SymbolicAuditor:
         return SymbolicAuditResult(
             symbolic_status="UNCOVERED",
             auto_fail=False,
+            advisory_review=False,
             reason_code=None,
             findings=(),
             latency_ms=elapsed_ms,

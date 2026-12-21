@@ -496,26 +496,35 @@ def main() -> int:
     }
 
     # -----------------------------------------------------------------------
-    # Gate B: Symbolic Auditor on d_val_g2 + built-in trap check
+    # Gate B: Symbolic Auditor (HARD_VIOLATION vs ADVISORY_FLAG) on d_val_g2 + trap bank
     # -----------------------------------------------------------------------
     sym_val = [auditor.audit(r["reference"], r["candidate"]) for r in clean_val]
-    sym_val_fail = np.array([s.auto_fail for s in sym_val], dtype=bool)
-    clean_sym_fpr = float(np.mean(sym_val_fail[clean_y == 0]))
-    true_fail_sym_catch = float(np.mean(sym_val_fail[clean_y == 1]))
+    sym_val_hard = np.array([s.auto_fail for s in sym_val], dtype=bool)
+    sym_val_adv = np.array([s.advisory_review for s in sym_val], dtype=bool)
+    clean_sym_fpr = float(np.mean(sym_val_hard[clean_y == 0]))
+    clean_sym_adv_rate = float(np.mean(sym_val_adv[clean_y == 0]))
+    true_fail_sym_catch = float(np.mean(sym_val_hard[clean_y == 1]))
+    true_fail_sym_adv = float(np.mean(sym_val_adv[clean_y == 1]))
     # Reuse synthetic traps/controls counts from test suite logic via direct check
     from tests.test_symbolic_auditor import CONTROLS, TRAPS
 
-    trap_caught = sum(1 for _, ref, cand in TRAPS if auditor.audit(ref, cand).auto_fail)
-    trap_recall = trap_caught / len(TRAPS)
-    ctrl_fp = sum(1 for _, ref, cand in CONTROLS if auditor.audit(ref, cand).auto_fail)
+    trap_caught_any = sum(
+        1 for _, ref, cand in TRAPS if auditor.audit(ref, cand).symbolic_status in ("HARD_VIOLATION", "ADVISORY_FLAG")
+    )
+    trap_caught_hard = sum(1 for _, ref, cand in TRAPS if auditor.audit(ref, cand).auto_fail)
+    trap_recall = trap_caught_any / len(TRAPS)
+    ctrl_hard_fp = sum(1 for _, ref, cand in CONTROLS if auditor.audit(ref, cand).auto_fail)
     gate_b = {
         "d_val_g2_n": len(clean_val),
-        "d_val_g2_clean_pass_fpr": round(clean_sym_fpr, 4),
-        "d_val_g2_true_fail_catch_rate": round(true_fail_sym_catch, 4),
-        "d_val_g2_true_fail_caught_k_n": [int(np.sum(sym_val_fail[clean_y == 1])), int(np.sum(clean_y == 1))],
-        "synthetic_trap_recall": round(trap_recall, 4),
-        "synthetic_trap_k_n": [trap_caught, len(TRAPS)],
-        "synthetic_control_fpr": round(ctrl_fp / len(CONTROLS), 4),
+        "d_val_g2_clean_pass_hard_fpr": round(clean_sym_fpr, 4),
+        "d_val_g2_clean_pass_advisory_rate": round(clean_sym_adv_rate, 4),
+        "d_val_g2_true_fail_hard_catch_rate": round(true_fail_sym_catch, 4),
+        "d_val_g2_true_fail_advisory_rate": round(true_fail_sym_adv, 4),
+        "d_val_g2_true_fail_hard_caught_k_n": [int(np.sum(sym_val_hard[clean_y == 1])), int(np.sum(clean_y == 1))],
+        "synthetic_trap_total_recall": round(trap_recall, 4),
+        "synthetic_trap_hard_k_n": [trap_caught_hard, len(TRAPS)],
+        "synthetic_trap_any_k_n": [trap_caught_any, len(TRAPS)],
+        "synthetic_control_hard_fpr": round(ctrl_hard_fp / len(CONTROLS), 4),
         "passed": bool(clean_sym_fpr <= 0.01 and trap_recall >= 0.98),
     }
 
@@ -524,10 +533,9 @@ def main() -> int:
     # -----------------------------------------------------------------------
     p_tau = softmax(apply_temperature(d_tau_logits, scalar_t))
     y_tau = np.array([int(r["label"]) for r in d_tau_rows], dtype=np.int64)
-    sym_tau = np.array(
-        [auditor.audit(str(r["premise"]), str(r["hypothesis"])).auto_fail for r in d_tau_rows],
-        dtype=bool,
-    )
+    sym_tau_res = [auditor.audit(str(r["premise"]), str(r["hypothesis"])) for r in d_tau_rows]
+    sym_tau = np.array([s.auto_fail for s in sym_tau_res], dtype=bool)
+    sym_tau_adv = np.array([s.advisory_review for s in sym_tau_res], dtype=bool)
     ei_idx = [i for i, r in enumerate(d_tau_rows) if str(r.get("corpus")) == "evidence_inference"]
     rag_idx = [i for i, r in enumerate(d_tau_rows) if str(r.get("corpus")) == "ragtruth"]
 
@@ -539,9 +547,11 @@ def main() -> int:
     )
     gate_c = {
         "d_tau_ei_n": len(ei_idx),
-        "d_tau_ei_sym_auto_fail_count": int(np.sum(sym_tau[ei_idx])),
+        "d_tau_ei_sym_hard_auto_fail_count": int(np.sum(sym_tau[ei_idx])),
+        "d_tau_ei_sym_advisory_count": int(np.sum(sym_tau_adv[ei_idx])),
         "d_tau_ragtruth_n": len(rag_idx),
-        "d_tau_ragtruth_sym_auto_fail_count": int(np.sum(sym_tau[rag_idx])),
+        "d_tau_ragtruth_sym_hard_auto_fail_count": int(np.sum(sym_tau[rag_idx])),
+        "d_tau_ragtruth_sym_advisory_count": int(np.sum(sym_tau_adv[rag_idx])),
         "ei_100_resplit": ei_replay,
         "ragtruth_100_resplit": rag_replay,
     }

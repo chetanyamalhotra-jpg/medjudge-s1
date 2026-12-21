@@ -8,7 +8,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, model_validator
 
 Verdict3Way = Literal["AUTO_PASS", "REVIEW", "AUTO_FAIL"]
-SymbolicStatus = Literal["VIOLATION", "UNCOVERED"]
+SymbolicStatus = Literal["HARD_VIOLATION", "ADVISORY_FLAG", "VIOLATION", "UNCOVERED"]
 CertState = Literal["CERTIFIED", "DESCRIPTIVE_FALLBACK", "REFUSED"]
 
 
@@ -37,8 +37,14 @@ class DecisionRecord(BaseModel):
 
     @model_validator(mode="after")
     def _enforce_asymmetric_symbolic_contract(self) -> DecisionRecord:
-        if self.symbolic_status == "VIOLATION" and self.verdict != "AUTO_FAIL":
-            raise ValueError("Asymmetric contract violated: symbolic VIOLATION must emit AUTO_FAIL.")
+        if self.symbolic_status in ("HARD_VIOLATION", "VIOLATION") and self.verdict != "AUTO_FAIL":
+            raise ValueError(
+                "Asymmetric contract violated: symbolic HARD_VIOLATION must emit AUTO_FAIL."
+            )
+        if self.symbolic_status == "ADVISORY_FLAG" and self.verdict == "AUTO_PASS":
+            raise ValueError(
+                "Asymmetric contract violated: symbolic ADVISORY_FLAG must never emit AUTO_PASS."
+            )
         return self
 
 
