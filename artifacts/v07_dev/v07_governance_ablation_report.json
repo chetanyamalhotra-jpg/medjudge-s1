@@ -1,0 +1,86 @@
+{
+  "phase": "v0.7.0_phase8_statistical_governance_sdk",
+  "alpha_spent": 0.0,
+  "cpu_only": true,
+  "peak_vram_gb": 0.0,
+  "elapsed_seconds": 16.53,
+  "gate_h1_ppi_plus": {
+    "evidence_inference": {
+      "corpus": "evidence_inference",
+      "n_total": 813,
+      "n_gold": 100,
+      "n_unlabeled": 713,
+      "true_fail_rate": 0.471095,
+      "n_resamples": 200,
+      "ppi_ci95_coverage": 0.95,
+      "classical_ci95_coverage": 0.96,
+      "mean_ppi_ci_width": 0.1605,
+      "mean_classical_ci_width": 0.1956,
+      "mean_width_reduction_pct": 17.9372,
+      "mean_lambda_hat": 1.0,
+      "mismatch_refused": true
+    },
+    "ragtruth": {
+      "corpus": "ragtruth",
+      "n_total": 1380,
+      "n_gold": 100,
+      "n_unlabeled": 1280,
+      "true_fail_rate": 0.089855,
+      "n_resamples": 200,
+      "ppi_ci95_coverage": 0.94,
+      "classical_ci95_coverage": 0.95,
+      "mean_ppi_ci_width": 0.1076,
+      "mean_classical_ci_width": 0.111,
+      "mean_width_reduction_pct": 3.0537,
+      "mean_lambda_hat": 0.9056,
+      "mismatch_refused": true
+    }
+  },
+  "gate_h2_e_process": {
+    "alpha_null": 0.1,
+    "delta": 0.05,
+    "threshold": 20.0,
+    "n_streams": 500,
+    "horizon": 500,
+    "null_1x_p010": {
+      "p_err": 0.1,
+      "alarm_rate": 0.006,
+      "median_stopping_time": 357.0,
+      "p90_stopping_time": 465.8
+    },
+    "drift_2x_p020": {
+      "p_err": 0.2,
+      "alarm_rate": 1.0,
+      "median_stopping_time": 106.0,
+      "p90_stopping_time": 202.0
+    },
+    "drift_3x_p030": {
+      "p_err": 0.3,
+      "alarm_rate": 1.0,
+      "median_stopping_time": 41.0,
+      "p90_stopping_time": 71.0
+    }
+  },
+  "kill_gates": {
+    "H1_ppi_plus_coverage_efficiency": {
+      "passed": true,
+      "ei_cov": 0.95,
+      "ei_width_red_pct": 17.9372,
+      "rag_cov": 0.94,
+      "rag_width_red_pct": 3.0537,
+      "mismatch_refused": true
+    },
+    "H2_e_process_peeking_and_power": {
+      "passed": true,
+      "null_far": 0.006,
+      "drift_2x_power": 1.0,
+      "drift_2x_med_stop": 106.0,
+      "drift_3x_power": 1.0,
+      "drift_3x_med_stop": 41.0
+    },
+    "H3_zero_torch_and_hygiene": {
+      "passed": true,
+      "peak_vram_gb": 0.0
+    }
+  }
+}

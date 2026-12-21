@@ -62,6 +62,9 @@ artifacts/v05_dev/*
 !artifacts/v06_dev/
 artifacts/v06_dev/*
 !artifacts/v06_dev/*.json
+!artifacts/v07_dev/
+artifacts/v07_dev/*
+!artifacts/v07_dev/*.json
 !artifacts/bioclinical_modernbert_int8/
 artifacts/bioclinical_modernbert_int8/*
 !artifacts/bioclinical_modernbert_int8/calibration_manifest.json
