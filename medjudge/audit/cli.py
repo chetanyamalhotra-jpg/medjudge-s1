@@ -138,11 +138,11 @@ def build_parser() -> argparse.ArgumentParser:
         sp.add_argument("--skip-canary", action="store_true")
         sp.add_argument("--non-strict-canary", action="store_true")
         sp.add_argument("--split-by-source-tag", action="store_true")
-        sp.add_argument("--policy", choices=("v0.3.2", "v0.4.0", "v0.5.0"), default="v0.3.2")
+        sp.add_argument("--policy", choices=("v0.3.2", "v0.4.0", "v0.5.0", "v0.6.0"), default="v0.3.2")
         sp.add_argument("--stratum", choices=("ei", "ragtruth", "auto"), default="auto")
         sp.add_argument("--policy-bundle", type=Path, default=None)
-    ev = sub.add_parser("evaluate", help="Evaluate a single item under v0.4.0 or v0.5.0 policy.")
-    ev.add_argument("--policy", choices=("v0.3.2", "v0.4.0", "v0.5.0"), default="v0.4.0")
+    ev = sub.add_parser("evaluate", help="Evaluate a single item under v0.4.0, v0.5.0, or v0.6.0 policy.")
+    ev.add_argument("--policy", choices=("v0.3.2", "v0.4.0", "v0.5.0", "v0.6.0"), default="v0.4.0")
     ev.add_argument("--stratum", choices=("ei", "ragtruth", "auto"), default="auto")
     ev.add_argument("--policy-bundle", type=Path, default=Path("artifacts/v04_dev/v04_dev_policy_bundle.json"))
     ev.add_argument("--reference", required=True)
@@ -150,25 +150,39 @@ def build_parser() -> argparse.ArgumentParser:
     ev.add_argument("--onnx-model", type=Path, default=None)
     ev.add_argument("--tokenizer", type=Path, default=None)
     ev.add_argument("--temperature", type=float, default=0.868752)
+    ev.add_argument("--query-date", default=None)
+    ev.add_argument("--always-audit-omissions", action="store_true")
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    if args.command == "evaluate" and args.policy in ("v0.4.0", "v0.5.0"):
-        from medjudge.runtime import MedJudgeRuntimeV04, load_v04_policy_bundle  # noqa: PLC0415
+    if args.command == "evaluate" and args.policy in ("v0.4.0", "v0.5.0", "v0.6.0"):
+        from medjudge.runtime import (  # noqa: PLC0415
+            MedJudgeRuntimeV04,
+            load_v04_policy_bundle,
+            load_v06_policy_bundle,
+        )
 
         bundle_path = args.policy_bundle
+        omission_pol = None
         if args.policy == "v0.5.0" and bundle_path == Path("artifacts/v04_dev/v04_dev_policy_bundle.json"):
             cand_v05 = Path("artifacts/v05_dev/v05_dev_policy_bundle.json")
             if cand_v05.exists():
                 bundle_path = cand_v05
-        policies = (
-            load_v04_policy_bundle(bundle_path)
-            if bundle_path and Path(bundle_path).exists()
-            else {}
-        )
+        if args.policy == "v0.6.0" and bundle_path == Path("artifacts/v04_dev/v04_dev_policy_bundle.json"):
+            cand_v06 = Path("artifacts/v06_dev/v06_dev_policy_bundle.json")
+            if cand_v06.exists():
+                bundle_path = cand_v06
+        if args.policy == "v0.6.0" and bundle_path and Path(bundle_path).exists():
+            policies, omission_pol = load_v06_policy_bundle(bundle_path)
+        else:
+            policies = (
+                load_v04_policy_bundle(bundle_path)
+                if bundle_path and Path(bundle_path).exists()
+                else {}
+            )
         scorer = None
         tok_obj = None
         if args.onnx_model:
@@ -197,13 +211,20 @@ def main(argv: Sequence[str] | None = None) -> int:
                 }
 
             scorer = _onnx_scorer
-        rt = MedJudgeRuntimeV04(neural_scorer=scorer, strata_policies=policies, policy_version=args.policy)
+        rt = MedJudgeRuntimeV04(
+            neural_scorer=scorer,
+            strata_policies=policies,
+            omission_policy=omission_pol,
+            policy_version=args.policy,
+        )
         res = rt.evaluate(
             args.reference,
             args.candidate,
             stratum=args.stratum,
             policy_version=args.policy,
             tokenizer=tok_obj,
+            query_date=args.query_date,
+            always_audit_omissions=args.always_audit_omissions,
         )
         print(json.dumps(res.to_public_dict(), indent=2))
         return 0

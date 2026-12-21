@@ -2,7 +2,7 @@
   "phase": "v0.6.0b_phase7b_temporal_ledger_and_currency",
   "alpha_spent": 0.0,
   "cpu_only": true,
-  "elapsed_seconds": 47.18,
+  "elapsed_seconds": 24.81,
   "synthetic_benchmark_55": {
     "n_conflicts": 20,
     "n_superseded": 15,

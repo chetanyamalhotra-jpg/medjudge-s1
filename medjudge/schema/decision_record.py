@@ -34,6 +34,11 @@ class DecisionRecord(BaseModel):
     calibration_epoch: str
     policy_version: str = "v0.4.0"
     latency_ms: float
+    # v0.6.0 backward-compatible optional fields
+    temporal_status: str = "UNCOVERED"
+    omission_flags: tuple[str, ...] = ()
+    omission_surfacing_fraction: float | None = None
+    currency_status: str | None = None
 
     @model_validator(mode="after")
     def _enforce_asymmetric_symbolic_contract(self) -> DecisionRecord:

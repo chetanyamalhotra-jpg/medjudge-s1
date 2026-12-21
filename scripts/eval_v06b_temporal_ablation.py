@@ -25,14 +25,14 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-import torch
-from transformers import AutoModelForSequenceClassification
 
 from medjudge.audit.manifest import assert_public_safe_report
 from medjudge.audit.omission import build_reverse_premise
 from medjudge.audit.safety_extractor import extract_safety_propositions
 from medjudge.calibration.care_omission import (
     CareOmissionDoc,
+    compute_care_ucb,
+    doc_fractional_omission_loss,
     evaluate_care_thresholds,
     fit_care_2d_ltt_fst,
 )
@@ -54,13 +54,23 @@ from tests.temporal_benchmark_bank import (
 MERGED_DIR = Path("artifacts/v03_models/v032_best_merged_fp32")
 TOKENIZER_PATH = MERGED_DIR / "tokenizer.json"
 V032_BUNDLE_PATH = Path("artifacts/v03_dev/v03_2_calibration_bundle.json")
+V05_BUNDLE_PATH = Path("artifacts/v05_dev/v05_dev_policy_bundle.json")
 PREP_CACHE_DIR = Path("artifacts/v04_prep/_cache")
+V05_CACHE_DIR = Path("artifacts/v05_dev/_cache")
 V06_CACHE_DIR = Path("artifacts/v06_dev/_cache")
 F2_REPORT_PATH = Path("artifacts/v06_dev/v06a_omission_ablation_report.json")
 TEMP_REPORT_OUT = Path("artifacts/v06_dev/v06b_temporal_ablation_report.json")
+V06_BUNDLE_OUT = Path("artifacts/v06_dev/v06_dev_policy_bundle.json")
 
 D_VAL_G2_PATH = Path("data/processed_g2_tier_a/d_val_g2.jsonl")
 D_TAU_PATH = Path("data/v03_train/d_tau_v03_2.jsonl")
+FULL_G2_SOURCES = (
+    Path("data/processed_g2_tier_a/d_train_g2.jsonl"),
+    Path("data/processed_g2_tier_a/d_val_g2.jsonl"),
+    Path("data/processed_g2_tier_a/d_t_g2.jsonl"),
+    Path("data/processed_g2_tier_a/d_tau_g2.jsonl"),
+)
+GAMMA_GRID = [0.10, 0.20, 0.35, 0.50, 0.60, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95]
 
 MAX_LEN = 512
 BATCH_SIZE = 16
@@ -111,6 +121,9 @@ def _gpu_infer_cached(cache_name: str, pairs: list[tuple[str, str]], tok: HFToke
         if arr.shape == (len(pairs), 3):
             print(f"[v06 cache hit] {cache_name}: shape={arr.shape}", flush=True)
             return arr.astype(np.float64), 0.0
+
+    import torch  # noqa: PLC0415
+    from transformers import AutoModelForSequenceClassification  # noqa: PLC0415
 
     assert torch.cuda.is_available(), "GPU required for uncached Phase 7B reverse deletion twins!"
     torch.set_num_threads(4)
@@ -213,12 +226,28 @@ def _build_val_deletion_twins(
     return docs_meta, pairs, slices
 
 
+def _load_rag_full_map() -> dict[str, tuple[str, str]]:
+    out: dict[str, tuple[str, str]] = {}
+    for p in FULL_G2_SOURCES:
+        if not p.exists():
+            continue
+        for line in p.open("r", encoding="utf-8"):
+            if not line.strip():
+                continue
+            o = json.loads(line)
+            if o.get("dataset_name") == "ragtruth":
+                out[str(o["record_id"])] = _parse_g2_text(str(o.get("text", "")))
+    return out
+
+
 def _run_care_resplits(
     docs: list[CareOmissionDoc],
     tau_grid: list[float],
+    gamma_grid: list[float] | None = None,
     *,
     seed: int = SEED,
 ) -> dict[str, Any]:
+    g_grid = gamma_grid if gamma_grid is not None else GAMMA_GRID
     rng = np.random.default_rng(seed)
     ents = sorted({d.entity_id for d in docs})
     out: dict[str, Any] = {}
@@ -226,6 +255,8 @@ def _run_care_resplits(
         fired = 0
         losses: list[float] = []
         surfs: list[float] = []
+        taus: list[float] = []
+        gammas: list[float] = []
         for _ in range(100):
             perm = rng.permutation(len(ents))
             half = len(ents) // 2
@@ -240,15 +271,21 @@ def _run_care_resplits(
                 alpha_omission=0.15,
                 delta=0.05,
                 tau_grid=tau_grid,
+                gamma_grid=g_grid,
                 bound_method=bm,  # type: ignore[arg-type]
+                policy_version="v0.6.0",
             )
             if res.state == "CERTIFIED" and res.tau_imp is not None and res.gamma_ncov is not None:
                 fired += 1
                 l_t, s_t = evaluate_care_thresholds(d_tst, res.tau_imp, res.gamma_ncov)
                 losses.append(l_t)
                 surfs.append(s_t)
+                taus.append(res.tau_imp)
+                gammas.append(res.gamma_ncov)
         out[bm] = {
             "p_fire": round(fired / 100.0, 4),
+            "median_tau_imp": round(float(np.median(taus)), 4) if taus else None,
+            "median_gamma_ncov": round(float(np.median(gammas)), 4) if gammas else None,
             "mean_realized_loss_given_fire": round(float(np.mean(losses)), 4) if losses else None,
             "mean_surfacing_burden_given_fire": round(float(np.mean(surfs)), 4) if surfs else None,
         }
@@ -307,12 +344,47 @@ def main() -> int:
         for m, (sk, ek) in zip(unf_meta, unf_slices, strict=True)
     ]
 
-    sal_res = _run_care_resplits(sal_docs, [0.35, 0.45, 0.50, 0.60, 0.70, 0.80], seed=SEED)
-    unf_res = _run_care_resplits(unf_docs, [0.25, 0.35, 0.45, 0.50, 0.60, 0.70, 0.80], seed=SEED + 1)
+    sal_res = _run_care_resplits(sal_docs, [0.35, 0.45, 0.55, 0.70], GAMMA_GRID, seed=SEED)
+    unf_res = _run_care_resplits(unf_docs, [0.25, 0.35, 0.45, 0.55, 0.70], GAMMA_GRID, seed=SEED + 1)
 
-    # Intact disjoint hallucination gate on FULL d_tau_v03_2 RAGTruth (n=1,380, 124 FAILs, 0 overlap with d_val_g2)
+    # Full empirical (gamma_ncov, loss, burden, ucb_wsr) curve at fixed tau_imp=0.35
+    gamma_curve_035: list[dict[str, float]] = []
+    for g in GAMMA_GRID:
+        ls = np.array([doc_fractional_omission_loss(d, 0.35, g)[0] for d in sal_docs], dtype=np.float64)
+        _, ms = evaluate_care_thresholds(sal_docs, 0.35, g)
+        gamma_curve_035.append(
+            {
+                "gamma_ncov": g,
+                "mean_loss": round(float(np.mean(ls)), 4),
+                "surfacing_burden": round(ms, 4),
+                "ucb_wsr_betting": round(compute_care_ucb(ls, delta=0.05, bound_method="wsr_betting"), 4),
+            }
+        )
+
+    # Full-pool CARE 2D fit on entity-disjoint d_val_g2 (strictly disjoint from d_tau_v03_2 RAGTruth)
+    full_om_fit = fit_care_2d_ltt_fst(
+        sal_docs,
+        hallucination_entities=tau_rag_ents,
+        stratum="val_ragtruth_omission",
+        alpha_omission=0.15,
+        delta=0.05,
+        tau_grid=[0.35, 0.45, 0.55, 0.70],
+        gamma_grid=GAMMA_GRID,
+        bound_method="wsr_betting",
+        policy_version="v0.6.0",
+    )
+
+    # Intact disjoint hallucination gate using v0.5.0 recite_gt_512 cached logits on FULL d_tau_v03_2 RAGTruth
     lg_tau_all = np.load(PREP_CACHE_DIR / "d_tau_v03_2_logits.npz")["logits"].astype(np.float64)
-    p_tau_rag = softmax(apply_temperature(lg_tau_all[tau_rag_idx], scalar_t))
+    lg_rag_a0 = lg_tau_all[tau_rag_idx]
+    lg_rag_a2 = np.load(V05_CACHE_DIR / "tau_rag_a2_recite_logits.npz")["logits"].astype(np.float64)
+    rag_full = _load_rag_full_map()
+    rag_gt512_m = np.array(
+        [tok.count_tokens(*rag_full[str(r["record_id"])]) > 512 for r in tau_rag_rows],
+        dtype=bool,
+    )
+    lg_rag_v05 = np.where(rag_gt512_m[:, None], lg_rag_a2, lg_rag_a0)
+    p_tau_rag = softmax(apply_temperature(lg_rag_v05, scalar_t))
     y_tau_rag = np.array([int(r["label"]) for r in tau_rag_rows], dtype=np.int64)
     rng_h = np.random.default_rng(SEED)
     t_ents = sorted(tau_rag_ents)
@@ -335,6 +407,8 @@ def main() -> int:
     halluc_summary = {
         "n_cal_pool": len(tau_rag_rows),
         "n_fail_pool": int(np.sum(y_tau_rag == 1)),
+        "retriever_rule": "a0_le_512__bm25l_recite_gt_512",
+        "n_routed_recite_gt_512": int(np.sum(rag_gt512_m)),
         "entity_overlap_with_omission_pool": 0,
         "mean_auto_pass_cov": round(float(np.mean(h_covs)), 4),
         "cond_violation_given_fire": round(float(np.mean(h_viols)), 4) if h_viols else None,
@@ -353,14 +427,28 @@ def main() -> int:
         "n_salient_docs": len(sal_docs),
         "n_unfiltered_docs": len(unf_docs),
         "entity_overlap_val_vs_tau": 0,
+        "gamma_grid": GAMMA_GRID,
+        "salient_gamma_curve_tau_035": gamma_curve_035,
         "salient_scope_p_imp_ge_035": sal_res,
         "unfiltered_scope_tau_ge_025": unf_res,
+        "full_pool_care_fit_wsr": {
+            "tau_imp": full_om_fit.tau_imp,
+            "gamma_ncov": full_om_fit.gamma_ncov,
+            "state": full_om_fit.state,
+            "mean_loss_cal": full_om_fit.mean_loss_cal,
+            "ucb_loss_cal": full_om_fit.ucb_loss_cal,
+            "mean_surfacing_burden_cal": full_om_fit.mean_surfacing_burden_cal,
+            "n_grid_tested": full_om_fit.n_grid_tested,
+            "certification": full_om_fit.certification.model_dump(mode="json"),
+        },
         "intact_disjoint_halluc_d_tau_ragtruth": halluc_summary,
     }
     f2_rep["kill_gates"]["F2_care_2d_calibration"] = {
         "passed": gate_f2_passed,
-        "scope": "salient_p_imp_ge_035_wsr_betting",
+        "scope": "salient_p_imp_ge_035_wsr_betting_v05_recite_gt_512",
         "p_fire": wsr_sal["p_fire"],
+        "median_tau_imp": wsr_sal["median_tau_imp"],
+        "median_gamma_ncov": wsr_sal["median_gamma_ncov"],
         "mean_loss": wsr_sal["mean_realized_loss_given_fire"],
         "mean_surf": wsr_sal["mean_surfacing_burden_given_fire"],
         "halluc_viol": halluc_summary["cond_violation_given_fire"],
@@ -368,6 +456,47 @@ def main() -> int:
     f2_rep["peak_vram_gb"] = max(float(f2_rep.get("peak_vram_gb", 0.0)), peak_vram)
     assert_public_safe_report(f2_rep)
     F2_REPORT_PATH.write_text(json.dumps(f2_rep, indent=2), encoding="utf-8")
+
+    # Export public-safe v0.6.0 dev policy bundle (v0.5.0 forward + disjoint CARE 2D omission)
+    v05_bundle = json.loads(V05_BUNDLE_PATH.read_text(encoding="utf-8"))
+    v06_bundle: dict[str, Any] = {
+        "policy_version": "v0.6.0",
+        "calibration_epoch": "v0.6.0_dev_v05_forward_plus_disjoint_care2d",
+        "alpha_spent": 0.0,
+        "compute_multiplier": 1.0,
+        "scalar_T": v05_bundle["scalar_T"],
+        "alpha": v05_bundle["alpha"],
+        "delta": v05_bundle["delta"],
+        "source_forward_calibration_split": v05_bundle["source_calibration_split"],
+        "source_omission_calibration_split": str(D_VAL_G2_PATH).replace("\\", "/"),
+        "entity_overlap_forward_vs_omission": 0,
+        "strata": v05_bundle["strata"],
+        "omission_policy": {
+            "method": "care_2d_ltt_fst",
+            "bound_method": "wsr_betting",
+            "calibration_epoch": "v0.6.0_dev_val_g2_disjoint",
+            "tau_imp": full_om_fit.tau_imp if full_om_fit.tau_imp is not None else 0.35,
+            "gamma_ncov": full_om_fit.gamma_ncov if full_om_fit.gamma_ncov is not None else 0.95,
+            "top_k": 8,
+            "state": full_om_fit.state,
+            "alpha_omission": 0.15,
+            "delta": 0.05,
+            "mean_loss_cal": full_om_fit.mean_loss_cal,
+            "ucb_loss_cal": full_om_fit.ucb_loss_cal,
+            "mean_surfacing_burden_cal": full_om_fit.mean_surfacing_burden_cal,
+            "certification": full_om_fit.certification.model_dump(mode="json"),
+        },
+        "temporal_policy": {
+            "module": "medjudge.symbolic.temporal_ledger",
+            "conflict_action": "AUTO_FAIL",
+            "ambiguity_action": "REVIEW",
+            "superseded_action": "UNCOVERED",
+            "currency_superseded_action": "AUTO_FAIL",
+            "currency_gap_action": "REVIEW",
+        },
+    }
+    assert_public_safe_report(v06_bundle)
+    V06_BUNDLE_OUT.write_text(json.dumps(v06_bundle, indent=2), encoding="utf-8")
 
     # -----------------------------------------------------------------------
     # Step 3: Temporal Ledger Benchmark (55 cases) + d_val_g2 Clean FPR Gate

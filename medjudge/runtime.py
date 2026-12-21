@@ -26,6 +26,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from medjudge.audit.omission import PairScoreFn, audit_omissions
 from medjudge.schema.decision_record import DecisionRecord
 from medjudge.security.stage0_shield import (
     EscalationTokenBucket,
@@ -33,12 +34,29 @@ from medjudge.security.stage0_shield import (
     mask_internal_ood_distance,
 )
 from medjudge.symbolic.auditor import SymbolicAuditor
+from medjudge.symbolic.temporal_ledger import (
+    audit_temporal_consistency,
+    check_document_currency,
+)
 
 NeuralScorerFn = Callable[[str, str], dict[str, Any]]
 """Callable taking (sanitized_ref, sanitized_cand) and returning dict with keys:
    p_pass (float), p_fail (float), p_unknown (float, optional),
    is_ood (bool, optional), ood_distance (float, optional).
 """
+
+
+@dataclass(frozen=True)
+class OmissionPolicy:
+    """Loaded CARE 2D LTT-FST omission policy thresholds (v0.6.0)."""
+
+    tau_imp: float = 0.35
+    gamma_ncov: float = 0.50
+    top_k: int = 8
+    state: str = "CERTIFIED"
+    alpha_omission: float = 0.15
+    delta: float = 0.05
+    calibration_epoch: str = "v0.6.0_dev_val_g2_disjoint"
 
 
 @dataclass(frozen=True)
@@ -90,20 +108,44 @@ def load_v04_policy_bundle(path: str | Path) -> dict[str, StratumPolicy]:
     return out
 
 
+def load_v06_policy_bundle(path: str | Path) -> tuple[dict[str, StratumPolicy], OmissionPolicy | None]:
+    """Load v0.6.0 combined forward PAC + disjoint CARE 2D omission policy bundle JSON."""
+    raw = json.loads(Path(path).read_text(encoding="utf-8"))
+    strata = load_v04_policy_bundle(path)
+    om_raw = raw.get("omission_policy")
+    om_pol: OmissionPolicy | None = None
+    if isinstance(om_raw, dict):
+        om_cert = om_raw.get("certification", {})
+        om_pol = OmissionPolicy(
+            tau_imp=float(om_raw.get("tau_imp", 0.35)),
+            gamma_ncov=float(om_raw.get("gamma_ncov", 0.50)),
+            top_k=int(om_raw.get("top_k", 8)),
+            state=str(om_raw.get("state", om_cert.get("state", "REFUSED"))),
+            alpha_omission=float(om_cert.get("alpha", om_raw.get("alpha_omission", 0.15))),
+            delta=float(om_cert.get("delta", om_raw.get("delta", 0.05))),
+            calibration_epoch=str(
+                om_raw.get("calibration_epoch", raw.get("calibration_epoch", "v0.6.0_dev"))
+            ),
+        )
+    return strata, om_pol
+
+
 class MedJudgeRuntimeV04:
-    """Zero-torch v0.4.0 runtime wrapping Stage0Shield, SymbolicAuditor, and PAC gate."""
+    """Zero-torch runtime wrapping Stage0Shield, SymbolicAuditor, TemporalLedger, PAC & CARE."""
 
     def __init__(
         self,
         *,
         neural_scorer: NeuralScorerFn | None = None,
         strata_policies: dict[str, StratumPolicy] | None = None,
+        omission_policy: OmissionPolicy | None = None,
         token_bucket: EscalationTokenBucket | None = None,
         policy_version: str = "v0.4.0",
         calibration_epoch: str = "v0.4.0_dev_d_tau_v03_2",
     ) -> None:
         self.neural_scorer = neural_scorer
         self.strata_policies = {k.lower(): v for k, v in (strata_policies or {}).items()}
+        self.omission_policy = omission_policy
         self.token_bucket = token_bucket or EscalationTokenBucket()
         self.shield = Stage0Shield()
         self.auditor = SymbolicAuditor()
@@ -137,11 +179,15 @@ class MedJudgeRuntimeV04:
         stratum: str = "auto",
         policy_version: str = "v0.4.0",
         tokenizer: Any = None,
+        query_date: str | None = None,
+        registry_record: dict[str, str | None] | None = None,
+        always_audit_omissions: bool = False,
+        omission_scorer: PairScoreFn | None = None,
     ) -> RuntimeEvaluationResult:
-        """Execute the v0.4.0 or v0.5.0 pipeline and return a typed DecisionRecord + internal audit."""
-        if policy_version not in ("v0.4.0", "v0.5.0"):
+        """Execute v0.4.0, v0.5.0, or v0.6.0 pipeline and return DecisionRecord + internal audit."""
+        if policy_version not in ("v0.4.0", "v0.5.0", "v0.6.0"):
             raise ValueError(
-                f"MedJudgeRuntimeV04 supports policy_version 'v0.4.0' or 'v0.5.0'; got '{policy_version}'."
+                f"MedJudgeRuntimeV04 supports 'v0.4.0', 'v0.5.0', or 'v0.6.0'; got '{policy_version}'."
             )
         t0 = time.perf_counter()
         pol = self._resolve_stratum(stratum)
@@ -223,6 +269,106 @@ class MedJudgeRuntimeV04:
                 escalation_allowed=esc_ok,
             )
 
+        # 2b. v0.6.0 Stage 1: Longitudinal Temporal Ledger + Optional Guideline Currency
+        temporal_status = "UNCOVERED"
+        currency_status: str | None = None
+        if policy_version == "v0.6.0":
+            if query_date is not None or registry_record is not None:
+                cur_res = check_document_currency(query_date or "", registry_record)
+                currency_status = cur_res.verdict
+                internal["currency"] = {
+                    "verdict": cur_res.verdict,
+                    "severity": cur_res.severity,
+                    "reason_code": cur_res.reason_code,
+                    "doc_id": cur_res.doc_id,
+                    "superseded_by": cur_res.superseded_by,
+                }
+                if cur_res.severity == "HARD_VIOLATION":
+                    self.token_bucket.record_local_decision()
+                    lat = round((time.perf_counter() - t0) * 1000.0, 4)
+                    dec = DecisionRecord(
+                        verdict="AUTO_FAIL",
+                        reason_code=cur_res.reason_code or "CURRENCY_SUPERSEDED_GUIDELINE",
+                        symbolic_status="HARD_VIOLATION",
+                        stratum_id=pol.stratum_id,
+                        calibration_epoch=pol.calibration_epoch,
+                        policy_version=policy_version,
+                        latency_ms=lat,
+                        temporal_status=temporal_status,
+                        currency_status=currency_status,
+                    )
+                    return RuntimeEvaluationResult(
+                        decision=dec, internal_audit=internal, onnx_called=False
+                    )
+                if cur_res.severity == "ADVISORY_FLAG":
+                    esc_ok = self.token_bucket.allow_escalation()
+                    lat = round((time.perf_counter() - t0) * 1000.0, 4)
+                    dec = DecisionRecord(
+                        verdict="REVIEW",
+                        reason_code=cur_res.reason_code or "CURRENCY_UNVERIFIED_REGISTRY_GAP",
+                        symbolic_status="ADVISORY_FLAG",
+                        stratum_id=pol.stratum_id,
+                        calibration_epoch=pol.calibration_epoch,
+                        policy_version=policy_version,
+                        latency_ms=lat,
+                        temporal_status=temporal_status,
+                        currency_status=currency_status,
+                    )
+                    return RuntimeEvaluationResult(
+                        decision=dec,
+                        internal_audit=internal,
+                        onnx_called=False,
+                        escalation_allowed=esc_ok,
+                    )
+
+            temp_res = audit_temporal_consistency(sh.sanitized_reference, sh.sanitized_candidate)
+            temporal_status = temp_res.verdict
+            internal["temporal"] = {
+                "verdict": temp_res.verdict,
+                "severity": temp_res.severity,
+                "reason_code": temp_res.reason_code,
+                "conflicting_entity": temp_res.conflicting_entity,
+                "n_ledger_entries": temp_res.n_ledger_entries,
+                "latency_ms": temp_res.latency_ms,
+            }
+            if temp_res.severity == "HARD_VIOLATION":
+                self.token_bucket.record_local_decision()
+                lat = round((time.perf_counter() - t0) * 1000.0, 4)
+                dec = DecisionRecord(
+                    verdict="AUTO_FAIL",
+                    reason_code=temp_res.reason_code or "TEMPORAL_CONFLICT",
+                    symbolic_status="HARD_VIOLATION",
+                    stratum_id=pol.stratum_id,
+                    calibration_epoch=pol.calibration_epoch,
+                    policy_version=policy_version,
+                    latency_ms=lat,
+                    temporal_status=temporal_status,
+                    currency_status=currency_status,
+                )
+                return RuntimeEvaluationResult(
+                    decision=dec, internal_audit=internal, onnx_called=False
+                )
+            if temp_res.severity == "ADVISORY_FLAG":
+                esc_ok = self.token_bucket.allow_escalation()
+                lat = round((time.perf_counter() - t0) * 1000.0, 4)
+                dec = DecisionRecord(
+                    verdict="REVIEW",
+                    reason_code=temp_res.reason_code or "TEMPORAL_AMBIGUITY",
+                    symbolic_status="ADVISORY_FLAG",
+                    stratum_id=pol.stratum_id,
+                    calibration_epoch=pol.calibration_epoch,
+                    policy_version=policy_version,
+                    latency_ms=lat,
+                    temporal_status=temporal_status,
+                    currency_status=currency_status,
+                )
+                return RuntimeEvaluationResult(
+                    decision=dec,
+                    internal_audit=internal,
+                    onnx_called=False,
+                    escalation_allowed=esc_ok,
+                )
+
         # 3. Neural + OOD + Per-Stratum PAC Mondrian Gate
         if self.neural_scorer is None:
             esc_ok = self.token_bucket.allow_escalation()
@@ -233,8 +379,10 @@ class MedJudgeRuntimeV04:
                 symbolic_status="UNCOVERED",
                 stratum_id=pol.stratum_id,
                 calibration_epoch=pol.calibration_epoch,
-                policy_version=self.policy_version,
+                policy_version=policy_version if policy_version == "v0.6.0" else self.policy_version,
                 latency_ms=lat,
+                temporal_status=temporal_status,
+                currency_status=currency_status,
             )
             return RuntimeEvaluationResult(
                 decision=dec,
@@ -244,7 +392,7 @@ class MedJudgeRuntimeV04:
             )
 
         score_ref = sh.sanitized_reference
-        if policy_version == "v0.5.0" and tokenizer is not None:
+        if policy_version in ("v0.5.0", "v0.6.0") and tokenizer is not None:
             from medjudge.windowing.bm25l_pico import retrieve_v05_hybrid  # noqa: PLC0415
 
             score_ref, ret_mode = retrieve_v05_hybrid(
@@ -290,6 +438,49 @@ class MedJudgeRuntimeV04:
             verdict = "REVIEW"
             reason = "BELOW_CERTIFIED_TAU_PASS" if esc_allowed else "REVIEW_RATE_LIMITED"
 
+        # 4. v0.6.0 Stage 3: Reverse Safety-Omission Gate (CARE 2D)
+        om_flags: tuple[str, ...] = ()
+        om_surf: float | None = None
+        if policy_version == "v0.6.0" and (verdict == "AUTO_PASS" or always_audit_omissions):
+            om_pol = self.omission_policy or OmissionPolicy()
+            pair_fn: PairScoreFn
+            if omission_scorer is not None:
+                pair_fn = omission_scorer
+            else:
+                def _default_rev_fn(premise: str, hyp: str) -> tuple[float, float, float]:
+                    rs = self.neural_scorer(premise, hyp)  # type: ignore[misc]
+                    return (
+                        float(rs.get("p_pass", 0.0)),
+                        float(rs.get("p_fail", 0.0)),
+                        float(rs.get("p_unknown", 0.0)),
+                    )
+                pair_fn = _default_rev_fn
+
+            om_res = audit_omissions(
+                sh.sanitized_reference,
+                sh.sanitized_candidate,
+                pair_fn,
+                tokenizer=tokenizer,
+                top_k=om_pol.top_k,
+                tau_imp=om_pol.tau_imp,
+                gamma_ncov=om_pol.gamma_ncov,
+            )
+            om_flags = tuple(p.safety_category for p in om_res.propositions if p.flagged)
+            om_surf = om_res.surfacing_fraction
+            internal["omission"] = {
+                "tau_imp": om_pol.tau_imp,
+                "gamma_ncov": om_pol.gamma_ncov,
+                "n_propositions": len(om_res.propositions),
+                "n_flagged": om_res.n_flagged,
+                "surfacing_fraction": om_res.surfacing_fraction,
+                "omission_score": om_res.omission_score,
+                "latency_ms": om_res.latency_ms,
+            }
+            if om_res.n_flagged > 0 and verdict == "AUTO_PASS":
+                esc_allowed = self.token_bucket.allow_escalation()
+                verdict = "REVIEW"
+                reason = "CARE_SAFETY_OMISSION_FLAG"
+
         lat = round((time.perf_counter() - t0) * 1000.0, 4)
         dec = DecisionRecord(
             verdict=verdict,  # type: ignore[arg-type]
@@ -299,6 +490,10 @@ class MedJudgeRuntimeV04:
             calibration_epoch=pol.calibration_epoch,
             policy_version=policy_version,
             latency_ms=lat,
+            temporal_status=temporal_status,
+            omission_flags=om_flags,
+            omission_surfacing_fraction=om_surf,
+            currency_status=currency_status,
         )
         return RuntimeEvaluationResult(
             decision=dec,

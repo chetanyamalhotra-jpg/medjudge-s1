@@ -229,12 +229,17 @@ def fit_care_2d_ltt_fst(
             n_grid_tested=0,
         )
 
-    t_vals = list(tau_grid) if tau_grid is not None else [0.35, 0.45, 0.50, 0.60, 0.70, 0.80]
-    g_vals = list(gamma_grid) if gamma_grid is not None else [0.10, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70]
-    # Pre-order from lowest (safest) to highest (lowest surfacing burden)
+    t_vals = list(tau_grid) if tau_grid is not None else [0.35, 0.45, 0.55, 0.70]
+    g_vals = (
+        list(gamma_grid)
+        if gamma_grid is not None
+        else [0.10, 0.20, 0.35, 0.50, 0.60, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95]
+    )
+    # Pre-order strictly monotonically along each tau_imp tier across increasing gamma_ncov
+    # (safest -> most aggressive surfacing reduction) before stepping to higher tau_imp tiers.
     ordered_grid = sorted(
         ((round(float(t), 4), round(float(g), 4)) for t in t_vals for g in g_vals),
-        key=lambda pair: (pair[0] + pair[1], pair[1], pair[0]),
+        key=lambda pair: (pair[0], pair[1]),
     )
 
     n_om_docs = sum(1 for d in omission_docs if int(np.sum(d.is_omitted)) > 0)

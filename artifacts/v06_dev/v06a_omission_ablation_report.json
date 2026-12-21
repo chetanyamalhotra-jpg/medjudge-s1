@@ -153,11 +153,13 @@
     },
     "F2_care_2d_calibration": {
       "passed": false,
-      "scope": "salient_p_imp_ge_035_wsr_betting",
+      "scope": "salient_p_imp_ge_035_wsr_betting_v05_recite_gt_512",
       "p_fire": 1.0,
-      "mean_loss": 0.0,
-      "mean_surf": 0.3428,
-      "halluc_viol": 0.11
+      "median_tau_imp": 0.35,
+      "median_gamma_ncov": 0.6,
+      "mean_loss": 0.0333,
+      "mean_surf": 0.2861,
+      "halluc_viol": 0.05
     },
     "F3_compute_and_zero_torch": {
       "passed": true,
@@ -168,46 +170,165 @@
     "n_salient_docs": 240,
     "n_unfiltered_docs": 240,
     "entity_overlap_val_vs_tau": 0,
+    "gamma_grid": [
+      0.1,
+      0.2,
+      0.35,
+      0.5,
+      0.6,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      0.95
+    ],
+    "salient_gamma_curve_tau_035": [
+      {
+        "gamma_ncov": 0.1,
+        "mean_loss": 0.0,
+        "surfacing_burden": 0.3461,
+        "ucb_wsr_betting": 0.0144
+      },
+      {
+        "gamma_ncov": 0.2,
+        "mean_loss": 0.0,
+        "surfacing_burden": 0.3461,
+        "ucb_wsr_betting": 0.0144
+      },
+      {
+        "gamma_ncov": 0.35,
+        "mean_loss": 0.0,
+        "surfacing_burden": 0.3461,
+        "ucb_wsr_betting": 0.0144
+      },
+      {
+        "gamma_ncov": 0.5,
+        "mean_loss": 0.0042,
+        "surfacing_burden": 0.3141,
+        "ucb_wsr_betting": 0.0254
+      },
+      {
+        "gamma_ncov": 0.6,
+        "mean_loss": 0.0333,
+        "surfacing_burden": 0.2868,
+        "ucb_wsr_betting": 0.0908
+      },
+      {
+        "gamma_ncov": 0.7,
+        "mean_loss": 0.1167,
+        "surfacing_burden": 0.244,
+        "ucb_wsr_betting": 0.1779
+      },
+      {
+        "gamma_ncov": 0.75,
+        "mean_loss": 0.2792,
+        "surfacing_burden": 0.1912,
+        "ucb_wsr_betting": 0.3556
+      },
+      {
+        "gamma_ncov": 0.8,
+        "mean_loss": 1.0,
+        "surfacing_burden": 0.0,
+        "ucb_wsr_betting": 1.0
+      },
+      {
+        "gamma_ncov": 0.85,
+        "mean_loss": 1.0,
+        "surfacing_burden": 0.0,
+        "ucb_wsr_betting": 1.0
+      },
+      {
+        "gamma_ncov": 0.9,
+        "mean_loss": 1.0,
+        "surfacing_burden": 0.0,
+        "ucb_wsr_betting": 1.0
+      },
+      {
+        "gamma_ncov": 0.95,
+        "mean_loss": 1.0,
+        "surfacing_burden": 0.0,
+        "ucb_wsr_betting": 1.0
+      }
+    ],
     "salient_scope_p_imp_ge_035": {
       "hoeffding": {
         "p_fire": 1.0,
-        "mean_realized_loss_given_fire": 0.0,
-        "mean_surfacing_burden_given_fire": 0.348
+        "median_tau_imp": 0.35,
+        "median_gamma_ncov": 0.6,
+        "mean_realized_loss_given_fire": 0.0258,
+        "mean_surfacing_burden_given_fire": 0.2982
       },
       "empirical_bernstein": {
         "p_fire": 1.0,
-        "mean_realized_loss_given_fire": 0.0,
-        "mean_surfacing_burden_given_fire": 0.346
+        "median_tau_imp": 0.35,
+        "median_gamma_ncov": 0.5,
+        "mean_realized_loss_given_fire": 0.0236,
+        "mean_surfacing_burden_given_fire": 0.2996
       },
       "wsr_betting": {
         "p_fire": 1.0,
-        "mean_realized_loss_given_fire": 0.0,
-        "mean_surfacing_burden_given_fire": 0.3428
+        "median_tau_imp": 0.35,
+        "median_gamma_ncov": 0.6,
+        "mean_realized_loss_given_fire": 0.0333,
+        "mean_surfacing_burden_given_fire": 0.2861
       }
     },
     "unfiltered_scope_tau_ge_025": {
       "hoeffding": {
         "p_fire": 1.0,
-        "mean_realized_loss_given_fire": 0.0,
-        "mean_surfacing_burden_given_fire": 0.5232
+        "median_tau_imp": 0.25,
+        "median_gamma_ncov": 0.6,
+        "mean_realized_loss_given_fire": 0.0288,
+        "mean_surfacing_burden_given_fire": 0.4411
       },
       "empirical_bernstein": {
         "p_fire": 1.0,
-        "mean_realized_loss_given_fire": 0.0,
-        "mean_surfacing_burden_given_fire": 0.5244
+        "median_tau_imp": 0.25,
+        "median_gamma_ncov": 0.5,
+        "mean_realized_loss_given_fire": 0.02,
+        "mean_surfacing_burden_given_fire": 0.4546
       },
       "wsr_betting": {
         "p_fire": 1.0,
-        "mean_realized_loss_given_fire": 0.0,
-        "mean_surfacing_burden_given_fire": 0.5194
+        "median_tau_imp": 0.25,
+        "median_gamma_ncov": 0.6,
+        "mean_realized_loss_given_fire": 0.0293,
+        "mean_surfacing_burden_given_fire": 0.4311
+      }
+    },
+    "full_pool_care_fit_wsr": {
+      "tau_imp": 0.35,
+      "gamma_ncov": 0.6,
+      "state": "CERTIFIED",
+      "mean_loss_cal": 0.0333,
+      "ucb_loss_cal": 0.0908,
+      "mean_surfacing_burden_cal": 0.2868,
+      "n_grid_tested": 6,
+      "certification": {
+        "stratum": "val_ragtruth_omission",
+        "method": "care_2d_ltt_fst",
+        "alpha": 0.15,
+        "delta": 0.05,
+        "n_cal": 240,
+        "n_fail_cal": 240,
+        "prevalence_measured": 1.0,
+        "recall_measured": 0.9667,
+        "p_fire": null,
+        "state": "CERTIFIED",
+        "min_n_required": 67,
+        "refusal_reason": null,
+        "code_hash": "5bf88732e53f8921"
       }
     },
     "intact_disjoint_halluc_d_tau_ragtruth": {
       "n_cal_pool": 1380,
       "n_fail_pool": 124,
+      "retriever_rule": "a0_le_512__bm25l_recite_gt_512",
+      "n_routed_recite_gt_512": 838,
       "entity_overlap_with_omission_pool": 0,
-      "mean_auto_pass_cov": 0.0768,
-      "cond_violation_given_fire": 0.11
+      "mean_auto_pass_cov": 0.0914,
+      "cond_violation_given_fire": 0.05
     }
   }
 }
