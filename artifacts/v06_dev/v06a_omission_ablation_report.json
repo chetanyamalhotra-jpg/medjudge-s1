@@ -2,7 +2,7 @@
   "phase": "v0.6.0a_phase7a_reverse_omission_and_care_2d",
   "alpha_spent": 0.0,
   "device": "cuda:0:NVIDIA GeForce RTX 3050 Laptop GPU:bf16",
-  "peak_vram_gb": 0.0,
+  "peak_vram_gb": 0.4884,
   "elapsed_seconds": 3.11,
   "benchmark1_clinical_twins": {
     "n_paired_twins": 56,
@@ -153,14 +153,61 @@
     },
     "F2_care_2d_calibration": {
       "passed": false,
-      "p_fire": 0.0,
-      "mean_loss": null,
-      "mean_surf": null,
-      "halluc_viol": 0.13
+      "scope": "salient_p_imp_ge_035_wsr_betting",
+      "p_fire": 1.0,
+      "mean_loss": 0.0,
+      "mean_surf": 0.3428,
+      "halluc_viol": 0.11
     },
     "F3_compute_and_zero_torch": {
       "passed": true,
       "peak_vram_gb": 0.0
+    }
+  },
+  "benchmark2_entity_disjoint_val_g2": {
+    "n_salient_docs": 240,
+    "n_unfiltered_docs": 240,
+    "entity_overlap_val_vs_tau": 0,
+    "salient_scope_p_imp_ge_035": {
+      "hoeffding": {
+        "p_fire": 1.0,
+        "mean_realized_loss_given_fire": 0.0,
+        "mean_surfacing_burden_given_fire": 0.348
+      },
+      "empirical_bernstein": {
+        "p_fire": 1.0,
+        "mean_realized_loss_given_fire": 0.0,
+        "mean_surfacing_burden_given_fire": 0.346
+      },
+      "wsr_betting": {
+        "p_fire": 1.0,
+        "mean_realized_loss_given_fire": 0.0,
+        "mean_surfacing_burden_given_fire": 0.3428
+      }
+    },
+    "unfiltered_scope_tau_ge_025": {
+      "hoeffding": {
+        "p_fire": 1.0,
+        "mean_realized_loss_given_fire": 0.0,
+        "mean_surfacing_burden_given_fire": 0.5232
+      },
+      "empirical_bernstein": {
+        "p_fire": 1.0,
+        "mean_realized_loss_given_fire": 0.0,
+        "mean_surfacing_burden_given_fire": 0.5244
+      },
+      "wsr_betting": {
+        "p_fire": 1.0,
+        "mean_realized_loss_given_fire": 0.0,
+        "mean_surfacing_burden_given_fire": 0.5194
+      }
+    },
+    "intact_disjoint_halluc_d_tau_ragtruth": {
+      "n_cal_pool": 1380,
+      "n_fail_pool": 124,
+      "entity_overlap_with_omission_pool": 0,
+      "mean_auto_pass_cov": 0.0768,
+      "cond_violation_given_fire": 0.11
     }
   }
 }
