@@ -33,8 +33,12 @@ from medjudge.audit.omission import build_reverse_premise
 from medjudge.audit.safety_extractor import extract_safety_propositions
 from medjudge.calibration.care_omission import (
     CareOmissionDoc,
+    doc_fractional_omission_loss,
+    empirical_bernstein_ucb,
     evaluate_care_thresholds,
     fit_care_2d_ltt_fst,
+    hoeffding_ucb,
+    wsr_betting_ucb,
 )
 from medjudge.calibration.certify_v04 import apply_3way_policy, fit_pac_mondrian_fail
 from medjudge.tier1.calibration import apply_temperature, softmax
@@ -104,9 +108,21 @@ def _bootstrap_auroc_ci(y_true: np.ndarray, y_score: np.ndarray, n_boot: int = 1
 
 
 def _recall_at_far(y_om: np.ndarray, scores: np.ndarray, max_far: float = 0.10) -> tuple[float, float, float]:
-    clean_scores = scores[y_om == 0]
+    clean_scores = np.sort(scores[y_om == 0])
     om_scores = scores[y_om == 1]
-    thr = float(np.quantile(clean_scores, 1.0 - max_far))
+    n_c = len(clean_scores)
+    max_fa = int(np.floor(max_far * n_c))
+    # Strictest threshold giving <= max_fa clean false alarms (strict >)
+    if max_fa <= 0:
+        thr = float(clean_scores[-1])
+    else:
+        thr = float(clean_scores[n_c - max_fa - 1])
+        # Guard against ties pushing observed FAR above max_far
+        while float(np.mean(clean_scores > thr)) > max_far and thr < float(clean_scores[-1]):
+            idx = int(np.searchsorted(clean_scores, thr, side="right"))
+            if idx >= n_c:
+                break
+            thr = float(clean_scores[idx])
     far = float(np.mean(clean_scores > thr))
     rec = float(np.mean(om_scores > thr))
     return round(rec, 4), round(far, 4), round(thr, 4)
@@ -359,57 +375,92 @@ def main() -> int:
             )
         )
 
-    # 100 entity-clustered DISJOINT 3-way resplits (hallucination-cal | omission-cal | test)
-    all_ents = sorted({d.entity_id for d in care_docs})
+    # Raw empirical Pareto frontier on cached 240 deletion twins
+    t_vals = [0.35, 0.45, 0.50, 0.60, 0.70, 0.80]
+    g_vals = [0.10, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70]
+    pareto_rows: list[dict[str, Any]] = []
+    for tv in t_vals:
+        for gv in g_vals:
+            l_arr = np.array([doc_fractional_omission_loss(d, tv, gv)[0] for d in care_docs], dtype=np.float64)
+            _, m_surf = evaluate_care_thresholds(care_docs, tv, gv)
+            pareto_rows.append(
+                {
+                    "tau_imp": tv,
+                    "gamma_ncov": gv,
+                    "mean_loss": round(float(np.mean(l_arr)), 4),
+                    "std_loss": round(float(np.std(l_arr, ddof=1)), 4),
+                    "surfacing_burden": round(float(m_surf), 4),
+                    "ucb_hoeffding": round(hoeffding_ucb(l_arr, 0.05), 4),
+                    "ucb_emp_bernstein": round(empirical_bernstein_ucb(l_arr, 0.05), 4),
+                    "ucb_wsr_betting": round(wsr_betting_ucb(l_arr, 0.05), 4),
+                }
+            )
+    pareto_top5 = sorted(
+        pareto_rows, key=lambda r: (r["ucb_wsr_betting"], r["surfacing_burden"])
+    )[:5]
+
+    # Balanced entity-clustered DISJOINT 50/50 resplits across ALL RAGTruth entities
+    # (keeps both PASS and FAIL entities proportionally represented in hallucination fold!)
     rag_rows_all = [d_tau_all[i] for i in tau_rag_idx]
     rag_p_all = p_tau_all[tau_rag_idx]
     rag_y_all = np.array([int(r["label"]) for r in rag_rows_all], dtype=np.int64)
+    all_rag_ents = sorted({str(r["entity_id"]) for r in rag_rows_all})
 
     rng = np.random.default_rng(SEED)
-    p_fire_om = 0
-    losses_te: list[float] = []
-    surfs_te: list[float] = []
+    bound_stats: dict[str, dict[str, Any]] = {
+        m: {"p_fire": 0, "losses": [], "surfs": []}
+        for m in ("hoeffding", "empirical_bernstein", "wsr_betting")
+    }
     hall_viol: list[float] = []
     hall_cov: list[float] = []
 
     for _ in range(100):
-        perm = rng.permutation(len(all_ents))
-        n_e = len(all_ents)
-        om_cal_ents = {all_ents[j] for j in perm[: int(0.55 * n_e)]}
-        om_tst_ents = {all_ents[j] for j in perm[int(0.55 * n_e) :]}
+        perm = rng.permutation(len(all_rag_ents))
+        half = len(all_rag_ents) // 2
+        hall_cal_ents = {all_rag_ents[j] for j in perm[:half]}
+        om_cal_ents = {all_rag_ents[j] for j in perm[half:]}
+
         om_cal = [d for d in care_docs if d.entity_id in om_cal_ents]
-        om_tst = [d for d in care_docs if d.entity_id in om_tst_ents]
-
-        # Hallucination calibration strictly disjoint from om_cal_ents!
-        hall_cal_idx = [i for i, r in enumerate(rag_rows_all) if str(r["entity_id"]) not in om_cal_ents]
+        om_tst = [d for d in care_docs if d.entity_id in hall_cal_ents]
+        hall_cal_idx = [i for i, r in enumerate(rag_rows_all) if str(r["entity_id"]) in hall_cal_ents]
         hall_tst_idx = [i for i, r in enumerate(rag_rows_all) if str(r["entity_id"]) in om_cal_ents]
-        hall_cal_ents = {str(rag_rows_all[i]["entity_id"]) for i in hall_cal_idx}
 
-        care_res = fit_care_2d_ltt_fst(
-            om_cal,
-            hallucination_entities=hall_cal_ents,
-            stratum="ragtruth_omission",
-            alpha_omission=0.15,
-            delta=0.05,
-        )
-        if care_res.state == "CERTIFIED" and care_res.tau_imp is not None and care_res.gamma_ncov is not None:
-            p_fire_om += 1
-            l_te, s_te = evaluate_care_thresholds(om_tst, care_res.tau_imp, care_res.gamma_ncov)
-            losses_te.append(l_te)
-            surfs_te.append(s_te)
+        for bm in ("hoeffding", "empirical_bernstein", "wsr_betting"):
+            care_res = fit_care_2d_ltt_fst(
+                om_cal,
+                hallucination_entities=hall_cal_ents,
+                stratum="ragtruth_omission",
+                alpha_omission=0.15,
+                delta=0.05,
+                bound_method=bm,  # type: ignore[arg-type]
+            )
+            if care_res.state == "CERTIFIED" and care_res.tau_imp is not None and care_res.gamma_ncov is not None:
+                bound_stats[bm]["p_fire"] += 1
+                l_te, s_te = evaluate_care_thresholds(om_tst, care_res.tau_imp, care_res.gamma_ncov)
+                bound_stats[bm]["losses"].append(l_te)
+                bound_stats[bm]["surfs"].append(s_te)
 
-        if len(hall_cal_idx) >= 60 and len(hall_tst_idx) >= 20:
-            hp = fit_pac_mondrian_fail(rag_p_all[hall_cal_idx], rag_y_all[hall_cal_idx], stratum="ragtruth", alpha=0.10, delta=0.05)
-            vs, _ = apply_3way_policy(rag_p_all[hall_tst_idx], tau_pass=hp.tau_pass)
-            ap = np.array([v == "AUTO_PASS" for v in vs], dtype=bool)
-            hall_cov.append(float(np.mean(ap)))
-            if hp.tau_pass is not None:
-                fm = rag_y_all[hall_tst_idx] == 1
-                fnr = float(np.mean(ap[fm])) if np.any(fm) else 0.0
-                hall_viol.append(1.0 if fnr > 0.10 else 0.0)
+        hp = fit_pac_mondrian_fail(rag_p_all[hall_cal_idx], rag_y_all[hall_cal_idx], stratum="ragtruth", alpha=0.10, delta=0.05)
+        vs, _ = apply_3way_policy(rag_p_all[hall_tst_idx], tau_pass=hp.tau_pass)
+        ap = np.array([v == "AUTO_PASS" for v in vs], dtype=bool)
+        hall_cov.append(float(np.mean(ap)))
+        if hp.tau_pass is not None:
+            fm = rag_y_all[hall_tst_idx] == 1
+            fnr = float(np.mean(ap[fm])) if np.any(fm) else 0.0
+            hall_viol.append(1.0 if fnr > 0.10 else 0.0)
 
-    mean_om_loss = round(float(np.mean(losses_te)), 4) if losses_te else None
-    mean_surf = round(float(np.mean(surfs_te)), 4) if surfs_te else None
+    bounds_summary: dict[str, Any] = {}
+    for bm, d in bound_stats.items():
+        bounds_summary[bm] = {
+            "p_fire": round(d["p_fire"] / 100.0, 4),
+            "mean_realized_omission_loss_given_fire": round(float(np.mean(d["losses"])), 4) if d["losses"] else None,
+            "mean_surfacing_burden_given_fire": round(float(np.mean(d["surfs"])), 4) if d["surfs"] else None,
+        }
+
+    wsr_s = bounds_summary["wsr_betting"]
+    mean_om_loss = wsr_s["mean_realized_omission_loss_given_fire"]
+    mean_surf = wsr_s["mean_surfacing_burden_given_fire"]
+    p_fire_om = int(round(wsr_s["p_fire"] * 100))
     mean_hall_viol = round(float(np.mean(hall_viol)), 4) if hall_viol else None
 
     gate_f1 = bool(rev_paired_acc >= 0.80 and rev_rec >= 0.75 and rev_far <= 0.10)
@@ -453,9 +504,8 @@ def main() -> int:
             "n_resplits": 100,
             "alpha_omission": 0.15,
             "delta": 0.05,
-            "p_fire_care_2d": round(p_fire_om / 100.0, 4),
-            "mean_realized_omission_loss_given_fire": mean_om_loss,
-            "mean_surfacing_burden_given_fire": mean_surf,
+            "raw_pareto_top5": pareto_top5,
+            "by_bound_method": bounds_summary,
             "disjoint_halluc_mean_auto_pass_cov": round(float(np.mean(hall_cov)), 4) if hall_cov else None,
             "disjoint_halluc_cond_violation_given_fire": mean_hall_viol,
         },

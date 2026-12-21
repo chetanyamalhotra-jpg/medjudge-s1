@@ -8,10 +8,13 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Literal
 
 import numpy as np
 
 from medjudge.schema.decision_record import CertificationRecord, CertState, compute_code_hash
+
+BoundMethod = Literal["hoeffding", "empirical_bernstein", "wsr_betting"]
 
 
 @dataclass(frozen=True)
@@ -48,6 +51,91 @@ def hoeffding_ucb(losses: np.ndarray, delta: float = 0.05) -> float:
     mean_l = float(np.mean(losses))
     rad = math.sqrt(math.log(1.0 / float(delta)) / (2.0 * float(n)))
     return float(min(1.0, mean_l + rad))
+
+
+def empirical_bernstein_ucb(losses: np.ndarray, delta: float = 0.05) -> float:
+    """Maurer-Pontil one-sided Empirical-Bernstein UCB for losses in [0, 1]."""
+    x = np.asarray(losses, dtype=np.float64)
+    n = len(x)
+    if n <= 1:
+        return 1.0
+    mean_l = float(np.mean(x))
+    s_var = float(np.var(x, ddof=1))
+    lg = math.log(2.0 / float(delta))
+    rad = math.sqrt((2.0 * s_var * lg) / float(n)) + (7.0 * lg) / (3.0 * float(n - 1))
+    return float(min(1.0, mean_l + rad))
+
+
+def wsr_betting_ucb(
+    losses: np.ndarray,
+    delta: float = 0.05,
+    *,
+    grid_points: int = 200,
+) -> float:
+    """Waudby-Smith-Ramdas (WSR) predictable plug-in betting UCB for losses in [0, 1].
+
+    Rejects candidate mean mu when the supermartingale wealth exceeds 1/delta using
+    predictable negative bets lam_t targeting H0: E[X] >= mu.
+    """
+    x = np.asarray(losses, dtype=np.float64)
+    n = len(x)
+    if n <= 1:
+        return 1.0
+    mean_l = float(np.mean(x))
+    if mean_l >= 1.0:
+        return 1.0
+    # Predictable running mean & variance (prior mean 0.5, prior var 0.25)
+    t_arr = np.arange(1, n + 1, dtype=np.float64)
+    csum = np.cumsum(x)
+    prev_mean = np.empty(n, dtype=np.float64)
+    prev_mean[0] = 0.5
+    prev_mean[1:] = (0.5 + csum[:-1]) / t_arr[:-1]
+    prev_sq = np.empty(n, dtype=np.float64)
+    prev_sq[0] = 0.25
+    csq = np.cumsum((x - prev_mean) ** 2)
+    prev_sq[1:] = (0.25 + csq[:-1]) / t_arr[:-1]
+    log_thresh = math.log(1.0 / float(delta))
+
+    # Binary search over mu in [mean_l, 1.0] for the smallest non-rejected mu
+    lo = mean_l
+    hi = 1.0
+    for _ in range(18):
+        mu = 0.5 * (lo + hi)
+        if mu <= 1e-9:
+            lo = mu
+            continue
+        lam = np.sqrt(
+            (2.0 * log_thresh) / np.maximum(n * prev_sq, 1e-12)
+        )
+        lam = np.clip(lam, 0.0, 0.9 / max(1.0 - mu, 1e-9))
+        # Reject E[X] >= mu via M_t = prod(1 + lam_t * (mu - X_t))
+        terms = 1.0 + lam * (mu - x)
+        if np.any(terms <= 0.0):
+            lo = mu
+            continue
+        log_wealth = float(np.sum(np.log(terms)))
+        if log_wealth >= log_thresh:
+            hi = mu
+        else:
+            lo = mu
+    _ = grid_points
+    return float(min(1.0, hi))
+
+
+def compute_care_ucb(
+    losses: np.ndarray,
+    *,
+    delta: float = 0.05,
+    bound_method: BoundMethod = "wsr_betting",
+) -> float:
+    """Dispatch finite-sample [0, 1] upper confidence bound."""
+    if bound_method == "hoeffding":
+        return hoeffding_ucb(losses, delta=delta)
+    if bound_method == "empirical_bernstein":
+        return empirical_bernstein_ucb(losses, delta=delta)
+    if bound_method == "wsr_betting":
+        return wsr_betting_ucb(losses, delta=delta)
+    raise ValueError(f"Unknown bound_method: {bound_method}")
 
 
 def doc_fractional_omission_loss(
@@ -94,6 +182,7 @@ def fit_care_2d_ltt_fst(
     delta: float = 0.05,
     tau_grid: Sequence[float] | None = None,
     gamma_grid: Sequence[float] | None = None,
+    bound_method: BoundMethod = "wsr_betting",
     policy_version: str = "v0.6.0a",
 ) -> CareOmissionResult:
     """Calibrate (tau_imp*, gamma_ncov*) via pre-ordered 2D LTT-FST (zero Bonferroni loss).
@@ -161,7 +250,7 @@ def fit_care_2d_ltt_fst(
             [doc_fractional_omission_loss(d, tau, gamma)[0] for d in omission_docs],
             dtype=np.float64,
         )
-        ucb = hoeffding_ucb(losses, delta=delta)
+        ucb = compute_care_ucb(losses, delta=delta, bound_method=bound_method)
         mean_l = float(np.mean(losses))
         if ucb <= alpha_omission:
             _, mean_s = evaluate_care_thresholds(omission_docs, tau, gamma)

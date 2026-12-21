@@ -72,3 +72,21 @@ def test_care_2d_ltt_fst_enforces_disjoint_entities_and_certifies() -> None:
     assert res.tau_imp is not None and res.gamma_ncov is not None
     assert res.ucb_loss_cal is not None and res.ucb_loss_cal <= 0.15
     assert res.certification.prevalence_measured is not None
+
+
+def test_empirical_bernstein_and_wsr_betting_dominate_hoeffding_on_low_var() -> None:
+    from medjudge.calibration.care_omission import (
+        empirical_bernstein_ucb,
+        hoeffding_ucb,
+        wsr_betting_ucb,
+    )
+
+    low_var = np.array([0.0] * 140 + [1.0] * 2, dtype=np.float64)
+    u_h = hoeffding_ucb(low_var, delta=0.05)
+    u_eb = empirical_bernstein_ucb(low_var, delta=0.05)
+    u_wsr = wsr_betting_ucb(low_var, delta=0.05)
+    true_m = float(np.mean(low_var))
+    assert u_eb < u_h
+    assert u_wsr < u_h
+    assert u_eb >= true_m
+    assert u_wsr >= true_m

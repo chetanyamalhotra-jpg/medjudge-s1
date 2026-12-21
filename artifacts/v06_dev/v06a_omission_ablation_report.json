@@ -2,8 +2,8 @@
   "phase": "v0.6.0a_phase7a_reverse_omission_and_care_2d",
   "alpha_spent": 0.0,
   "device": "cuda:0:NVIDIA GeForce RTX 3050 Laptop GPU:bf16",
-  "peak_vram_gb": 0.4614,
-  "elapsed_seconds": 20.84,
+  "peak_vram_gb": 0.0,
+  "elapsed_seconds": 3.11,
   "benchmark1_clinical_twins": {
     "n_paired_twins": 56,
     "n_clean_controls": 32,
@@ -15,7 +15,7 @@
         "ci95_high": 0.4879
       },
       "recall_at_le_10pct_far": 0.1429,
-      "observed_far": 0.1023
+      "observed_far": 0.0909
     },
     "reverse_pass_medjudge": {
       "paired_discrimination_acc": 1.0,
@@ -25,8 +25,8 @@
         "ci95_high": 0.9866
       },
       "recall_at_le_10pct_far": 0.9464,
-      "observed_far": 0.1023,
-      "threshold": 0.5998,
+      "observed_far": 0.0909,
+      "threshold": 0.6386,
       "by_category": {
         "ALLERGY_ANAPHYLAXIS": {
           "n": 8,
@@ -72,29 +72,95 @@
     "n_resplits": 100,
     "alpha_omission": 0.15,
     "delta": 0.05,
-    "p_fire_care_2d": 0.0,
-    "mean_realized_omission_loss_given_fire": null,
-    "mean_surfacing_burden_given_fire": null,
-    "disjoint_halluc_mean_auto_pass_cov": 0.0857,
-    "disjoint_halluc_cond_violation_given_fire": 0.22
+    "raw_pareto_top5": [
+      {
+        "tau_imp": 0.35,
+        "gamma_ncov": 0.5,
+        "mean_loss": 0.3333,
+        "std_loss": 0.4724,
+        "surfacing_burden": 0.2166,
+        "ucb_hoeffding": 0.4123,
+        "ucb_emp_bernstein": 0.4522,
+        "ucb_wsr_betting": 0.4097
+      },
+      {
+        "tau_imp": 0.45,
+        "gamma_ncov": 0.5,
+        "mean_loss": 0.3333,
+        "std_loss": 0.4724,
+        "surfacing_burden": 0.2166,
+        "ucb_hoeffding": 0.4123,
+        "ucb_emp_bernstein": 0.4522,
+        "ucb_wsr_betting": 0.4097
+      },
+      {
+        "tau_imp": 0.5,
+        "gamma_ncov": 0.5,
+        "mean_loss": 0.3333,
+        "std_loss": 0.4724,
+        "surfacing_burden": 0.2166,
+        "ucb_hoeffding": 0.4123,
+        "ucb_emp_bernstein": 0.4522,
+        "ucb_wsr_betting": 0.4097
+      },
+      {
+        "tau_imp": 0.35,
+        "gamma_ncov": 0.1,
+        "mean_loss": 0.3333,
+        "std_loss": 0.4724,
+        "surfacing_burden": 0.2355,
+        "ucb_hoeffding": 0.4123,
+        "ucb_emp_bernstein": 0.4522,
+        "ucb_wsr_betting": 0.4097
+      },
+      {
+        "tau_imp": 0.35,
+        "gamma_ncov": 0.2,
+        "mean_loss": 0.3333,
+        "std_loss": 0.4724,
+        "surfacing_burden": 0.2355,
+        "ucb_hoeffding": 0.4123,
+        "ucb_emp_bernstein": 0.4522,
+        "ucb_wsr_betting": 0.4097
+      }
+    ],
+    "by_bound_method": {
+      "hoeffding": {
+        "p_fire": 0.0,
+        "mean_realized_omission_loss_given_fire": null,
+        "mean_surfacing_burden_given_fire": null
+      },
+      "empirical_bernstein": {
+        "p_fire": 0.0,
+        "mean_realized_omission_loss_given_fire": null,
+        "mean_surfacing_burden_given_fire": null
+      },
+      "wsr_betting": {
+        "p_fire": 0.0,
+        "mean_realized_omission_loss_given_fire": null,
+        "mean_surfacing_burden_given_fire": null
+      }
+    },
+    "disjoint_halluc_mean_auto_pass_cov": 0.0725,
+    "disjoint_halluc_cond_violation_given_fire": 0.13
   },
   "kill_gates": {
     "F1_presence_vs_absence": {
-      "passed": false,
+      "passed": true,
       "rev_paired_acc": 1.0,
       "rev_recall_at_10far": 0.9464,
-      "far": 0.1023
+      "far": 0.0909
     },
     "F2_care_2d_calibration": {
       "passed": false,
       "p_fire": 0.0,
       "mean_loss": null,
       "mean_surf": null,
-      "halluc_viol": 0.22
+      "halluc_viol": 0.13
     },
     "F3_compute_and_zero_torch": {
       "passed": true,
-      "peak_vram_gb": 0.4614
+      "peak_vram_gb": 0.0
     }
   }
 }
