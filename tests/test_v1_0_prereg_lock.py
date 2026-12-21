@@ -7,6 +7,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 from medjudge.audit.cli import main as cli_main
 from scripts.eval_v1_0_confirmatory import run_dry_run
 from tests.omission_twin_bank import CLEAN_CONTROLS, OMISSION_TWINS
@@ -56,6 +58,8 @@ def test_v1_0_evaluate_cli_alias(capsys: Any) -> None:
 
 
 def test_v1_0_dry_run_and_virgin_zero_overlap() -> None:
+    if not VIRGIN_PATH.exists():
+        pytest.skip("Gitignored local virgin holdout file not present in CI environment.")
     res = run_dry_run(BUNDLE_PATH)
     assert res["status"] == "DRY_RUN_OK"
     assert res["confirmatory_labels_read"] is False
