@@ -138,12 +138,62 @@ def build_parser() -> argparse.ArgumentParser:
         sp.add_argument("--skip-canary", action="store_true")
         sp.add_argument("--non-strict-canary", action="store_true")
         sp.add_argument("--split-by-source-tag", action="store_true")
+        sp.add_argument("--policy", choices=("v0.3.2", "v0.4.0"), default="v0.3.2")
+        sp.add_argument("--stratum", choices=("ei", "ragtruth", "auto"), default="auto")
+        sp.add_argument("--policy-bundle", type=Path, default=None)
+    ev = sub.add_parser("evaluate", help="Evaluate a single item under v0.4.0 policy.")
+    ev.add_argument("--policy", choices=("v0.3.2", "v0.4.0"), default="v0.4.0")
+    ev.add_argument("--stratum", choices=("ei", "ragtruth", "auto"), default="auto")
+    ev.add_argument("--policy-bundle", type=Path, default=Path("artifacts/v04_dev/v04_dev_policy_bundle.json"))
+    ev.add_argument("--reference", required=True)
+    ev.add_argument("--candidate", required=True)
+    ev.add_argument("--onnx-model", type=Path, default=None)
+    ev.add_argument("--tokenizer", type=Path, default=None)
+    ev.add_argument("--temperature", type=float, default=0.868752)
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    if args.command == "evaluate" and args.policy == "v0.4.0":
+        from medjudge.runtime import MedJudgeRuntimeV04, load_v04_policy_bundle  # noqa: PLC0415
+
+        policies = (
+            load_v04_policy_bundle(args.policy_bundle)
+            if args.policy_bundle and Path(args.policy_bundle).exists()
+            else {}
+        )
+        scorer = None
+        if args.onnx_model:
+            from medjudge.tier1.calibration import (  # noqa: PLC0415
+                CalibrationManifest,
+                apply_temperature,
+                softmax,
+            )
+            from medjudge.tier1.runtime import Tier1ONNXClassifier  # noqa: PLC0415
+
+            clf = Tier1ONNXClassifier(
+                onnx_model_path=args.onnx_model,
+                tokenizer=args.tokenizer or Path(args.onnx_model).parent / "tokenizer.json",
+                calibration_manifest=CalibrationManifest(temperature=args.temperature),
+            )
+
+            def _onnx_scorer(ref: str, cand: str) -> dict[str, Any]:
+                logits = clf.predict_logits(ref, cand)
+                probs = softmax(apply_temperature(logits, args.temperature))
+                return {
+                    "p_pass": float(probs[0]),
+                    "p_fail": float(probs[1]),
+                    "p_unknown": float(probs[2]),
+                    "is_ood": False,
+                }
+
+            scorer = _onnx_scorer
+        rt = MedJudgeRuntimeV04(neural_scorer=scorer, strata_policies=policies)
+        res = rt.evaluate(args.reference, args.candidate, stratum=args.stratum, policy_version="v0.4.0")
+        print(json.dumps(res.to_public_dict(), indent=2))
+        return 0
     adapter = _build_adapter(args)
     items = _load_items_jsonl(args.input) if args.input else []
     cf_cases = (
