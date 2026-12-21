@@ -1,0 +1,27 @@
+{
+  "phase": "v0.4.0_step1_ragtruth_txtemb_decomposer_audit",
+  "max_claims_overflow_behavior": "merge_tail_spans_no_truncation",
+  "d_tau_v03_2_ragtruth_n": 1380,
+  "d_tau_v03_2_ragtruth_gt_6_claims_merged": 556,
+  "d_tau_v03_2_ragtruth_gt_6_rate": 0.4029,
+  "d_val_g2_ragtruth_n": 1127,
+  "d_val_g2_ragtruth_gt_6_claims_merged": 450,
+  "d_val_g2_ragtruth_gt_6_rate": 0.3993,
+  "d_val_g2_ragtruth_task_counts": {
+    "Summary": 551,
+    "QA": 576
+  },
+  "d_tau_v03_2_source_type_counts": {
+    "natural": 1380
+  },
+  "d_tau_v03_2_ragtruth_binary_by_task": {
+    "natural": {
+      "n_binary": 1071,
+      "n_pass": 947,
+      "n_fail": 124,
+      "txtemb_auroc": 0.6816,
+      "v032_auroc": 0.6791,
+      "delta_v032_minus_txtemb": -0.0025
+    }
+  }
+}
