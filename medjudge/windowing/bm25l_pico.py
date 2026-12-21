@@ -543,3 +543,55 @@ def retrieve_bm25l_pass2(
         pass_count=2,
         pass2_triggered=True,
     )
+
+
+def retrieve_v05_hybrid(
+    reference_text: str,
+    claim_text: str,
+    tokenizer: Any,
+    *,
+    stratum: str = "ei",
+    max_pair_tokens: int = 512,
+    top_k_baseline: int = 6,
+) -> tuple[str, str]:
+    """Single-pass v0.5.0 length-gated hybrid retriever (1.0000x compute, zero torch).
+
+    Policy (validated on d_tau_v03_2 in Phase 6B, alpha_spent=0.0):
+      - stratum == "ei":       A0 natural order on <= 1,024 tok; bm25l_recite on > 1,024 tok.
+      - stratum == "ragtruth": A0 natural order on <= 512 tok;   bm25l_recite on > 512 tok.
+      - other/auto:            conservative A0 natural order on <= 1,024 tok; bm25l_recite on > 1,024 tok.
+
+    Returns:
+        (window_text, retriever_mode_used)
+    """
+    if not reference_text.strip():
+        return "", "empty_reference"
+    doc_toks = count_pair_tokens(tokenizer, reference_text, claim_text)
+    if doc_toks <= max_pair_tokens:
+        return reference_text, "passthrough_le_512"
+
+    cutoff = 512 if stratum.lower().strip() == "ragtruth" else 1024
+    if doc_toks > cutoff:
+        res = retrieve_bm25l_window(
+            reference_text,
+            claim_text,
+            tokenizer,
+            mode="bm25l_recite",
+            max_pair_tokens=max_pair_tokens,
+        )
+        return res.window_text, f"bm25l_recite_gt_{cutoff}"
+
+    from medjudge.windowing.decomposer import decompose_clinical_claims  # noqa: PLC0415
+    from medjudge.windowing.retriever import retrieve_evidence_window  # noqa: PLC0415
+
+    claims = decompose_clinical_claims(claim_text, max_claims=6)
+    query = claims[0].text if claims else claim_text
+    win = retrieve_evidence_window(
+        reference_text,
+        query,
+        tokenizer,
+        top_k=top_k_baseline,
+        max_pair_tokens=max_pair_tokens,
+        passthrough_if_fits=True,
+    )
+    return win.window_text, f"a0_natural_le_{cutoff}"

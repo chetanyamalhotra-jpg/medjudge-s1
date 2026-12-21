@@ -150,3 +150,23 @@ def test_cli_evaluate_v04_outputs_typed_decision_json(capsys: Any, tmp_path: Pat
     assert out["verdict"] == "AUTO_FAIL"
     assert out["policy_version"] == "v0.4.0"
     assert out["symbolic_status"] == "HARD_VIOLATION"
+
+
+def test_runtime_v05_hybrid_end_to_end_offline() -> None:
+    class _Tok:
+        def count_tokens(self, text: str, text_pair: str | None = None) -> int:
+            return len(text.split()) + (len(text_pair.split()) if text_pair else 0) + 3
+
+    rt, calls = _make_runtime({"p_pass": 0.92, "p_fail": 0.04, "is_ood": False}, tau_pass=0.60)
+    long_ref = " ".join(["Results showed aspirin reduced events versus placebo."] * 160)
+    res = rt.evaluate(
+        long_ref,
+        "Aspirin reduced events versus placebo.",
+        stratum="ei",
+        policy_version="v0.5.0",
+        tokenizer=_Tok(),
+    )
+    assert len(calls) == 1
+    assert res.decision.policy_version == "v0.5.0"
+    assert res.decision.verdict == "AUTO_PASS"
+    assert res.internal_audit["retrieval_mode"] == "bm25l_recite_gt_1024"

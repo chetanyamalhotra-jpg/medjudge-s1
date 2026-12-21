@@ -138,11 +138,11 @@ def build_parser() -> argparse.ArgumentParser:
         sp.add_argument("--skip-canary", action="store_true")
         sp.add_argument("--non-strict-canary", action="store_true")
         sp.add_argument("--split-by-source-tag", action="store_true")
-        sp.add_argument("--policy", choices=("v0.3.2", "v0.4.0"), default="v0.3.2")
+        sp.add_argument("--policy", choices=("v0.3.2", "v0.4.0", "v0.5.0"), default="v0.3.2")
         sp.add_argument("--stratum", choices=("ei", "ragtruth", "auto"), default="auto")
         sp.add_argument("--policy-bundle", type=Path, default=None)
-    ev = sub.add_parser("evaluate", help="Evaluate a single item under v0.4.0 policy.")
-    ev.add_argument("--policy", choices=("v0.3.2", "v0.4.0"), default="v0.4.0")
+    ev = sub.add_parser("evaluate", help="Evaluate a single item under v0.4.0 or v0.5.0 policy.")
+    ev.add_argument("--policy", choices=("v0.3.2", "v0.4.0", "v0.5.0"), default="v0.4.0")
     ev.add_argument("--stratum", choices=("ei", "ragtruth", "auto"), default="auto")
     ev.add_argument("--policy-bundle", type=Path, default=Path("artifacts/v04_dev/v04_dev_policy_bundle.json"))
     ev.add_argument("--reference", required=True)
@@ -156,15 +156,21 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    if args.command == "evaluate" and args.policy == "v0.4.0":
+    if args.command == "evaluate" and args.policy in ("v0.4.0", "v0.5.0"):
         from medjudge.runtime import MedJudgeRuntimeV04, load_v04_policy_bundle  # noqa: PLC0415
 
+        bundle_path = args.policy_bundle
+        if args.policy == "v0.5.0" and bundle_path == Path("artifacts/v04_dev/v04_dev_policy_bundle.json"):
+            cand_v05 = Path("artifacts/v05_dev/v05_dev_policy_bundle.json")
+            if cand_v05.exists():
+                bundle_path = cand_v05
         policies = (
-            load_v04_policy_bundle(args.policy_bundle)
-            if args.policy_bundle and Path(args.policy_bundle).exists()
+            load_v04_policy_bundle(bundle_path)
+            if bundle_path and Path(bundle_path).exists()
             else {}
         )
         scorer = None
+        tok_obj = None
         if args.onnx_model:
             from medjudge.tier1.calibration import (  # noqa: PLC0415
                 CalibrationManifest,
@@ -178,6 +184,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 tokenizer=args.tokenizer or Path(args.onnx_model).parent / "tokenizer.json",
                 calibration_manifest=CalibrationManifest(temperature=args.temperature),
             )
+            tok_obj = clf.tokenizer
 
             def _onnx_scorer(ref: str, cand: str) -> dict[str, Any]:
                 logits = clf.predict_logits(ref, cand)
@@ -190,8 +197,14 @@ def main(argv: Sequence[str] | None = None) -> int:
                 }
 
             scorer = _onnx_scorer
-        rt = MedJudgeRuntimeV04(neural_scorer=scorer, strata_policies=policies)
-        res = rt.evaluate(args.reference, args.candidate, stratum=args.stratum, policy_version="v0.4.0")
+        rt = MedJudgeRuntimeV04(neural_scorer=scorer, strata_policies=policies, policy_version=args.policy)
+        res = rt.evaluate(
+            args.reference,
+            args.candidate,
+            stratum=args.stratum,
+            policy_version=args.policy,
+            tokenizer=tok_obj,
+        )
         print(json.dumps(res.to_public_dict(), indent=2))
         return 0
     adapter = _build_adapter(args)

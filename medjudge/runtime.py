@@ -136,18 +136,19 @@ class MedJudgeRuntimeV04:
         *,
         stratum: str = "auto",
         policy_version: str = "v0.4.0",
+        tokenizer: Any = None,
     ) -> RuntimeEvaluationResult:
-        """Execute the v0.4.0 pipeline and return a typed DecisionRecord + internal audit."""
-        if policy_version != "v0.4.0":
+        """Execute the v0.4.0 or v0.5.0 pipeline and return a typed DecisionRecord + internal audit."""
+        if policy_version not in ("v0.4.0", "v0.5.0"):
             raise ValueError(
-                f"MedJudgeRuntimeV04 supports policy_version='v0.4.0'; got '{policy_version}'."
+                f"MedJudgeRuntimeV04 supports policy_version 'v0.4.0' or 'v0.5.0'; got '{policy_version}'."
             )
         t0 = time.perf_counter()
         pol = self._resolve_stratum(stratum)
         internal: dict[str, Any] = {
             "stratum_id": pol.stratum_id,
             "stratum_state": pol.state,
-            "policy_version": self.policy_version,
+            "policy_version": policy_version,
         }
 
         # 1. Stage-0 Economic-Inversion Shield
@@ -242,7 +243,19 @@ class MedJudgeRuntimeV04:
                 escalation_allowed=esc_ok,
             )
 
-        scores = self.neural_scorer(sh.sanitized_reference, sh.sanitized_candidate)
+        score_ref = sh.sanitized_reference
+        if policy_version == "v0.5.0" and tokenizer is not None:
+            from medjudge.windowing.bm25l_pico import retrieve_v05_hybrid  # noqa: PLC0415
+
+            score_ref, ret_mode = retrieve_v05_hybrid(
+                sh.sanitized_reference,
+                sh.sanitized_candidate,
+                tokenizer,
+                stratum=pol.stratum_id,
+            )
+            internal["retrieval_mode"] = ret_mode
+
+        scores = self.neural_scorer(score_ref, sh.sanitized_candidate)
         p_pass = float(scores.get("p_pass", 0.0))
         p_fail = float(scores.get("p_fail", 0.0))
         is_ood = bool(scores.get("is_ood", False))
@@ -284,7 +297,7 @@ class MedJudgeRuntimeV04:
             symbolic_status="UNCOVERED",
             stratum_id=pol.stratum_id,
             calibration_epoch=pol.calibration_epoch,
-            policy_version=self.policy_version,
+            policy_version=policy_version,
             latency_ms=lat,
         )
         return RuntimeEvaluationResult(

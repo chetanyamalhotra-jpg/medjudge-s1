@@ -89,3 +89,20 @@ def test_pass2_triggers_on_missing_slot_and_caps_at_2_passes() -> None:
     assert should_trigger_pass2(p1.model_copy(update={"slot_sufficiency": 0.90}), p_pass=0.50, max_pair_tokens=45) is True
     p2 = retrieve_bm25l_pass2(doc_p2, claim, tok, p1, max_pair_tokens=45)
     assert p2.pass_count <= 2
+
+
+def test_retrieve_v05_hybrid_cutoffs() -> None:
+    from medjudge.windowing.bm25l_pico import retrieve_v05_hybrid
+
+    tok = _WhitespaceTok()
+    # ~700-word doc: between 512 and 1,024 tokens
+    mid_doc = " ".join(["Results showed stable outcomes across all arms."] * 100)
+    _, mode_ei_mid = retrieve_v05_hybrid(mid_doc, "Stable outcomes observed.", tok, stratum="ei")
+    _, mode_rag_mid = retrieve_v05_hybrid(mid_doc, "Stable outcomes observed.", tok, stratum="ragtruth")
+    assert mode_ei_mid == "a0_natural_le_1024"
+    assert mode_rag_mid == "bm25l_recite_gt_512"
+
+    # ~1,200-word doc: > 1,024 tokens
+    long_doc = " ".join(["Results showed drug improved survival versus placebo."] * 180)
+    _, mode_ei_long = retrieve_v05_hybrid(long_doc, "Drug improved survival versus placebo.", tok, stratum="ei")
+    assert mode_ei_long == "bm25l_recite_gt_1024"

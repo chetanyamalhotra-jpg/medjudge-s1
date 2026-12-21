@@ -1,0 +1,68 @@
+{
+  "policy_version": "v0.5.0",
+  "calibration_epoch": "v0.5.0_dev_d_tau_v03_2_hybrid",
+  "alpha_spent": 0.0,
+  "compute_multiplier": 1.0,
+  "source_calibration_split": "data/v03_train/d_tau_v03_2.jsonl",
+  "scalar_T": 0.868752,
+  "alpha": 0.1,
+  "delta": 0.05,
+  "strata": {
+    "ei": {
+      "stratum": "ei",
+      "retriever_rule": "a0_le_1024__bm25l_recite_gt_1024",
+      "method": "pac_mondrian_fail",
+      "state": "CERTIFIED",
+      "tau_pass": 0.5,
+      "tau_fail_high": null,
+      "p_fire": 1.0,
+      "n_accepted_cal": 254,
+      "n_errors_cal": 24,
+      "empirical_risk_cal": 0.062663,
+      "ucb_cal": 0.086997,
+      "certification": {
+        "stratum": "ei",
+        "method": "pac_mondrian_fail",
+        "alpha": 0.1,
+        "delta": 0.05,
+        "n_cal": 813,
+        "n_fail_cal": 383,
+        "prevalence_measured": 0.4711,
+        "recall_measured": 0.9373,
+        "p_fire": 1.0,
+        "state": "CERTIFIED",
+        "min_n_required": 29,
+        "refusal_reason": null,
+        "code_hash": "6b6cd558679f68ac"
+      }
+    },
+    "ragtruth": {
+      "stratum": "ragtruth",
+      "retriever_rule": "a0_le_512__bm25l_recite_gt_512",
+      "method": "pac_mondrian_fail",
+      "state": "CERTIFIED",
+      "tau_pass": 0.515,
+      "tau_fail_high": null,
+      "p_fire": 1.0,
+      "n_accepted_cal": 180,
+      "n_errors_cal": 6,
+      "empirical_risk_cal": 0.048387,
+      "ucb_cal": 0.093264,
+      "certification": {
+        "stratum": "ragtruth",
+        "method": "pac_mondrian_fail",
+        "alpha": 0.1,
+        "delta": 0.05,
+        "n_cal": 1380,
+        "n_fail_cal": 124,
+        "prevalence_measured": 0.0899,
+        "recall_measured": 0.9516,
+        "p_fire": 1.0,
+        "state": "CERTIFIED",
+        "min_n_required": 29,
+        "refusal_reason": null,
+        "code_hash": "05520e208d614dc8"
+      }
+    }
+  }
+}
