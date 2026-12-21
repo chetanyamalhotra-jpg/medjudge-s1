@@ -1,0 +1,352 @@
+{
+  "phase": "v0.5.0_phase6_longdoc_retrieval_duel",
+  "alpha_spent": 0.0,
+  "device": "cuda:0:NVIDIA GeForce RTX 3050 Laptop GPU:bf16",
+  "peak_vram_gb_overall": 0.5803,
+  "b0_2048_peak_vram_gb": 0.5803,
+  "vram_limit_gb": 2.4,
+  "elapsed_seconds": 567.98,
+  "best_base_arm": "bm25l_recite",
+  "best_overall_arm": "A2_bm25l_recite",
+  "retrieval_forensics_gt1024": {
+    "d_tau_v03_2_ei": {
+      "a0_baseline": {
+        "n": 627,
+        "mean_slot_sufficiency": 0.8063,
+        "dual_arm_coverage": 0.941,
+        "n_dual_arm_applicable": 288
+      },
+      "a1_bm25l_natural": {
+        "n": 627,
+        "mean_slot_sufficiency": 0.8581,
+        "dual_arm_coverage": 0.9688,
+        "n_dual_arm_applicable": 288
+      },
+      "a3_bm25l_pass2": {
+        "n": 627,
+        "mean_slot_sufficiency": 0.8647,
+        "dual_arm_coverage": 0.9688,
+        "n_dual_arm_applicable": 288
+      }
+    },
+    "d_val_g2_ei": {
+      "a0_baseline": {
+        "n": 156,
+        "mean_slot_sufficiency": 0.7955,
+        "dual_arm_coverage": 0.8657,
+        "n_dual_arm_applicable": 67
+      },
+      "best_arm_bm25l": {
+        "n": 156,
+        "mean_slot_sufficiency": 0.8318,
+        "dual_arm_coverage": 0.9254,
+        "n_dual_arm_applicable": 67
+      }
+    }
+  },
+  "d_tau_v03_2_ei_ablation_ladder": {
+    "A0_v032_baseline": {
+      "all": {
+        "n": 813,
+        "auroc": {
+          "point": 0.8867,
+          "ci95_low": 0.8575,
+          "ci95_high": 0.9118
+        },
+        "macro_f1": 0.8565,
+        "fail_recall_argmax": 0.8486
+      },
+      "le_1024": {
+        "n": 186,
+        "auroc": {
+          "point": 0.9127,
+          "ci95_low": 0.8682,
+          "ci95_high": 0.9507
+        },
+        "macro_f1": 0.8801,
+        "fail_recall_argmax": 0.908
+      },
+      "gt_1024": {
+        "n": 627,
+        "auroc": {
+          "point": 0.8802,
+          "ci95_low": 0.8464,
+          "ci95_high": 0.9078
+        },
+        "macro_f1": 0.8492,
+        "fail_recall_argmax": 0.8311
+      },
+      "mondrian_100_resplit_alpha010": {
+        "p_fire": 1.0,
+        "mean_auto_pass_cov": 0.2738,
+        "cond_violation_given_firing": 0.0
+      }
+    },
+    "A1_bm25l_natural": {
+      "all": {
+        "n": 813,
+        "auroc": {
+          "point": 0.8757,
+          "ci95_low": 0.8441,
+          "ci95_high": 0.904
+        },
+        "macro_f1": 0.853,
+        "fail_recall_argmax": 0.7859,
+        "delta_vs_a0": -0.011,
+        "delong_p_vs_a0": 0.309968
+      },
+      "le_1024": {
+        "n": 186,
+        "auroc": {
+          "point": 0.901,
+          "ci95_low": 0.8496,
+          "ci95_high": 0.9433
+        },
+        "macro_f1": 0.8651,
+        "fail_recall_argmax": 0.8506,
+        "delta_vs_a0": -0.0117,
+        "delong_p_vs_a0": 0.449383
+      },
+      "gt_1024": {
+        "n": 627,
+        "auroc": {
+          "point": 0.8698,
+          "ci95_low": 0.8331,
+          "ci95_high": 0.904
+        },
+        "macro_f1": 0.8496,
+        "fail_recall_argmax": 0.7669,
+        "delta_vs_a0": -0.0104,
+        "delong_p_vs_a0": 0.43902
+      },
+      "mondrian_100_resplit_alpha010": {
+        "p_fire": 1.0,
+        "mean_auto_pass_cov": 0.2779,
+        "cond_violation_given_firing": 0.03
+      }
+    },
+    "A2_bm25l_recite": {
+      "all": {
+        "n": 813,
+        "auroc": {
+          "point": 0.8859,
+          "ci95_low": 0.856,
+          "ci95_high": 0.9132
+        },
+        "macro_f1": 0.8635,
+        "fail_recall_argmax": 0.812,
+        "delta_vs_a0": -0.0008,
+        "delong_p_vs_a0": 0.942129
+      },
+      "le_1024": {
+        "n": 186,
+        "auroc": {
+          "point": 0.8734,
+          "ci95_low": 0.8033,
+          "ci95_high": 0.9263
+        },
+        "macro_f1": 0.8608,
+        "fail_recall_argmax": 0.8851,
+        "delta_vs_a0": -0.0393,
+        "delong_p_vs_a0": 0.024609
+      },
+      "gt_1024": {
+        "n": 627,
+        "auroc": {
+          "point": 0.8919,
+          "ci95_low": 0.8555,
+          "ci95_high": 0.9241
+        },
+        "macro_f1": 0.8642,
+        "fail_recall_argmax": 0.7905,
+        "delta_vs_a0": 0.0117,
+        "delong_p_vs_a0": 0.385303
+      },
+      "mondrian_100_resplit_alpha010": {
+        "p_fire": 1.0,
+        "mean_auto_pass_cov": 0.2793,
+        "cond_violation_given_firing": 0.0
+      }
+    },
+    "A3_bm25l_pass2": {
+      "all": {
+        "n": 813,
+        "auroc": {
+          "point": 0.8854,
+          "ci95_low": 0.8553,
+          "ci95_high": 0.9133
+        },
+        "macro_f1": 0.8603,
+        "fail_recall_argmax": 0.8146,
+        "delta_vs_a0": -0.0013,
+        "delong_p_vs_a0": 0.90653
+      },
+      "le_1024": {
+        "n": 186,
+        "auroc": {
+          "point": 0.8732,
+          "ci95_low": 0.803,
+          "ci95_high": 0.9267
+        },
+        "macro_f1": 0.8569,
+        "fail_recall_argmax": 0.8851,
+        "delta_vs_a0": -0.0395,
+        "delong_p_vs_a0": 0.022348
+      },
+      "gt_1024": {
+        "n": 627,
+        "auroc": {
+          "point": 0.8912,
+          "ci95_low": 0.8543,
+          "ci95_high": 0.9233
+        },
+        "macro_f1": 0.8611,
+        "fail_recall_argmax": 0.7939,
+        "delta_vs_a0": 0.011,
+        "delong_p_vs_a0": 0.411228
+      },
+      "mondrian_100_resplit_alpha010": {
+        "p_fire": 1.0,
+        "mean_auto_pass_cov": 0.2755,
+        "cond_violation_given_firing": 0.0
+      }
+    }
+  },
+  "length_gap_a0": 0.0325,
+  "length_gap_best": -0.0185,
+  "length_gap_closure_pct": 156.92,
+  "d_val_g2_ei_secondary": {
+    "A0_v032_baseline": {
+      "all": {
+        "n": 200,
+        "auroc": {
+          "point": 0.865,
+          "ci95_low": 0.8101,
+          "ci95_high": 0.9151
+        },
+        "macro_f1": 0.8142,
+        "fail_recall_argmax": 0.8191
+      },
+      "le_1024": {
+        "n": 44,
+        "auroc": {
+          "point": 0.8882,
+          "ci95_low": 0.7788,
+          "ci95_high": 0.9708
+        },
+        "macro_f1": 0.8555,
+        "fail_recall_argmax": 0.875
+      },
+      "gt_1024": {
+        "n": 156,
+        "auroc": {
+          "point": 0.8556,
+          "ci95_low": 0.786,
+          "ci95_high": 0.9143
+        },
+        "macro_f1": 0.809,
+        "fail_recall_argmax": 0.8
+      }
+    },
+    "best_arm_bm25l": {
+      "all": {
+        "n": 200,
+        "auroc": {
+          "point": 0.9062,
+          "ci95_low": 0.8601,
+          "ci95_high": 0.9476
+        },
+        "macro_f1": 0.89,
+        "fail_recall_argmax": 0.8511
+      },
+      "le_1024": {
+        "n": 44,
+        "auroc": {
+          "point": 0.9079,
+          "ci95_low": 0.8143,
+          "ci95_high": 0.9771
+        },
+        "macro_f1": 0.8726,
+        "fail_recall_argmax": 0.875
+      },
+      "gt_1024": {
+        "n": 156,
+        "auroc": {
+          "point": 0.9046,
+          "ci95_low": 0.8438,
+          "ci95_high": 0.9487
+        },
+        "macro_f1": 0.8942,
+        "fail_recall_argmax": 0.8429
+      }
+    },
+    "B0_diag_2048_probe": {
+      "all": {
+        "n": 200,
+        "auroc": {
+          "point": 0.8461,
+          "ci95_low": 0.7892,
+          "ci95_high": 0.8985
+        },
+        "macro_f1": 0.8155,
+        "fail_recall_argmax": 0.8617
+      },
+      "le_1024": {
+        "n": 44,
+        "auroc": {
+          "point": 0.864,
+          "ci95_low": 0.7419,
+          "ci95_high": 0.9639
+        },
+        "macro_f1": 0.8555,
+        "fail_recall_argmax": 0.875
+      },
+      "gt_1024": {
+        "n": 156,
+        "auroc": {
+          "point": 0.8484,
+          "ci95_low": 0.7787,
+          "ci95_high": 0.9057
+        },
+        "macro_f1": 0.8063,
+        "fail_recall_argmax": 0.8571
+      }
+    }
+  },
+  "d_val_g2_ragtruth_non_inferiority": {
+    "n_binary": 164,
+    "a0_auroc": 0.6697,
+    "best_arm_auroc": 0.7218,
+    "delta": 0.0522
+  },
+  "d_val_g2_ei_swaps": {
+    "n_swaps": 194,
+    "n_clean_predicted_pass": 158,
+    "expected_flip_rate": 0.9241
+  },
+  "pass2_budget": {
+    "n_triggered": 121,
+    "n_total": 813,
+    "trigger_rate": 0.1488,
+    "effective_cost_multiplier": 1.1488
+  },
+  "kill_gates": {
+    "E1_longdoc_lift": {
+      "passed": true,
+      "gt1024_delta": 0.0117,
+      "gap_closure": 1.5692
+    },
+    "E2_non_inferiority": {
+      "passed": false,
+      "le1024_delta": -0.0393,
+      "ragtruth_delta": 0.0522,
+      "swap_flip": 0.9241
+    },
+    "E3_compute_budget": {
+      "passed": true,
+      "pass2_rate": 0.1488,
+      "eff_cost_mult": 1.1488,
+      "peak_vram_gb": 0.5803
+    }
+  }
+}
