@@ -50,11 +50,8 @@ def test_v1_0_evaluate_cli_alias(capsys: Any) -> None:
             "At discharge the patient's potassium is 6.2 mmol/L.",
         ]
     )
-    assert rc == 0
-    payload = json.loads(capsys.readouterr().out)
-    assert payload["policy_version"] == "v1.0.0-rc1"
-    assert payload["verdict"] == "AUTO_FAIL"
-    assert payload["temporal_status"] == "TEMPORAL_CONFLICT"
+    assert rc == 2
+    assert "invalid, pending rerun" in capsys.readouterr().err.lower()
 
 
 def test_v1_0_dry_run_and_virgin_zero_overlap() -> None:

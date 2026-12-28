@@ -494,7 +494,7 @@ async def _async_main() -> int:
         "addendum_h4_commit": ADDENDUM_H4_COMMIT,
         "torch_imported_during_eval": False,
         "gold_file_sha256": gold_sha,
-        "annotator": str(rows[0].get("annotator", "Dr Harpreet Singh")),
+        "annotator": str(rows[0].get("annotator", "independent physician (name withheld)")),
         "labeled_date": str(rows[0].get("labeled_date", "2026-12-13")),
         "n_total": len(rows),
         "gold_label_distribution": dict(Counter(r["verdict"] for r in rows)),
