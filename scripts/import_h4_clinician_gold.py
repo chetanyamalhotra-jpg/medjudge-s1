@@ -1,4 +1,4 @@
-"""Import Dr Harpreet Singh's 60 blinded H4 labels and build the 7-day washout queue & PDF."""
+"""Import 60 blinded H4 labels from an independent physician (name withheld) and build the 7-day washout queue & PDF."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ GOLD_OUT = Path("data/gold/h4_provisional_gold_v02.jsonl")
 WASHOUT_JSONL_OUT = Path("data/gold/h4_relabel_queue_1week.jsonl")
 WASHOUT_PDF_OUT = Path("data/gold/h4_clinician_washout_n12_v02.pdf")
 
-ANNOTATOR = "Dr Harpreet Singh"
+ANNOTATOR = "independent physician (name withheld)"
 LABELED_DATE = "2026-12-13"
 
 PASS_IDS = frozenset({

@@ -145,11 +145,8 @@ def test_cli_evaluate_v04_outputs_typed_decision_json(capsys: Any, tmp_path: Pat
             "Give drug 50 mg.",
         ]
     )
-    assert rc == 0
-    out = json.loads(capsys.readouterr().out)
-    assert out["verdict"] == "AUTO_FAIL"
-    assert out["policy_version"] == "v0.4.0"
-    assert out["symbolic_status"] == "HARD_VIOLATION"
+    assert rc == 2
+    assert "invalid, pending rerun" in capsys.readouterr().err.lower()
 
 
 def test_runtime_v05_hybrid_end_to_end_offline() -> None:

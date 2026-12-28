@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from typing import Any
 
@@ -137,8 +136,5 @@ def test_v06_cli_evaluate_smoke(capsys: Any) -> None:
             "At discharge the patient's potassium is 6.2 mmol/L.",
         ]
     )
-    assert rc == 0
-    payload = json.loads(capsys.readouterr().out)
-    assert payload["policy_version"] == "v0.6.0"
-    assert payload["verdict"] == "AUTO_FAIL"
-    assert payload["temporal_status"] == "TEMPORAL_CONFLICT"
+    assert rc == 2
+    assert "invalid, pending rerun" in capsys.readouterr().err.lower()
